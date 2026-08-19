@@ -38,7 +38,14 @@ open_adcptools_documentation
 ```
 
 The sources for these tutorials live in `doc/`; short portable examples live
-in `examples/`.
+in `examples/`. A companion GitHub Pages site is published from `docs/`.
+
+## Post-processing
+
+The `+postprocessing` package provides a deliberately small, reusable layer
+for evaluating solved fields, clipping time windows, and thickness-weighted
+decomposition. It keeps research-project-specific import code, coordinate
+conversions, and publication figures out of the toolbox core.
 
 ## Requirements
 

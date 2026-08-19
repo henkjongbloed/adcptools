@@ -1,9 +1,14 @@
-%% ADCPtools quick start: inspect a vessel-mounted RDI deployment
-% This example uses bundled sample data. It can be run from any MATLAB
-% working directory and does not require changing a path for a specific user.
+%% ADCPtools Tutorial 1: Construct and inspect a VMADCP object
 
-exampleDirectory = fileparts(mfilename('fullpath'));
-toolboxRoot = fileparts(exampleDirectory);
+%% Path
+% First, we set up the path structure. Set your current working folder to
+% path_to_acptools/doc/tutorial.
+
+toolboxRoot = "path_to_adcptools"; %provide this path yourself.
+toolboxRoot = "C:\Users\jongb013\Documents\PHD\2-Programming\Tools\adcptools";
+
+% For this tutorial, we will use data obtained on the river Mahakam, close
+% to the village of Muaramuntai on Borneo, Indonesia.
 sampleDataDirectory = fullfile(toolboxRoot, 'doc', 'sample_data', ...
     'rdi_muara_muntai_bend');
 
@@ -32,7 +37,7 @@ adcp.plot_orientations
 figure('Name', 'Ship track')
 adcp.plot_track
 
-figure('Name', 'Depth-averaged velocity')
+figure('Name', 'Depth-averaged velocity (zoom in to view quivers)')
 adcp.plot_track_velocity
 
 figure('Name', 'Velocity profiles')
