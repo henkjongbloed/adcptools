@@ -2,7 +2,7 @@
 
 %% Path management
 RF = 'C:\Users\jongb013\Documents\PHD\2-Programming\'; %RootFolder
-%addpath(genpath(strcat(RF,'Tools\adcptools'))); %path to ADCPTools
+addpath(genpath(strcat(RF,'Tools\adcptools'))); %path to ADCPTools
 % addpath(genpath(strcat(RF,'Tools\adcptools'))); %possible other folders
 
 %% Quick documentation walkthrough - comment out
@@ -12,9 +12,9 @@ RF = 'C:\Users\jongb013\Documents\PHD\2-Programming\'; %RootFolder
 %% Loading in the data
 
 DP = 'C:\Users\jongb013\Documents\PHD\5-Projects\Ariane\data\quebec'; %path to data
-dat = rdi.readDeployment('Quebec_0_0', DP);
+dat = rdi.readDeployment('Quebec_0_000', DP);
 
-%% Load water level datA
+%% Load water level data
 
 load('C:\Users\jongb013\Documents\PHD\5-Projects\Ariane\data\Donnees_validation\Donnees_validation\2009\marégraphes_h_2009_HNE_NMM_3min\marégraphes_h_2009_HNE_NMM_3min\3250Lauzon2009_HNE_NMM_3min.mat')
 
