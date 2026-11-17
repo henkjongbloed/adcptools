@@ -1,0 +1,70 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of Tutorial4_Solving</title>
+  <meta name="keywords" content="Tutorial4_Solving">
+  <meta name="description" content="% Example 4: configure a vertical datum for vessel-mounted ADCP data">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../index.html">Home</a> &gt;  <a href="index.html">examples</a> &gt; Tutorial4_Solving.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../index.html"><img alt="<" border="0" src="../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for examples&nbsp;<img alt=">" border="0" src="../right.png"></a></td></tr></table>-->
+
+<h1>Tutorial4_Solving
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong>% Example 4: configure a vertical datum for vessel-mounted ADCP data</strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre class="comment">% Example 4: configure a vertical datum for vessel-mounted ADCP data
+ A water level and the transducer depth define vertical positioning.</pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../matlabicon.gif)">
+</ul>
+This function is called by:
+<ul style="list-style-image:url(../matlabicon.gif)">
+</ul>
+<!-- crossreference -->
+
+
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre>0001 <span class="comment">%% Example 4: configure a vertical datum for vessel-mounted ADCP data</span>
+0002 <span class="comment">% A water level and the transducer depth define vertical positioning.</span>
+0003 
+0004 exampleDirectory = fileparts(mfilename(<span class="string">'fullpath'</span>));
+0005 toolboxRoot = fileparts(exampleDirectory);
+0006 addpath(toolboxRoot)
+0007 dataDirectory = fullfile(toolboxRoot, <span class="string">'doc'</span>, <span class="string">'sample_data'</span>, <span class="keyword">...</span>
+0008     <span class="string">'rdi_muara_muntai_bend'</span>);
+0009 
+0010 rawDeployment = rdi.readDeployment(<span class="string">'trans'</span>, dataDirectory);
+0011 adcp = rdi.VMADCP(rawDeployment);
+0012 
+0013 <span class="comment">% Replace these values with survey metadata for your deployment.</span>
+0014 transducerDepth = 0.4; <span class="comment">% metres below the water surface</span>
+0015 waterLevelDatum = 0;   <span class="comment">% metres relative to your chosen vertical datum</span>
+0016 adcp.depth_transducer = transducerDepth;
+0017 adcp.water_level_object = ConstantWaterLevel(waterLevelDatum);
+0018 
+0019 figure(<span class="string">'Name'</span>, <span class="string">'Velocity with configured vertical datum'</span>)
+0020 adcp.plot_velocity
+0021 
+0022 <span class="comment">% For a tidal deployment, replace ConstantWaterLevel with VaryingWaterLevel.</span></pre></div>
+<hr><address>Generated on Mon 16-Nov-2026 15:02:01 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

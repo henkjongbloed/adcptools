@@ -1,0 +1,291 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of PistonTransducer</title>
+  <meta name="keywords" content="PistonTransducer">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../index.html">Home</a> &gt;  <a href="index.html">+acoustics</a> &gt; PistonTransducer.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../index.html"><img alt="<" border="0" src="../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for +acoustics&nbsp;<img alt=">" border="0" src="../right.png"></a></td></tr></table>-->
+
+<h1>PistonTransducer
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../matlabicon.gif)">
+<li><a href="PistonTransducer.html" class="code" title="">PistonTransducer</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../matlabicon.gif)">
+<li><a href="PistonTransducer.html" class="code" title="">PistonTransducer</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<ul style="list-style-image:url(../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function obj=PistonTransducer(varargin)</a></li><li><a href="#_sub2" class="code">function Di=directivity(obj,phi)</a></li><li><a href="#_sub3" class="code">function Dr=dir_response(obj,phi)</a></li><li><a href="#_sub4" class="code">function psi=near_field_correction(obj,range)</a></li><li><a href="#_sub5" class="code">function ang=zeros(obj,n)</a></li><li><a href="#_sub6" class="code">function ang=side_lobes(obj,n)</a></li><li><a href="#_sub7" class="code">function plot(obj)</a></li><li><a href="#_sub8" class="code">function plot_3d(obj)</a></li><li><a href="#_sub9" class="code">function value=get.speedsound(obj)</a></li><li><a href="#_sub10" class="code">function value=get.wavelength(obj)</a></li><li><a href="#_sub11" class="code">function value=get.wavenumber(obj)</a></li><li><a href="#_sub12" class="code">function value=get.nearfield(obj)</a></li><li><a href="#_sub13" class="code">function value=get.angularfreq(obj)</a></li><li><a href="#_sub14" class="code">function value=get.attenuation(obj)</a></li><li><a href="#_sub15" class="code">function value=get.attenuation_e(obj)</a></li><li><a href="#_sub16" class="code">function val=get.beam_width(obj)</a></li><li><a href="#_sub17" class="code">function value=get.A1(obj)</a></li><li><a href="#_sub18" class="code">function value=get.f1(obj)</a></li><li><a href="#_sub19" class="code">function value=get.A2(obj)</a></li><li><a href="#_sub20" class="code">function value=get.P2(obj)</a></li><li><a href="#_sub21" class="code">function value=get.f2(obj)</a></li><li><a href="#_sub22" class="code">function value=get.A3(obj)</a></li><li><a href="#_sub23" class="code">function value=get.P3(obj)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="PistonTransducer.html" class="code" title="">PistonTransducer</a> &lt; handle
+0002     <span class="comment">% acoustics.PistonTransducer to get properties of piston transducer.</span>
+0003     <span class="comment">%   This class aids in computing characteristics of piston transducers.</span>
+0004     <span class="comment">%   Most computations are based on the book by Medwin and Clay.</span>
+0005     <span class="comment">%</span>
+0006     <span class="comment">% acoustics.PistonTransducer properties:</span>
+0007     <span class="comment">%   radius - radius of transducer in m (default is 0.0505)</span>
+0008     <span class="comment">%   frequency - frequency of the transducer in Hz (default is 614.4e3)</span>
+0009     <span class="comment">%   depth - depth of transducer in m (default is 1)</span>
+0010     <span class="comment">%   water - acoustics.Water object describing properties of water</span>
+0011     <span class="comment">%   beam_width - 3dB beam width in radians</span>
+0012     <span class="comment">%</span>
+0013     <span class="comment">% acoustics.PistonTransducer dependent properties (read only):</span>
+0014     <span class="comment">%   wavelength - wavelength in m</span>
+0015     <span class="comment">%   wavenumber - angular wave number of the sound waves in 1/m</span>
+0016     <span class="comment">%   nearfield - range of near field in m</span>
+0017     <span class="comment">%   angularfreq - angular frequency of the sound waves in rad/s</span>
+0018     <span class="comment">%   attenuation - sound attenuation caused by water in dB/m</span>
+0019     <span class="comment">%   attenuation_e - sound attenuation caused by water in 1/m (neper)</span>
+0020     <span class="comment">%   speedsound - speed ouf sound in water in m/s</span>
+0021     <span class="comment">%</span>
+0022     <span class="comment">% acoustics.PistonTransducer methods:</span>
+0023     <span class="comment">%   directivity - Directivity of the emitted sound (neper)</span>
+0024     <span class="comment">%   dir_response - Directional response (dB) of the transducer</span>
+0025     <span class="comment">%   near_field_correction - Compute the near field correction factor</span>
+0026     <span class="comment">%   side_lobes - Compute angle of transmitted side lobes</span>
+0027     <span class="comment">%   zeros - Compute angle (radians) where no sound it transmitted</span>
+0028     <span class="comment">%   plot - Plot the directional response of the transducer</span>
+0029     <span class="comment">%   plot_3d - Make a 3D plot of the directional response</span>
+0030     
+0031     properties
+0032         <span class="comment">% radius - Radius of the transducer in m</span>
+0033         <span class="comment">%   This should be a positive, double, Default: 0.0505</span>
+0034         <span class="comment">%</span>
+0035         radius double = 0.0505 
+0036         
+0037         <span class="comment">% frequency - Frequency of the emitted sound in Hz</span>
+0038         <span class="comment">%   This should be a positive, double, scalar value. Default:</span>
+0039         <span class="comment">%   614.4e3</span>
+0040         frequency double = 614.4e3 
+0041         
+0042         <span class="comment">% depth - Depth of the transducer in m</span>
+0043         <span class="comment">%   This should be a positive, double, scalar value. Default: 0</span>
+0044         depth double = 0
+0045         
+0046         <span class="comment">% water - Properties of water</span>
+0047         <span class="comment">%   This is a scalar object of class acoustics.Water. Holds common</span>
+0048         <span class="comment">%   properties of water</span>
+0049         <span class="comment">%</span>
+0050         <span class="comment">%   see also: acoustics.Water</span>
+0051         water(1,1) acoustics.Water
+0052     <span class="keyword">end</span>
+0053     properties(Dependent, GetAccess=public, SetAccess=private)
+0054         wavelength <span class="comment">%The wave length of the sound produced by the transducer in m.</span>
+0055         wavenumber <span class="comment">%The (angular) wave number of the sound produced by the transducer in 1/m.</span>
+0056         nearfield <span class="comment">%The near field range in m. After this range the planar wave assumption holds.</span>
+0057         angularfreq <span class="comment">% The angular frequency of the sound produced by the transducer in rad/s.</span>
+0058         attenuation <span class="comment">% Sound attenuation in water in dB/m</span>
+0059         attenuation_e <span class="comment">% Sound attenuation in 1/m (neper)</span>
+0060         speedsound <span class="comment">% Speed of sound in the given water m/s</span>
+0061         beam_width <span class="comment">% -3dB beam width</span>
+0062     <span class="keyword">end</span>
+0063     properties(Dependent, Access=private)
+0064        f1,f2,A1,A2,A3,P2,P3
+0065     <span class="keyword">end</span>
+0066     properties(Constant, Access=private)
+0067         P1=1;                                                               <span class="comment">% -, Medwin and clay, pg 110, eq 3.4.30</span>
+0068         besjzeros=[3.83171 7.01559 10.17347 13.32369 16.47063 19.61586<span class="keyword">...</span>
+0069             22.76008 25.90367 29.04683 32.18968 35.33231 38.47477<span class="keyword">...</span>
+0070             41.61709 44.75932 47.90146 51.04354 54.18555 57.32753<span class="keyword">...</span>
+0071             60.46946 63.61136];                                             <span class="comment">% Zeros of bessel function j1 (from Abramowitz and Stegun table 9.5)</span>
+0072     <span class="keyword">end</span>
+0073     methods(Access=public)
+0074         <a name="_sub0" href="#_subfunctions" class="code">function obj=PistonTransducer(varargin)</a>
+0075             obj.water=acoustics.Water;
+0076             <span class="keyword">for</span> ca=1:nargin
+0077                 <span class="keyword">if</span> isa(varargin{ca},<span class="string">'acoustics.Water'</span>)
+0078                     obj.water=varargin{ca};
+0079                 <span class="keyword">end</span>
+0080             <span class="keyword">end</span>
+0081         <span class="keyword">end</span>
+0082         <a name="_sub1" href="#_subfunctions" class="code">function Di=directivity(obj,phi)</a>
+0083             <span class="comment">% Directivity of the transducer</span>
+0084             <span class="comment">%</span>
+0085             <span class="comment">% DI=obj.directivity(PHI) computes the directivity (-) as a function</span>
+0086             <span class="comment">%   of the angle phi  (radians) from the transducer axis. Output</span>
+0087             <span class="comment">%   DI will have same size as input PHI.</span>
+0088             assert(isnumeric(phi),<span class="string">'Phi should be numerical'</span>)
+0089             Di=2*besselj(1,obj.wavenumber*obj.radius.*sin(phi))./(obj.wavenumber*obj.radius.*sin(phi));
+0090         <span class="keyword">end</span>
+0091         <a name="_sub2" href="#_subfunctions" class="code">function Dr=dir_response(obj,phi)</a>
+0092             <span class="comment">% Directional response of the transducer</span>
+0093             <span class="comment">%</span>
+0094             <span class="comment">% DR=obj.dir_response(PHI) returns the directional responce in</span>
+0095             <span class="comment">%   dB of the transducer as a function of the angle PHI (rad)</span>
+0096             <span class="comment">%   from the transducer axis. Output DR has the same size as</span>
+0097             <span class="comment">%   input PHI.</span>
+0098             assert(isnumeric(phi),<span class="string">'Phi should be numerical'</span>)
+0099             Dr=10*log10(obj.directivity(phi).^2);
+0100             Dr(phi==0)=0;
+0101         <span class="keyword">end</span>       
+0102         <a name="_sub3" href="#_subfunctions" class="code">function psi=near_field_correction(obj,range)</a>
+0103             <span class="comment">% Returns the near field correction factor for the transducer</span>
+0104             <span class="comment">%</span>
+0105             <span class="comment">% PSI=obj.near_field_correction(RANGE) returns the near field</span>
+0106             <span class="comment">%  correction factor PSI (-) (Downing et al. 1995), to correct for</span>
+0107             <span class="comment">%  interference in the nearfield of the transducer as a function of</span>
+0108             <span class="comment">%  the RANGE from the transducer. Output PSI will have the same</span>
+0109             <span class="comment">%  size as input RANGE</span>
+0110             assert(isnumeric(range),<span class="string">'Range should be numerical'</span>)
+0111             z=range./obj.nearfield;
+0112             psi=(1+1.32*z+(2.5*z).^3.2)./(1.32*z+(2.5*z).^3.2);
+0113         <span class="keyword">end</span>
+0114         <a name="_sub4" href="#_subfunctions" class="code">function ang=zeros(obj,n)</a>
+0115             <span class="comment">% Computes the angles at which no sound is transmitted</span>
+0116             <span class="comment">%</span>
+0117             <span class="comment">% ang=obj.zeros(n) with n being the n-th zero, returns the</span>
+0118             <span class="comment">% angle of the n-th zero from the axis of the acosutic beam</span>
+0119             <span class="comment">% in radians</span>
+0120             assert(isnumeric(n) &amp;&amp; all(uint32(n(:))==n(:)) &amp;&amp; all(n(:)&gt;0) &amp;&amp; all(n(:)&lt;21),<span class="string">'n must be an integer between 1 and 20'</span>)
+0121             ang=asin(obj.besjzeros(n)./obj.wavenumber./obj.radius);
+0122         <span class="keyword">end</span>
+0123         <a name="_sub5" href="#_subfunctions" class="code">function ang=side_lobes(obj,n)</a>
+0124             <span class="comment">% Computes the angles at which side lobes are transmitted</span>
+0125             <span class="comment">%</span>
+0126             <span class="comment">% ang=obj.side_lobes(n) with n being the n-th size lobe, returns the</span>
+0127             <span class="comment">% angle of the n-th zero from the axis of the acosutic beam</span>
+0128             <span class="comment">% in radians. For n=0 return the angle of the main lobe, i.e. 0</span>
+0129             assert(isnumeric(n) &amp;&amp; all(uint32(n(:))==n(:)) &amp;&amp; all(n(:)&gt;=0) &amp;&amp; all(n(:)&lt;20),<span class="string">'n must be an integer between 0 and 19'</span>)
+0130             ang=nan(size(n));
+0131             ang(n==0)=0;
+0132             <span class="keyword">for</span> ci=unique(n(n&gt;0))
+0133                 ang(n==ci)=fminbnd(@(x) -(obj.directivity(x).^2),obj.zeros(ci),obj.zeros(ci+1),optimset(<span class="string">'TolX'</span>,1e-6));
+0134             <span class="keyword">end</span>
+0135         <span class="keyword">end</span>
+0136         <a name="_sub6" href="#_subfunctions" class="code">function plot(obj)</a>
+0137             x=linspace(-pi/2,pi/2,2000);
+0138             hold_stat=get(gca,<span class="string">'NextPlot'</span>);
+0139             <a href="#_sub7" class="code" title="subfunction plot(obj)">plot</a>(x/pi*180, obj.dir_response(x))
+0140             hold on
+0141             <a href="#_sub7" class="code" title="subfunction plot(obj)">plot</a>(obj.beam_width*[-1 1]*.5/pi*180, [-3 -3],<span class="string">'r'</span>)
+0142             text(obj.beam_width/pi*180,-3,[<span class="string">'Beam width: '</span>, num2str(obj.beam_width/pi*180),<span class="string">'^\circ'</span>])
+0143             set(gca,<span class="string">'NextPlot'</span>,hold_stat,<span class="string">'Ylim'</span>, [-70 0])
+0144             xlabel(<span class="string">'Angle (^\circ)'</span>)
+0145             ylabel(<span class="string">'Directional response (dB)'</span>)
+0146         <span class="keyword">end</span>
+0147         <a name="_sub7" href="#_subfunctions" class="code">function plot_3d(obj)</a>
+0148             nphi=1000;
+0149             ntht=200;
+0150             db_cutoff=70;
+0151             db_step=10;
+0152             n_lobes=10;
+0153             n_cols=floor(db_cutoff/db_step);
+0154             z=obj.zeros(1:n_lobes);
+0155             phi=linspace(-z(end), z(end),nphi);
+0156             phi=sort([phi, -z(1:end-1), z(1:end-1)]);
+0157             tht=linspace(0,2*pi,ntht);
+0158             [PHI,THETA]=meshgrid(phi,tht);
+0159             DIR=max(obj.dir_response(PHI)+db_cutoff, 0);
+0160             [X,Y,Z]=sph2cart(THETA,pi/2-PHI,DIR);
+0161             surf(X,Y,Z,DIR-db_cutoff)
+0162             shading interp
+0163             lightangle(0,45)
+0164             lighting gouraud
+0165             axis off
+0166             colormap(parula(n_cols))
+0167             set(gca,<span class="string">'clim'</span>,[-db_step*n_cols 0],<span class="string">'projection'</span>,<span class="string">'perspective'</span>)
+0168             hc=colorbar(<span class="string">'SouthOutside'</span>);
+0169             xlabel(hc,<span class="string">'Directional Response (dB)'</span>)
+0170             set(hc,<span class="string">'xtick'</span>,-db_step*n_cols:db_step:0)
+0171        <span class="keyword">end</span>
+0172     <span class="keyword">end</span>
+0173     methods        
+0174         <span class="comment">%% Property get methods for public, dependent properties</span>
+0175         <a name="_sub8" href="#_subfunctions" class="code">function value=get.speedsound(obj)</a>
+0176             value=obj.water.speedsound(obj.depth);
+0177         <span class="keyword">end</span>
+0178         <a name="_sub9" href="#_subfunctions" class="code">function value=get.wavelength(obj)</a>
+0179             value=obj.speedsound/obj.frequency;
+0180         <span class="keyword">end</span>
+0181         <a name="_sub10" href="#_subfunctions" class="code">function value=get.wavenumber(obj)</a>
+0182             value=2*pi*obj.frequency./obj.speedsound;
+0183         <span class="keyword">end</span>
+0184         <a name="_sub11" href="#_subfunctions" class="code">function value=get.nearfield(obj)</a>
+0185             value=pi*obj.radius.^2./obj.wavelength;
+0186         <span class="keyword">end</span>
+0187         <a name="_sub12" href="#_subfunctions" class="code">function value=get.angularfreq(obj)</a>
+0188             value=2*pi*obj.frequency;
+0189         <span class="keyword">end</span>
+0190         <a name="_sub13" href="#_subfunctions" class="code">function value=get.attenuation(obj)</a>
+0191            freq=obj.frequency/1000;
+0192            value=(obj.A1.*obj.P1.*obj.f1.*freq.^2./(freq.^2+obj.f1.^2)+<span class="keyword">...</span>
+0193                   obj.A2.*obj.P2.*obj.f2.*freq.^2./(freq.^2+obj.f2.^2)+<span class="keyword">...</span>
+0194                   obj.A3.*obj.P3.*freq.^2)/1000;                     <span class="comment">% dB/m, Medwin and clay, pg 109, eq 3.4.29</span>
+0195         <span class="keyword">end</span>
+0196         <a name="_sub14" href="#_subfunctions" class="code">function value=get.attenuation_e(obj)</a>
+0197             value=obj.attenuation/8.68;                                    <span class="comment">% Medwin and clay, pg104, eq 3.4.8b</span>
+0198         <span class="keyword">end</span>
+0199         <a name="_sub15" href="#_subfunctions" class="code">function val=get.beam_width(obj)</a>
+0200             val=2*abs(fzero(@(x) obj.dir_response(x)+3,0));
+0201         <span class="keyword">end</span>
+0202         <span class="comment">%% Property get methods for protected or private properties</span>
+0203         <span class="comment">% Boric acid components in Sea Water</span>
+0204         <a name="_sub16" href="#_subfunctions" class="code">function value=get.A1(obj)</a>
+0205             value=8.68./obj.speedsound.*10.^(0.78*obj.water.pH-5);               <span class="comment">% dB/km/kHz, Medwin and clay, pg 110, eq 3.4.30</span>
+0206         <span class="keyword">end</span>
+0207         <a name="_sub17" href="#_subfunctions" class="code">function value=get.f1(obj)</a>
+0208             S=obj.water.salinity/1000;
+0209             value=2.8*(S/35).^.5.*10.^(4-1245./(273+<span class="keyword">...</span>
+0210                 obj.water.temperature));                                         <span class="comment">% kHz, Medwin and clay, pg 110, eq 3.4.30</span>
+0211         <span class="keyword">end</span>
+0212         <span class="comment">% Magnesium Sulfate components in Sea Water</span>
+0213         <a name="_sub18" href="#_subfunctions" class="code">function value=get.A2(obj)</a>
+0214             S=obj.water.salinity/1000;
+0215             value=21.44*S./obj.speedsound.*(1+<span class="keyword">...</span>
+0216                 0.025*obj.water.temperature);                                    <span class="comment">% dB/km/kHz, Medwin and clay, pg 110, eq 3.4.31</span>
+0217         <span class="keyword">end</span>
+0218         <a name="_sub19" href="#_subfunctions" class="code">function value=get.P2(obj)</a>
+0219             value=1-1.37e-4.*obj.depth+6.2e-9.*obj.depth.^2;               <span class="comment">% - , Medwin and clay, pg 110, eq 3.4.31</span>
+0220         <span class="keyword">end</span>   
+0221         <a name="_sub20" href="#_subfunctions" class="code">function value=get.f2(obj)</a>
+0222             S=obj.water.salinity/1000;
+0223             value=8.17*10.^(8-1990./(273+obj.water.temperature))./(1+<span class="keyword">...</span>
+0224                 0.0018*(S-35));                                 <span class="comment">% kHz., Medwin and clay, pg 110, eq 3.4.31</span>
+0225         <span class="keyword">end</span>
+0226         <span class="comment">%Pure Water constants</span>
+0227         <a name="_sub21" href="#_subfunctions" class="code">function value=get.A3(obj)</a>
+0228             value=obj.speedsound*nan;
+0229             fcold=obj.water.temperature&lt;=20;
+0230             value(fcold)=4.937e-4-2.59e-5*obj.water.temperature(fcold)+<span class="keyword">...</span>
+0231                 9.11e-7*obj.water.temperature(fcold).^2-<span class="keyword">...</span>
+0232                 1.5e-8*obj.water.temperature(fcold).^3;                          <span class="comment">% dB/km/kHz, Medwin and clay, pg 110, eq 3.4.32</span>
+0233             fcold=~fcold;
+0234             value(fcold)=3.964e-4-1.146e-5*obj.water.temperature(fcold)+<span class="keyword">...</span>
+0235                 1.45e-7*obj.water.temperature(fcold).^2-<span class="keyword">...</span>
+0236                 6.5e-10*obj.water.temperature(fcold).^3;                         <span class="comment">% dB/km/kHz, Medwin and clay, pg 110, eq 3.4.33</span>
+0237         <span class="keyword">end</span>
+0238         <a name="_sub22" href="#_subfunctions" class="code">function value=get.P3(obj)</a>
+0239             value=1-3.83e-5*obj.depth+4.9e-10*obj.depth.^2;                <span class="comment">% -, Medwin and clay, pg 110, eq 3.4.34</span>
+0240         <span class="keyword">end</span>
+0241     <span class="keyword">end</span>
+0242 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Mon 16-Nov-2026 15:02:01 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

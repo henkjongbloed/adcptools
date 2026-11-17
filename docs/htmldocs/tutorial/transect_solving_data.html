@@ -1,0 +1,92 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of transect_solving_data</title>
+  <meta name="keywords" content="transect_solving_data">
+  <meta name="description" content="% Solving repeat transect data on the mesh">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../index.html">Home</a> &gt;  <a href="index.html">tutorial</a> &gt; transect_solving_data.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../index.html"><img alt="<" border="0" src="../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for tutorial&nbsp;<img alt=">" border="0" src="../right.png"></a></td></tr></table>-->
+
+<h1>transect_solving_data
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong>% Solving repeat transect data on the mesh</strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre class="comment">% Solving repeat transect data on the mesh</pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../matlabicon.gif)">
+</ul>
+This function is called by:
+<ul style="list-style-image:url(../matlabicon.gif)">
+<li><a href="publish_all_doc.html" class="code" title="function publish_all_doc(varargin)">publish_all_doc</a>	publishes all adcptools documentation</li></ul>
+<!-- crossreference -->
+
+
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre>0001 <span class="comment">%% Solving repeat transect data on the mesh</span>
+0002 
+0003 <span class="comment">%%</span>
+0004 <span class="comment">% The last step in the processing of the repeat-transect data is the</span>
+0005 <span class="comment">% solution of the velocity field. This step is handled by the</span>
+0006 <span class="comment">% &lt;matlab:doc('VelocitySolver') VelocitySolver class&gt;. This is a generic</span>
+0007 <span class="comment">% class that cannot directly be used. Two implementations exist:</span>
+0008 <span class="comment">%%</span>
+0009 <span class="comment">%</span>
+0010 <span class="comment">% * &lt;matlab:doc('TimeBasedVelocitySolver') TimeBasedVelocitySolver&gt;:</span>
+0011 <span class="comment">% Implements the classic</span>
+0012 <span class="comment">% way of processing ADCP data in which beam velocities are combined to</span>
+0013 <span class="comment">% obtain a Cartesian velocity based on the time at which they were measured</span>
+0014 <span class="comment">% * &lt;matlab:doc('LocationBasedVelocitySolver) LocationBasedVelocitySolver&gt;:</span>
+0015 <span class="comment">% is a solver</span>
+0016 <span class="comment">% that combines the beam velocities based on where they were measured in</span>
+0017 <span class="comment">% space. This reduces the spatial homegeneity assumption</span>
+0018 <span class="comment">%</span>
+0019 <span class="comment">%%</span>
+0020 <span class="comment">% In case you doubt use the first one. The second solver is recommended</span>
+0021 <span class="comment">% when measuring in highly sheared flows, and when positioning is of good</span>
+0022 <span class="comment">% quality. We will use the TimeBasedVelocitySolver:</span>
+0023 solver = TimeBasedVelocitySolver(mmbend, mesh, xs, ef, B);
+0024 
+0025 <span class="comment">%%</span>
+0026 <span class="comment">% This again produces seven solvers, one for each cross-section. The last</span>
+0027 <span class="comment">% step is to solve for the velocity:</span>
+0028 vel = solver.get_velocity()
+0029 
+0030 <span class="comment">%%</span>
+0031 <span class="comment">% This returned a 1x7 cell each containing a matrix of Nx3, with N being</span>
+0032 <span class="comment">% the number of cells in the mesh, and 3 the velocity components. The</span>
+0033 <span class="comment">% velocity is solved in East-North-Up components. We may want to rotate the</span>
+0034 <span class="comment">% velocity to the direction of the cross-sections:</span>
+0035 vel_sn = solver.rotate_to_xs(vel);
+0036 
+0037 <span class="comment">%%</span>
+0038 <span class="comment">% We can plot the velocity as follows:</span>
+0039 figure
+0040 mesh.plot(vel_sn)
+0041 
+0042 <span class="comment">%%</span>
+0043 <span class="comment">% Or in 3D:</span>
+0044 figure
+0045 mesh.plot3(vel_sn)</pre></div>
+<hr><address>Generated on Mon 16-Nov-2026 15:02:01 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

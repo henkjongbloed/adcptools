@@ -1,0 +1,197 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of TaylorBased</title>
+  <meta name="keywords" content="TaylorBased">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../index.html">Home</a> &gt;  <a href="index.html">+regularization</a> &gt; TaylorBased.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../index.html"><img alt="<" border="0" src="../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for +regularization&nbsp;<img alt=">" border="0" src="../right.png"></a></td></tr></table>-->
+
+<h1>TaylorBased
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../matlabicon.gif)">
+<li><a href="TaylorBased.html" class="code" title="">TaylorBased</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../matlabicon.gif)">
+<li><a href="TaylorBased.html" class="code" title="">TaylorBased</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<ul style="list-style-image:url(../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function val = get.min_order(obj)</a></li><li><a href="#_sub2" class="code">function val = get.min_time_order(obj)</a></li><li><a href="#_sub3" class="code">function val = get.min_s_order(obj)</a></li><li><a href="#_sub4" class="code">function val = get.min_n_order(obj)</a></li><li><a href="#_sub5" class="code">function val = get.min_z_order(obj)</a></li><li><a href="#_sub6" class="code">function val = get.min_sig_order(obj)</a></li><li><a href="#_sub7" class="code">function val = find_par(obj, varargin)</a></li><li><a href="#_sub8" class="code">function mustBeTaylorModel(obj)</a></li><li><a href="#_sub9" class="code">function mustMeetOrderCriteria(obj)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="TaylorBased.html" class="code" title="">TaylorBased</a> &lt; regularization.Regularization
+0002 <span class="comment">% Regularization requiring a Taylor model</span>
+0003 <span class="comment">%</span>
+0004 <span class="comment">%   This is a abstract class to be subclassed by regularizations that</span>
+0005 <span class="comment">%   impose prerequisites on estimated derivatives, therefore requiring a</span>
+0006 <span class="comment">%   taylor expansions based data model.</span>
+0007 <span class="comment">%</span>
+0008 <span class="comment">%   regularizaton.TaylorBased properties (read only):</span>
+0009 <span class="comment">%   min_order - minimum expansion orders required</span>
+0010 <span class="comment">%   min_time_order - minimum expansion orders required in time</span>
+0011 <span class="comment">%   min_s_order - minimum expansion order required in s direction</span>
+0012 <span class="comment">%   min_n_order - minimum expansion order required in n direction</span>
+0013 <span class="comment">%   min_z_order - minimum expansion order required in z direction</span>
+0014 <span class="comment">%   min_sig_order - minimum expansion order required in sigma direction</span>
+0015 <span class="comment">%</span>
+0016 <span class="comment">%   regularizaton.TaylorBased methods (protected):</span>
+0017 <span class="comment">%   mustBeTaylorModel - throws error if data model is not Taylor based</span>
+0018 <span class="comment">%   mustMeetOrderCriteria - throws error if min expansion order are not met</span>
+0019 <span class="comment">%</span>
+0020 <span class="comment">%   see also: regularization.Regularization,</span>
+0021 <span class="comment">%     regularization.InternalContinuity, regularization.ExternalContinuity</span>
+0022     properties(SetAccess=protected, Dependent)
+0023         <span class="comment">% regularization.TaylorBased/min_order</span>
+0024         <span class="comment">%</span>
+0025         <span class="comment">%   minimum required expansion orders to perform regularization.</span>
+0026         <span class="comment">%   size: 5 x ncomponents. Rows correspond to time, s, n, z and</span>
+0027         <span class="comment">%   sigma coordinates repsectively. Columns correspond to</span>
+0028         <span class="comment">%   components of the modelled variable. E.g. suppose we have a</span>
+0029         <span class="comment">%   velocity model having three components (u,v,w), the outputs</span>
+0030         <span class="comment">%   will be 5 x 3.</span>
+0031         <span class="comment">%</span>
+0032         <span class="comment">%   see also: regularization.TaylorBased</span>
+0033         min_order (5,:) double {mustBeFinite, mustBeReal, mustBeInteger}
+0034 
+0035         <span class="comment">% regularization.TaylorBased/min_time_order</span>
+0036         <span class="comment">%</span>
+0037         <span class="comment">%   minimum required expansio orders with respect to time</span>
+0038         <span class="comment">%   size: 1 x ncomponents. Columns correspond to</span>
+0039         <span class="comment">%   components of the modelled variable. E.g. suppose we have a</span>
+0040         <span class="comment">%   velocity model having three components (u,v,w), the output</span>
+0041         <span class="comment">%   will be 1 x 3.</span>
+0042         <span class="comment">%</span>
+0043         <span class="comment">%   see also: regularization.TaylorBased</span>
+0044         min_time_order (1,:) double {mustBeFinite, mustBeReal,<span class="keyword">...</span>
+0045             mustBeInteger}
+0046 
+0047         <span class="comment">% regularization.TaylorBased/min_s_order</span>
+0048         <span class="comment">%</span>
+0049         <span class="comment">%   minimum required expansion orders with respect to the</span>
+0050         <span class="comment">%   s-coordinate.</span>
+0051         <span class="comment">%   size: 1 x ncomponents. Columns correspond to</span>
+0052         <span class="comment">%   components of the modelled variable. E.g. suppose we have a</span>
+0053         <span class="comment">%   velocity model having three components (u,v,w), the output</span>
+0054         <span class="comment">%   will be 1 x 3.</span>
+0055         <span class="comment">%</span>
+0056         <span class="comment">%   see also: regularization.TaylorBased</span>
+0057         min_s_order (1,:) double {mustBeFinite, mustBeReal, mustBeInteger}
+0058 
+0059         <span class="comment">% regularization.TaylorBased/min_n_order</span>
+0060         <span class="comment">%</span>
+0061         <span class="comment">%   minimum required expansion orders with respect to the</span>
+0062         <span class="comment">%   n-coordinate.</span>
+0063         <span class="comment">%   size: 1 x ncomponents. Columns correspond to</span>
+0064         <span class="comment">%   components of the modelled variable. E.g. suppose we have a</span>
+0065         <span class="comment">%   velocity model having three components (u,v,w), the output</span>
+0066         <span class="comment">%   will be 1 x 3.</span>
+0067         <span class="comment">%</span>
+0068         <span class="comment">%   see also: regularization.TaylorBased</span>
+0069         min_n_order (1,:) double {mustBeFinite, mustBeReal, mustBeInteger}
+0070 
+0071         <span class="comment">% regularization.TaylorBased/min_z_order</span>
+0072         <span class="comment">%</span>
+0073         <span class="comment">%   minimum required expansion orders with respect to the</span>
+0074         <span class="comment">%   z-coordinate.</span>
+0075         <span class="comment">%   size: 1 x ncomponents. Columns correspond to</span>
+0076         <span class="comment">%   components of the modelled variable. E.g. suppose we have a</span>
+0077         <span class="comment">%   velocity model having three components (u,v,w), the output</span>
+0078         <span class="comment">%   will be 1 x 3.</span>
+0079         <span class="comment">%</span>
+0080         <span class="comment">%   see also: regularization.TaylorBased</span>
+0081         min_z_order (1,:) double {mustBeFinite, mustBeReal, mustBeInteger}
+0082 
+0083         <span class="comment">% regularization.TaylorBased/min_sigma_order</span>
+0084         <span class="comment">%</span>
+0085         <span class="comment">%   minimum required expansion orders with respect to the</span>
+0086         <span class="comment">%   sigma-coordinate.</span>
+0087         <span class="comment">%   size: 1 x ncomponents. Columns correspond to</span>
+0088         <span class="comment">%   components of the modelled variable. E.g. suppose we have a</span>
+0089         <span class="comment">%   velocity model having three components (u,v,w), the output</span>
+0090         <span class="comment">%   will be 1 x 3.</span>
+0091         <span class="comment">%</span>
+0092         <span class="comment">%   see also: regularization.TaylorBased</span>
+0093         min_sig_order (1,:) double {mustBeFinite, mustBeReal,<span class="keyword">...</span>
+0094             mustBeInteger}
+0095         <span class="comment">% regularization.TaylorBased/min_n_order</span>
+0096         <span class="comment">%</span>
+0097         <span class="comment">%   minimum required expansion orders with respect to the</span>
+0098         <span class="comment">%   n-coordinate.</span>
+0099         <span class="comment">%   size: 1 x ncomponents. Columns correspond to</span>
+0100         <span class="comment">%   components of the modelled variable. E.g. suppose we have a</span>
+0101         <span class="comment">%   velocity model having three components (u,v,w), the output</span>
+0102         <span class="comment">%   will be 1 x 3.</span>
+0103         <span class="comment">%</span>
+0104         <span class="comment">%   see also: regularization.TaylorBased</span>
+0105 
+0106     <span class="keyword">end</span>
+0107     methods
+0108         <a name="_sub0" href="#_subfunctions" class="code">function val = get.min_order(obj)</a>
+0109             val = obj.get_min_order();
+0110         <span class="keyword">end</span>
+0111         <a name="_sub1" href="#_subfunctions" class="code">function val = get.min_time_order(obj)</a>
+0112             val = obj.min_order(1,:);
+0113         <span class="keyword">end</span>
+0114         <a name="_sub2" href="#_subfunctions" class="code">function val = get.min_s_order(obj)</a>
+0115             val = obj.min_order(2,:);
+0116         <span class="keyword">end</span>
+0117         <a name="_sub3" href="#_subfunctions" class="code">function val = get.min_n_order(obj)</a>
+0118             val = obj.min_order(3,:);
+0119         <span class="keyword">end</span>
+0120         <a name="_sub4" href="#_subfunctions" class="code">function val = get.min_z_order(obj)</a>
+0121             val = obj.min_order(4,:);
+0122         <span class="keyword">end</span>
+0123         <a name="_sub5" href="#_subfunctions" class="code">function val = get.min_sig_order(obj)</a>
+0124             val = obj.min_order(5,:);
+0125         <span class="keyword">end</span>
+0126         <a name="_sub6" href="#_subfunctions" class="code">function val = find_par(obj, varargin)</a>
+0127             val = obj.model.find_par(varargin{:});
+0128             val = repmat(val, [obj.mesh.ncells,1]);
+0129         <span class="keyword">end</span>
+0130     <span class="keyword">end</span>
+0131 
+0132     methods(Access = protected)
+0133         <a name="_sub7" href="#_subfunctions" class="code">function mustBeTaylorModel(obj)</a>
+0134             name = class(obj);
+0135             assert(all(cellfun(@(x) isa(x,&quot;TaylorModel&quot;), {obj.model}),<span class="keyword">...</span>
+0136                 &quot;all&quot;), strcat(&quot;Assembling the &quot;, name(16:end), &quot; matrix requires a TaylorModel&quot;));
+0137         <span class="keyword">end</span>
+0138         <a name="_sub8" href="#_subfunctions" class="code">function mustMeetOrderCriteria(obj)</a>
+0139             assert(all(obj.model.lumped_orders &gt;= obj.min_order, <span class="string">'all'</span>),<span class="keyword">...</span>
+0140                 [<span class="string">'Taylor model does not meet minimum required '</span>,<span class="keyword">...</span>
+0141                  <span class="string">'expansion orders. Check the object''s min_order '</span>,<span class="keyword">...</span>
+0142                  <span class="string">'properties.'</span>])
+0143         <span class="keyword">end</span>
+0144     <span class="keyword">end</span>
+0145     methods(Access = protected, Abstract)
+0146         get_min_order(obj)
+0147     <span class="keyword">end</span>
+0148 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Mon 16-Nov-2026 15:02:01 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

@@ -13,7 +13,7 @@ function publish_all_doc(varargin)
 %   files, regardless of what was generated before.
 
     close all
-    force_publish = false;
+    force_publish = true; %temporary for debugging.
     names = [ ...
         "main",...
         "reading_data",...
@@ -59,7 +59,7 @@ function publish_all_doc(varargin)
 end
 
 function mod = publish_or_run(fpublish, name)
-    mdir = fullfile(helpers.adcptools_root, 'doc');
+    mdir = fullfile(helpers.adcptools_root, 'tutorial');
     hdir = fullfile(helpers.adcptools_root, 'html');
     mod = false;
     n_files = numel(name);

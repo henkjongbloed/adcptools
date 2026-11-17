@@ -1,0 +1,151 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of transect_data_selection</title>
+  <meta name="keywords" content="transect_data_selection">
+  <meta name="description" content="% Selection of data for repeat transect processing">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../index.html">Home</a> &gt;  <a href="index.html">tutorial</a> &gt; transect_data_selection.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../index.html"><img alt="<" border="0" src="../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for tutorial&nbsp;<img alt=">" border="0" src="../right.png"></a></td></tr></table>-->
+
+<h1>transect_data_selection
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong>% Selection of data for repeat transect processing</strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre class="comment">% Selection of data for repeat transect processing</pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../matlabicon.gif)">
+<li><a href="transect_data_load_xsections.html" class="code" title="">transect_data_load_xsections</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../matlabicon.gif)">
+<li><a href="publish_all_doc.html" class="code" title="function publish_all_doc(varargin)">publish_all_doc</a>	publishes all adcptools documentation</li></ul>
+<!-- crossreference -->
+
+
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre>0001 <span class="comment">%% Selection of data for repeat transect processing</span>
+0002 
+0003 <span class="comment">%%</span>
+0004 <span class="comment">% When processing repeat transect ADCP data, a selection needs to be made</span>
+0005 <span class="comment">% regarding which data belongs to a certain cross-section, we also may want</span>
+0006 <span class="comment">% to exclude parts of the data from the processing. Data selection is done</span>
+0007 <span class="comment">% through &lt;matlab:doc('EnsembleFilter') EnsembleFilter&gt; objects. An</span>
+0008 <span class="comment">% &lt;matlab:doc('EnsembleFilter') EnsembleFilter&gt; object. We can create an</span>
+0009 <span class="comment">% object:</span>
+0010 
+0011 <span class="comment">%%</span>
+0012 ensfilt = EnsembleFilter(mmbend)
+0013 
+0014 <span class="comment">%%</span>
+0015 <span class="comment">% The &lt;matlab:doc('EnsembleFilter') EnsembleFilter&gt; object has the property</span>
+0016 <span class="comment">% &lt;matlab:doc('EnsembleFilter.bad_ensembles') bad_ensembles&gt; that marks</span>
+0017 <span class="comment">% which ensembles are not to be included in the processing. There are</span>
+0018 <span class="comment">% different ways to generate an</span>
+0019 <span class="comment">% &lt;matlab:doc('EnsembleFilter') EnsembleFilter&gt; object.</span>
+0020 
+0021 <span class="comment">%% File based selection</span>
+0022 <span class="comment">% Sometimes during data collection separate files are made for different</span>
+0023 <span class="comment">% cross-sections or repeat transects. In this case it is possible to select</span>
+0024 <span class="comment">% data based on the file. The example dataset was generated from two files:</span>
+0025 
+0026 <span class="comment">%%</span>
+0027 unique(mmbend.fileid)
+0028 
+0029 <span class="comment">%%</span>
+0030 <span class="comment">% We can now create an &lt;matlab:doc('EnsembleFilter') EnsembleFilter&gt; object</span>
+0031 <span class="comment">% that excludes data that was not in the first file:</span>
+0032 ensfilt = EnsembleFilter(mmbend, mmbend.fileid ~= 1);
+0033 
+0034 <span class="comment">%%</span>
+0035 <span class="comment">% we can plot the result:</span>
+0036 
+0037 <span class="comment">%%</span>
+0038 figure
+0039 plot(ensfilt,mmbend)
+0040 
+0041 <span class="comment">%%</span>
+0042 <span class="comment">% We can see that the last part of the ensembles is now marked as bad and</span>
+0043 <span class="comment">% will be excluded from the processing. In this case, the selection based</span>
+0044 <span class="comment">% on the input file does not make sense and we want to use another method.</span>
+0045 
+0046 <span class="comment">%% Location based selection</span>
+0047 <span class="comment">% in order to select the data based on the location we can use the helper</span>
+0048 <span class="comment">% function &lt;matlab:doc('cross_section_selector') cross_section_selector&gt;.</span>
+0049 <span class="comment">% This will present the use with a plot of the track and will allow to draw</span>
+0050 <span class="comment">% a polygon around the data that will be included in the processing.</span>
+0051 <span class="comment">% Multiple cross-sections can be selected with this tool</span>
+0052 <span class="comment">%</span>
+0053 <span class="comment">%   [ef, xs] = cross_section_selector(mmbend);</span>
+0054 <span class="comment">%</span>
+0055 <span class="comment">% After running this command you will be presented with a figure which</span>
+0056 <span class="comment">% contains the track and a dialogue explaining that a polygon can be drawn</span>
+0057 <span class="comment">% around the part of the track to be included in processing by clicking to</span>
+0058 <span class="comment">% define the vertices of the polygon.</span>
+0059 <span class="comment">%</span>
+0060 <span class="comment">% &lt;&lt;cross_section_selector_1.png&gt;&gt;</span>
+0061 <span class="comment">%</span>
+0062 <span class="comment">% The included data is highlighted while drawing the polygon.</span>
+0063 <span class="comment">%</span>
+0064 <span class="comment">% &lt;&lt;cross_section_selector_2.png&gt;&gt;</span>
+0065 <span class="comment">%</span>
+0066 <span class="comment">% Once you are done selecting you press Enter, and you are presented with</span>
+0067 <span class="comment">% a new dialogue, asking whether you like the selection. Clicking no will</span>
+0068 <span class="comment">% allow to redo the selection</span>
+0069 <span class="comment">%</span>
+0070 <span class="comment">% &lt;&lt;cross_section_selector_3.png&gt;&gt;</span>
+0071 <span class="comment">%</span>
+0072 <span class="comment">% After you accept the selection, two arrows are added, indicating the</span>
+0073 <span class="comment">% tangential and orthogonal direction of the cross-section. You are now</span>
+0074 <span class="comment">% asked whether the directions should be reversed. The direction of these</span>
+0075 <span class="comment">% vectors are important, since, later, they will define the direction of</span>
+0076 <span class="comment">% positive velocity components. In this case the orthogonal direction is</span>
+0077 <span class="comment">% pointing downstream, so we do not want the direction to be reversed and</span>
+0078 <span class="comment">% click on 'No'</span>
+0079 <span class="comment">%</span>
+0080 <span class="comment">% &lt;&lt;cross_section_selector_4.png&gt;&gt;</span>
+0081 <span class="comment">%</span>
+0082 <span class="comment">% Now we have finished define the first cross-section. You are now asked</span>
+0083 <span class="comment">% whether you want to select another cross-section.</span>
+0084 <span class="comment">%</span>
+0085 <span class="comment">% &lt;&lt;cross_section_selector_5.png&gt;&gt;</span>
+0086 <span class="comment">%</span>
+0087 <span class="comment">% We will click 'Yes' and repeat the procedure until we have selected all</span>
+0088 <span class="comment">% cross sections. Once done, we will click 'No' and end the data selection</span>
+0089 <span class="comment">% procedure</span>
+0090 <span class="comment">%</span>
+0091 <span class="comment">% &lt;&lt;cross_section_selector_6.png&gt;&gt;</span>
+0092 <span class="comment">%</span>
+0093 <span class="comment">% the result of the selection is 7</span>
+0094 <span class="comment">% &lt;matlab:doc('EnsembleFilter') EnsembleFilter&gt; objects, one for each</span>
+0095 <span class="comment">% cross-section</span>
+0096 <a href="transect_data_load_xsections.html" class="code" title="">transect_data_load_xsections</a> <span class="comment">% loading  previously generated EnsFilters</span>
+0097 ef
+0098 <span class="comment">%%</span>
+0099 <span class="comment">% Also, 7 &lt;matlab:doc('XSection') XSection&gt; object were defined:</span>
+0100 xs
+0101 <span class="comment">%%</span>
+0102 <span class="comment">% These define the origin and direction of cross-sections. More details</span>
+0103 <span class="comment">% about these classes are given in the next section about</span>
+0104 <span class="comment">% &lt;transect_cross_section.html Defining cross-sections&gt;.</span></pre></div>
+<hr><address>Generated on Mon 16-Nov-2026 15:02:01 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

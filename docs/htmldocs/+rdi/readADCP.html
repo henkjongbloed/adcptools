@@ -1,0 +1,1754 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of readADCP</title>
+  <meta name="keywords" content="readADCP">
+  <meta name="description" content="READADCP Reads a RDI adcp binary data file">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../index.html">Home</a> &gt;  <a href="index.html">+rdi</a> &gt; readADCP.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../index.html"><img alt="<" border="0" src="../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for +rdi&nbsp;<img alt=">" border="0" src="../right.png"></a></td></tr></table>-->
+
+<h1>readADCP
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong>READADCP Reads a RDI adcp binary data file</strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong>function [ADCPout]=readADCP(files,varargin) </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre class="comment">READADCP Reads a RDI adcp binary data file
+         [ADCP]=readADCP(FILENAME) reads adcp data and outputs all data
+         
+         FILENAME can be a character array with filenames on each row or a
+         cell of strings containing filenames in each element. The
+         function will read multiple files even when configuration differs
+         amongst them. In this case the function will issue a warning.
+         Settings will be stored once for each file
+
+         [ADCP]=readADCP(FILENAME,VARS) reads adcp data given in VARS
+         VARS should be a character array containing one of the following
+         characters:
+         e   ensemble info
+         v   velocity data
+         c   correlation data
+         h   echo intensity
+         p   percentage good
+         b   bottom track data
+         x   external data stored in the adcp file
+         f   external data stored in external winriver ascii-files (The
+             function will look for the files based on the raw-data
+             filenames. Being implemented!
+
+         Example: ADCP=readADCP('data_000.000; data_001.000','vEyx') will
+         read velocity, ensemble information and external data from the
+         two files</pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../matlabicon.gif)">
+</ul>
+This function is called by:
+<ul style="list-style-image:url(../matlabicon.gif)">
+</ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<ul style="list-style-image:url(../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function valens=isvalens(fid,headpos)</a></li><li><a href="#_sub2" class="code">function headpos=searchHead(fid,fpos)</a></li><li><a href="#_sub3" class="code">function [NDataTypes,DataOffset,DataHeader]=readhead(fid,headpos)</a></li><li><a href="#_sub4" class="code">function dataout = readFL(fid, fpos, cntens, dataout)</a></li><li><a href="#_sub5" class="code">function V=readVEL(fid,fpos,nbins)</a></li><li><a href="#_sub6" class="code">function H=readECHO(fid,fpos,nbins)</a></li><li><a href="#_sub7" class="code">function C=readCORR(fid,fpos,nbins)</a></li><li><a href="#_sub8" class="code">function P=readPERC(fid,fpos,nbins)</a></li><li><a href="#_sub9" class="code">function AS=readAS(fid,fpos)</a></li><li><a href="#_sub10" class="code">function readBT(fid,fpos,cntens)</a></li><li><a href="#_sub11" class="code">function readVL(fid,fpos,cntens)</a></li><li><a href="#_sub12" class="code">function readSP(fid,fpos,cntens)</a></li><li><a href="#_sub13" class="code">function readTM(fid,fpos,cntens)</a></li><li><a href="#_sub14" class="code">function readVBeamRange(fid,fpos,cntens)</a></li><li><a href="#_sub15" class="code">function readVBeamLeader(fid,fpos,cntens)</a></li><li><a href="#_sub16" class="code">function readVBeamVelocity(fid,fpos,cntens)</a></li><li><a href="#_sub17" class="code">function readVBeamCorr(fid,fpos,cntens)</a></li><li><a href="#_sub18" class="code">function readVBeamEcho(fid,fpos,cntens)</a></li><li><a href="#_sub19" class="code">function readVBeamPerc(fid,fpos,cntens)</a></li><li><a href="#_sub20" class="code">function readVBeamStat(fid,fpos,cntens)</a></li><li><a href="#_sub21" class="code">function readSLayerVelLeader(fid,fpos,cntens)</a></li><li><a href="#_sub22" class="code">function readSLayerVelocity(fid,fpos,cntens)</a></li><li><a href="#_sub23" class="code">function readSLayerEcho(fid,fpos,cntens)</a></li><li><a href="#_sub24" class="code">function readSLayerCorr(fid,fpos,cntens)</a></li><li><a href="#_sub25" class="code">function readSLayerPerc(fid,fpos,cntens)</a></li><li><a href="#_sub26" class="code">function readSLayerStat(fid,fpos,cntens)</a></li><li><a href="#_sub27" class="code">function readAutoMode3(fid,fpos,cntens)</a></li><li><a href="#_sub28" class="code">function readNMEAGGA(fid,fpos,cntens,cntblock)</a></li><li><a href="#_sub29" class="code">function readNMEAHDT(fid,fpos,cntens,cntblock)</a></li><li><a href="#_sub30" class="code">function readNMEAVTG(fid,fpos,cntens,cntblock)</a></li><li><a href="#_sub31" class="code">function readNMEADBT(fid,fpos,cntens,cntblock)</a></li><li><a href="#_sub32" class="code">function ggastr=getGGA(fid,fpos)</a></li><li><a href="#_sub33" class="code">function dat=expand_nmea(has_data, dat)</a></li><li><a href="#_sub34" class="code">function readNMEAint(ggastr,msg)</a></li><li><a href="#_sub35" class="code">function nmeastr=getNMEA(fid,fpos)</a></li><li><a href="#_sub36" class="code">function dbtstr=getDBT(fid,fpos)</a></li><li><a href="#_sub37" class="code">function readDBTint(dbtstr,nens)</a></li><li><a href="#_sub38" class="code">function vtgstr=getVTG(fid,fpos)</a></li><li><a href="#_sub39" class="code">function readVTGint(vtgstr,nens)</a></li><li><a href="#_sub40" class="code">function dataout = initFL(nens, dataout)</a></li><li><a href="#_sub41" class="code">function initVL(nens)</a></li><li><a href="#_sub42" class="code">function initSP(nens)</a></li><li><a href="#_sub43" class="code">function initTM(nens)</a></li><li><a href="#_sub44" class="code">function initVBeamRange(nens)</a></li><li><a href="#_sub45" class="code">function initVBeamLeader(nens)</a></li><li><a href="#_sub46" class="code">function initVBeamVelocity(nens)</a></li><li><a href="#_sub47" class="code">function initVBeamPerc(nens)</a></li><li><a href="#_sub48" class="code">function initVBeamEcho(nens)</a></li><li><a href="#_sub49" class="code">function initVBeamCorr(nens)</a></li><li><a href="#_sub50" class="code">function initVBeamStat(nens)</a></li><li><a href="#_sub51" class="code">function initSLayerVelLeader(nens)</a></li><li><a href="#_sub52" class="code">function initSLayerVelocity(nens)</a></li><li><a href="#_sub53" class="code">function initSLayerEcho(nens)</a></li><li><a href="#_sub54" class="code">function initSLayerCorr(nens)</a></li><li><a href="#_sub55" class="code">function initSLayerPerc(nens)</a></li><li><a href="#_sub56" class="code">function initSLayerStat(nens)</a></li><li><a href="#_sub57" class="code">function initAutoMode3(nens)</a></li><li><a href="#_sub58" class="code">function initBT(nens)</a></li><li><a href="#_sub59" class="code">function initNMEAGGA(nens,nblocks)</a></li><li><a href="#_sub60" class="code">function initNMEAHDT(nens,nblocks)</a></li><li><a href="#_sub61" class="code">function initNMEAVTG(nens,nblocks)</a></li><li><a href="#_sub62" class="code">function initNMEADBT(nens,nblocks)</a></li><li><a href="#_sub63" class="code">function initDBT(nens)</a></li><li><a href="#_sub64" class="code">function initGGA(nens)</a></li><li><a href="#_sub65" class="code">function initVTG(nens)</a></li><li><a href="#_sub66" class="code">function initHDT(nens)</a></li><li><a href="#_sub67" class="code">function sysstr=sysinterp(sysid)</a></li><li><a href="#_sub68" class="code">function corstr=corinterpr(corid)</a></li><li><a href="#_sub69" class="code">function issame=CheckFL(nValidFiles)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre>0001 <a name="_sub0" href="#_subfunctions" class="code">function [ADCPout]=readADCP(files,varargin)</a>
+0002 <span class="comment">%READADCP Reads a RDI adcp binary data file</span>
+0003 <span class="comment">%         [ADCP]=readADCP(FILENAME) reads adcp data and outputs all data</span>
+0004 <span class="comment">%</span>
+0005 <span class="comment">%         FILENAME can be a character array with filenames on each row or a</span>
+0006 <span class="comment">%         cell of strings containing filenames in each element. The</span>
+0007 <span class="comment">%         function will read multiple files even when configuration differs</span>
+0008 <span class="comment">%         amongst them. In this case the function will issue a warning.</span>
+0009 <span class="comment">%         Settings will be stored once for each file</span>
+0010 <span class="comment">%</span>
+0011 <span class="comment">%         [ADCP]=readADCP(FILENAME,VARS) reads adcp data given in VARS</span>
+0012 <span class="comment">%         VARS should be a character array containing one of the following</span>
+0013 <span class="comment">%         characters:</span>
+0014 <span class="comment">%         e   ensemble info</span>
+0015 <span class="comment">%         v   velocity data</span>
+0016 <span class="comment">%         c   correlation data</span>
+0017 <span class="comment">%         h   echo intensity</span>
+0018 <span class="comment">%         p   percentage good</span>
+0019 <span class="comment">%         b   bottom track data</span>
+0020 <span class="comment">%         x   external data stored in the adcp file</span>
+0021 <span class="comment">%         f   external data stored in external winriver ascii-files (The</span>
+0022 <span class="comment">%             function will look for the files based on the raw-data</span>
+0023 <span class="comment">%             filenames. Being implemented!</span>
+0024 <span class="comment">%</span>
+0025 <span class="comment">%         Example: ADCP=readADCP('data_000.000; data_001.000','vEyx') will</span>
+0026 <span class="comment">%         read velocity, ensemble information and external data from the</span>
+0027 <span class="comment">%         two files</span>
+0028 
+0029 <span class="comment">%    Copyright 2007-2021 Bart Vermeulen, David Vermaas, Maximiliano Sassi,</span>
+0030 <span class="comment">%       Judith Zomer</span>
+0031 <span class="comment">%</span>
+0032 <span class="comment">%    This file is part of ADCPTools.</span>
+0033 <span class="comment">%</span>
+0034 <span class="comment">%    ADCPTools is free software: you can redistribute it and/or modify</span>
+0035 <span class="comment">%    it under the terms of the GNU General Public License as published by</span>
+0036 <span class="comment">%    the Free Software Foundation, either version 3 of the License, or</span>
+0037 <span class="comment">%    (at your option) any later version.</span>
+0038 <span class="comment">%</span>
+0039 <span class="comment">%    ADCPTools is distributed in the hope that it will be useful,</span>
+0040 <span class="comment">%    but WITHOUT ANY WARRANTY; without even the implied warranty of</span>
+0041 <span class="comment">%    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the</span>
+0042 <span class="comment">%    GNU General Public License for more details.</span>
+0043 <span class="comment">%</span>
+0044 <span class="comment">%    You should have received a copy of the GNU General Public License</span>
+0045 <span class="comment">%    along with ADCPTools.  If not, see &lt;http://www.gnu.org/licenses/&gt;.</span>
+0046 
+0047 
+0048 <span class="keyword">global</span> dataout WRII_GGA_ID WRII_HDT_ID WRII_VTG_ID WRII_DBT_ID             <span class="comment">%Define global container for all the data</span>
+0049 
+0050 WRII_GGA_ID=104;
+0051 WRII_HDT_ID=107;
+0052 WRII_VTG_ID=101;
+0053 WRII_DBT_ID=102;
+0054 
+0055 
+0056 
+0057 <span class="comment">%% Check input</span>
+0058 <span class="keyword">if</span> verLessThan(<span class="string">'matlab'</span>,<span class="string">'7.13'</span>)
+0059     error(nargchk(1,2,nargin)) <span class="comment">%#ok&lt;NCHKN&gt;</span>
+0060     error(nargoutchk(0,1,nargout)) <span class="comment">%#ok&lt;NCHKE&gt;</span>
+0061 <span class="keyword">else</span>
+0062     narginchk(1,2)
+0063     nargoutchk(0,1)
+0064 <span class="keyword">end</span>
+0065 inp=inputParser;                                                           <span class="comment">% Create an object of the InputParser class</span>
+0066 inp.addRequired(<span class="string">'files'</span>,@(x) (isstring(x) | iscellstr(x) | ischar(x)));                  <span class="comment">% Add the required variable 'files' and check for right format</span>
+0067 inp.addOptional(<span class="string">'flags'</span>,<span class="string">'vhcpbexa'</span>,@ischar);                                <span class="comment">% Add the optional argument 'flags' and check for right format</span>
+0068 inp.parse(files,varargin{:});                                              <span class="comment">% Parse input</span>
+0069 
+0070 <span class="keyword">if</span> ischar(files)
+0071     files=cellstr(files);                                                <span class="comment">% Change character array to cell</span>
+0072 <span class="keyword">end</span>
+0073 flags=inp.Results.flags;
+0074 clear inp
+0075 
+0076 <span class="comment">%Check filenames</span>
+0077 nfiles=numel(files);
+0078 enscnt=0;
+0079 nValidFiles=0;                                                             <span class="comment">% Set valid files counter to 0</span>
+0080 fileid=[];
+0081 <span class="keyword">for</span> cntfile=1:nfiles                                                       <span class="comment">% Loop for files</span>
+0082     [fid,openmessage]=fopen(files{cntfile},<span class="string">'r'</span>);                           <span class="comment">% Open file in read-only binary mode</span>
+0083     <span class="keyword">if</span> fid==-1                                                             <span class="comment">% If opening file fails</span>
+0084         warning(<span class="string">'readADCP:WrongFile'</span>,[openmessage,<span class="string">': '</span>,files{cntfile}])   <span class="comment">% Show warning</span>
+0085         <span class="keyword">continue</span>                                                           <span class="comment">% Continue to next file</span>
+0086     <span class="keyword">end</span>
+0087 
+0088 <span class="comment">%% Find data position-information in file</span>
+0089     fpos=0;                                                                <span class="comment">%Set file position pointer to beginning of file</span>
+0090     <span class="keyword">while</span> 1                                                                <span class="comment">%Loop</span>
+0091         headpos=<a href="#_sub2" class="code" title="subfunction headpos=searchHead(fid,fpos)">searchHead</a>(fid,fpos);                                      <span class="comment">%Search for header</span>
+0092         <span class="keyword">if</span> headpos==-1, <span class="keyword">break</span>, <span class="keyword">end</span>                                         <span class="comment">%If no header was found, exit the loop</span>
+0093         <span class="keyword">if</span> ~<a href="#_sub1" class="code" title="subfunction valens=isvalens(fid,headpos)">isvalens</a>(fid,headpos)                                          <span class="comment">%If ensemble is not valid</span>
+0094            warning(<span class="string">'readADCP:CorruptEnsemble'</span>,[<span class="string">'Invalid ensemble: '</span>,num2str(enscnt+1)]) <span class="comment">%Generate warning</span>
+0095            fpos=headpos+1;                                                 <span class="comment">%Point fpos to position after last header</span>
+0096            <span class="keyword">continue</span>                                                        <span class="comment">%Restart loop</span>
+0097         <span class="keyword">end</span>
+0098         fseek(fid,headpos+2,-1);                                           <span class="comment">%Move to position to read ensemble size</span>
+0099         EnsBytes=fread(fid,1,<span class="string">'uint16=&gt;double'</span>);                            <span class="comment">%read number of bytes in ensemble</span>
+0100         fpos=headpos+EnsBytes+2;                                           <span class="comment">%Point to byte behind last read ensemble</span>
+0101         enscnt=enscnt+1;                                                   <span class="comment">%Increase ensemble counter with one</span>
+0102         fileid(enscnt)=fid;<span class="comment">%#ok&lt;AGROW&gt;                                     %Store fileid for each ensemble</span>
+0103         EnsStart{enscnt}=headpos;<span class="comment">%#ok&lt;AGROW&gt;                               %Store starting position of ensemble %#ok&lt;AGROW&gt;</span>
+0104         [~,DataOffset{enscnt},DataHeader{enscnt}]=<span class="keyword">...</span>
+0105             <a href="#_sub3" class="code" title="subfunction [NDataTypes,DataOffset,DataHeader]=readhead(fid,headpos)">readhead</a>(fid,headpos);<span class="comment">%#ok&lt;AGROW&gt;                              %Read info about where to find which data %#ok&lt;AGROW&gt;</span>
+0106     <span class="keyword">end</span>
+0107     <span class="keyword">if</span> ~any(fileid==fid)                                                   <span class="comment">%If no valid ensembles are found in current file</span>
+0108         warning(<span class="string">'readADCP:NoEnsembleInFile'</span>,<span class="keyword">...</span>
+0109             [<span class="string">'No valid ensembles in file: '</span>,files{cntfile}])               <span class="comment">%Generate a warning</span>
+0110         fclose(fid);                                                       <span class="comment">%Close file</span>
+0111     <span class="keyword">else</span>
+0112         disp([<span class="string">'Found '</span>,num2str(length(find(fileid==fid))),<span class="keyword">...</span>
+0113             <span class="string">' valid ensembles in file: '</span>,files{cntfile}]);                 <span class="comment">%Display amount of valid ensembles in current file</span>
+0114         nValidFiles=nValidFiles+1;                                         <span class="comment">%Record number of valid files</span>
+0115         ValidFilesId(nValidFiles)=fid;<span class="comment">%#ok&lt;AGROW&gt;                          %Record Id of valid files</span>
+0116     <span class="keyword">end</span>
+0117 <span class="keyword">end</span>
+0118 nens=enscnt;                                                             <span class="comment">% Calculate total number of ensembles</span>
+0119 <span class="keyword">if</span> nens&lt;1                                                                  <span class="comment">% If no ensmble is found</span>
+0120     error(<span class="string">'readADCP:NoEnsemble'</span>,<span class="string">'Could not find any valid ensemble'</span>)      <span class="comment">% Generate error</span>
+0121 <span class="keyword">end</span>
+0122 disp([<span class="string">'Found '</span>,num2str(nens),<span class="string">' valid ensembles'</span>])                           <span class="comment">% Display total number of valid ensembles</span>
+0123 clear enscnt
+0124 dataout.FileNumber=fileid;
+0125 <span class="keyword">for</span> cntfiles=1:nValidFiles
+0126     dataout.FileNumber(fileid==ValidFilesId(cntfiles))=cntfiles;           <span class="comment">%Record in output which ensembles belong to which FL setting field</span>
+0127 <span class="keyword">end</span>
+0128 
+0129 disp(<span class="string">'Reading data...'</span>)
+0130 
+0131 <span class="comment">%% Read the fixed leader</span>
+0132 <span class="comment">%FixedLeader is assumed to be the same for the whole data file and is read</span>
+0133 <span class="comment">%only for the first ensemble. This is usually true as it will only change</span>
+0134 <span class="comment">%when new commands are sent to the ADCP. This can only be done by</span>
+0135 <span class="comment">%interrupting the pinging. If the Fixed leaders of the files differ a</span>
+0136 <span class="comment">%warning is generated. Take care concatenating files with different</span>
+0137 <span class="comment">%settings!!! All setting will be recorded once for each file</span>
+0138 
+0139 f = waitbar(0,<span class="string">'Reading data...'</span>);
+0140 dataout = <a href="#_sub40" class="code" title="subfunction dataout = initFL(nens, dataout)">initFL</a>(nens, dataout);
+0141 <span class="keyword">for</span> cntens = 1:nens
+0142     Ndatablock = find(DataHeader{cntens}(:,1) == 0, 1);
+0143     <span class="keyword">if</span> isempty(Ndatablock)
+0144         <span class="keyword">continue</span>
+0145     <span class="keyword">else</span>
+0146         fpos = EnsStart{cntens} + DataOffset{cntens}(Ndatablock);
+0147         dataout = <a href="#_sub4" class="code" title="subfunction dataout = readFL(fid, fpos, cntens, dataout)">readFL</a>(fileid(cntens), fpos, cntens, dataout);
+0148     <span class="keyword">end</span>
+0149     <span class="comment">%disp(cntens)</span>
+0150     waitbar(cntens/nens,f,<span class="string">'Reading data...'</span>);
+0151 <span class="keyword">end</span>
+0152 close(f)
+0153 
+0154 <span class="comment">% for cntfiles=1:nValidFiles</span>
+0155 <span class="comment">%     dataout.FileNumber(fileid==ValidFilesId(cntfiles))=cntfiles;           %Record in output which ensembles belong to which FL setting field</span>
+0156 <span class="comment">%     firstens=find(fileid==ValidFilesId(cntfiles),1);                       %Determine which ensemble is the first for the current file</span>
+0157 <span class="comment">%     posFL=EnsStart{firstens}+...</span>
+0158 <span class="comment">%         DataOffset{firstens}(DataHeader{firstens}(:,1)==0,1);              %Locate the fixed leader</span>
+0159 <span class="comment">%     readFL(ValidFilesId(cntfiles),posFL,cntfiles);                         %Call function to read the fixed leader</span>
+0160 <span class="comment">% end</span>
+0161 <span class="comment">% if ~CheckFL(nValidFiles)                                                   % If configuration in fixed leader changes</span>
+0162 <span class="comment">%     warning('readADCP:ConfigChange',...                                   % Generate warning</span>
+0163 <span class="comment">%         'The configuration seems to change between files. \n Using readADCP on files with different configuration is not recommended, but will still work')</span>
+0164 <span class="comment">% end</span>
+0165 <span class="comment">%% Preallocate and read data</span>
+0166 
+0167 
+0168 nbins=max(dataout.nbins);                                                  <span class="comment">%Find largest amount of bins in order to make matrices in which all data fits</span>
+0169 AllHeaders=vertcat(DataHeader{:});                                         <span class="comment">%Put all data headers in one vector</span>
+0170 AllHeaders(AllHeaders(:,1)~=8226,2)=65535;
+0171 <span class="comment">%Read velocity data</span>
+0172 <span class="keyword">if</span> any(regexpi(flags,<span class="string">'v'</span>))                                                 <span class="comment">% Check if velocity data must be read (that is when only 1 argument or v in second argument)</span>
+0173     <span class="keyword">if</span> ~any(AllHeaders(:,1)==256)                                          <span class="comment">% Check if any velocity data is present</span>
+0174         warning(<span class="string">'readADCP:NoVelData'</span>,<span class="string">'No velocity data found.'</span>)           <span class="comment">% Warn if no velocity data is present</span>
+0175     <span class="keyword">else</span>                                                                   <span class="comment">% Otherwise</span>
+0176         dataout.VEL=ones(nbins,nens,4,<span class="string">'int16'</span>)*-32768;                     <span class="comment">% Preallocate velocity data (null value by default)</span>
+0177         <span class="keyword">for</span> cntens=1:nens                                                  <span class="comment">% Loop for all ensembles</span>
+0178             CurrentNbins=dataout.nbins(dataout.FileNumber(cntens));        <span class="comment">% Read the number of bins in current file</span>
+0179             Ndatablock=find(DataHeader{cntens}(:,1)==256, 1);              <span class="comment">% Search for velocity data in current ensemble</span>
+0180             <span class="keyword">if</span> isempty(Ndatablock)                                         <span class="comment">% If data is not found</span>
+0181                 <span class="keyword">continue</span>                                                   <span class="comment">% Leave matrix empty (actually full of zeros, change to -32768???)</span>
+0182             <span class="keyword">else</span>                                                           <span class="comment">% Otherwise</span>
+0183                 fpos=EnsStart{cntens}+DataOffset{cntens}(Ndatablock);      <span class="comment">% Calculate position of velocity data in file</span>
+0184                 dataout.VEL(1:CurrentNbins,cntens,:)=<span class="keyword">...</span>
+0185                     reshape(<a href="#_sub5" class="code" title="subfunction V=readVEL(fid,fpos,nbins)">readVEL</a>(fileid(cntens),<span class="keyword">...</span>
+0186                     fpos,CurrentNbins),[],1,4);                            <span class="comment">% Read velocity data of current ensemble</span>
+0187             <span class="keyword">end</span>                                                            <span class="comment">% Note: for explanation on velocity data see under the reading function</span>
+0188         <span class="keyword">end</span>
+0189     <span class="keyword">end</span>
+0190 <span class="keyword">end</span>
+0191 
+0192 <span class="comment">%Read Echo intensity</span>
+0193 <span class="keyword">if</span> any(regexpi(flags,<span class="string">'h'</span>))                                                 <span class="comment">%Same as above but now for echo intensity data</span>
+0194     <span class="keyword">if</span> ~any(AllHeaders(:,1)==768)
+0195         warning(<span class="string">'readADCP:NoEchoData'</span>,<span class="string">'No echo intensity data found.'</span>)
+0196     <span class="keyword">else</span>
+0197         dataout.ECHO=zeros(nbins,nens,4,<span class="string">'uint8'</span>);
+0198         <span class="keyword">for</span> cntens=1:nens
+0199             CurrentNbins=dataout.nbins(dataout.FileNumber(cntens));        <span class="comment">% Read the number of bins in current file</span>
+0200             Ndatablock=find(DataHeader{cntens}(:,1)==768, 1);
+0201             <span class="keyword">if</span> isempty(Ndatablock)
+0202                 <span class="keyword">continue</span>
+0203             <span class="keyword">else</span>
+0204                 fpos=EnsStart{cntens}+DataOffset{cntens}(Ndatablock);
+0205                 dataout.ECHO(1:CurrentNbins,cntens,:)=<span class="keyword">...</span>
+0206                     reshape(<a href="#_sub6" class="code" title="subfunction H=readECHO(fid,fpos,nbins)">readECHO</a>(fileid(cntens),<span class="keyword">...</span>
+0207                     fpos,CurrentNbins),[],1,4);
+0208             <span class="keyword">end</span>
+0209         <span class="keyword">end</span>
+0210     <span class="keyword">end</span>
+0211 <span class="keyword">end</span>
+0212 
+0213 <span class="comment">% Read correlation magnitude data</span>
+0214 <span class="keyword">if</span> any(regexpi(flags,<span class="string">'c'</span>))                                                 <span class="comment">%Same as above but now for correlation magnitude data</span>
+0215     <span class="keyword">if</span> ~any(AllHeaders(:,1)==512)
+0216         warning(<span class="string">'readADCP:NoCorrData'</span>,<span class="string">'No correlation magnitude data found.'</span>)
+0217     <span class="keyword">else</span>
+0218         dataout.CORR=zeros(nbins,nens,4,<span class="string">'uint8'</span>);
+0219         <span class="keyword">for</span> cntens=1:nens
+0220             CurrentNbins=dataout.nbins(dataout.FileNumber(cntens));            <span class="comment">% Read the number of bins in current file</span>
+0221             Ndatablock=find(DataHeader{cntens}(:,1)==512, 1);
+0222             <span class="keyword">if</span> isempty(Ndatablock)
+0223                 <span class="keyword">continue</span>
+0224             <span class="keyword">else</span>
+0225                 fpos=EnsStart{cntens}+DataOffset{cntens}(Ndatablock);
+0226                 dataout.CORR(1:CurrentNbins,cntens,:)=<span class="keyword">...</span>
+0227                     reshape(<a href="#_sub7" class="code" title="subfunction C=readCORR(fid,fpos,nbins)">readCORR</a>(fileid(cntens),<span class="keyword">...</span>
+0228                     fpos,CurrentNbins),[],1,4);
+0229             <span class="keyword">end</span>
+0230         <span class="keyword">end</span>
+0231     <span class="keyword">end</span>
+0232 <span class="keyword">end</span>
+0233 
+0234 <span class="comment">%Read percentage good data</span>
+0235 <span class="keyword">if</span> any(regexpi(flags,<span class="string">'p'</span>))                              <span class="comment">%Same as above but now for percentage good data</span>
+0236     <span class="keyword">if</span> ~any(AllHeaders(:,1)==1024)
+0237         warning(<span class="string">'readADCP:NoPercData'</span>,<span class="string">'No percentage good data found.'</span>)
+0238     <span class="keyword">else</span>
+0239         dataout.PERC=zeros(nbins,nens,4,<span class="string">'uint8'</span>);
+0240         <span class="keyword">for</span> cntens=1:nens
+0241             CurrentNbins=dataout.nbins(dataout.FileNumber(cntens));            <span class="comment">% Read the number of bins in current file</span>
+0242             Ndatablock=find(DataHeader{cntens}(:,1)==1024, 1);
+0243             <span class="keyword">if</span> isempty(Ndatablock)
+0244                 <span class="keyword">continue</span>
+0245             <span class="keyword">else</span>
+0246                 fpos=EnsStart{cntens}+DataOffset{cntens}(Ndatablock);
+0247                 dataout.PERC(1:CurrentNbins,cntens,:)=reshape(<a href="#_sub8" class="code" title="subfunction P=readPERC(fid,fpos,nbins)">readPERC</a>(fileid(cntens),fpos,CurrentNbins),[],1,4);
+0248             <span class="keyword">end</span>
+0249         <span class="keyword">end</span>
+0250     <span class="keyword">end</span>
+0251 <span class="keyword">end</span>
+0252 
+0253 <span class="comment">%Read ambient sound data</span>
+0254 <span class="keyword">if</span> any(regexpi(flags,<span class="string">'a'</span>))                              <span class="comment">%</span>
+0255     <span class="keyword">if</span> ~any(AllHeaders(:,1)==3074)                      <span class="comment">% check if same for other data files</span>
+0256         warning(<span class="string">'readADCP:NoASData'</span>,<span class="string">'No ambient sound data found.'</span>)
+0257     <span class="keyword">else</span>
+0258         dataout.ambsound=zeros(nens,4,<span class="string">'uint8'</span>); 
+0259         <span class="keyword">for</span> cntens=1:nens 
+0260             Ndatablock=find(DataHeader{cntens}(:,1)==3074, 1);
+0261             <span class="keyword">if</span> isempty(Ndatablock)
+0262                 <span class="keyword">continue</span>
+0263             <span class="keyword">else</span>
+0264                 fpos=EnsStart{cntens}+DataOffset{cntens}(Ndatablock);
+0265                 dataout.ambsound(cntens,:)=<a href="#_sub9" class="code" title="subfunction AS=readAS(fid,fpos)">readAS</a>(fileid(cntens),fpos);
+0266             <span class="keyword">end</span>
+0267         <span class="keyword">end</span>
+0268     <span class="keyword">end</span>
+0269 <span class="keyword">end</span>
+0270 
+0271 
+0272 <span class="comment">%Read bottom track data</span>
+0273 <span class="keyword">if</span> any(regexpi(flags,<span class="string">'b'</span>))                              <span class="comment">%Same as above but now for bottom track data</span>
+0274     <span class="keyword">if</span> ~any(AllHeaders(:,1)==1536)
+0275         warning(<span class="string">'readADCP:NoBtData'</span>,<span class="string">'No bottom track data found.'</span>)
+0276     <span class="keyword">else</span>
+0277         <a href="#_sub58" class="code" title="subfunction initBT(nens)">initBT</a>(nens);
+0278         <span class="keyword">for</span> cntens=1:nens
+0279             Ndatablock=find(DataHeader{cntens}(:,1)==1536, 1);
+0280             <span class="keyword">if</span> isempty(Ndatablock)
+0281                 <span class="keyword">continue</span>
+0282             <span class="keyword">else</span>
+0283                 fpos=EnsStart{cntens}+DataOffset{cntens}(Ndatablock);
+0284                 <a href="#_sub10" class="code" title="subfunction readBT(fid,fpos,cntens)">readBT</a>(fileid(cntens),fpos,cntens);
+0285             <span class="keyword">end</span>
+0286         <span class="keyword">end</span>
+0287     <span class="keyword">end</span>
+0288 <span class="keyword">end</span>
+0289 
+0290 <span class="comment">%Read stream pro leader format</span>
+0291 <span class="keyword">if</span> any(AllHeaders(:,1)==20480)
+0292     <a href="#_sub42" class="code" title="subfunction initSP(nens)">initSP</a>(nens);
+0293     <span class="keyword">for</span> cntens=1:nens
+0294         Ndatablock=find(DataHeader{cntens}(:,1)==20480, 1);
+0295         <span class="keyword">if</span> isempty(Ndatablock)
+0296             <span class="keyword">continue</span>
+0297         <span class="keyword">else</span>
+0298             fpos=EnsStart{cntens}+DataOffset{cntens}(Ndatablock);
+0299             <a href="#_sub12" class="code" title="subfunction readSP(fid,fpos,cntens)">readSP</a>(fileid(cntens),fpos,cntens);
+0300         <span class="keyword">end</span>
+0301     <span class="keyword">end</span>
+0302 <span class="keyword">end</span>
+0303 <span class="comment">%Read variable leader data</span>
+0304 <span class="keyword">if</span> any(regexpi(flags,<span class="string">'e'</span>))                              <span class="comment">%Same as above but now for variable leader data</span>
+0305     <span class="keyword">if</span> ~any(AllHeaders(:,1)==128)
+0306         warning(<span class="string">'readADCP:NoVLData'</span>,<span class="string">'No ensemble (Variable Leader) data found.'</span>)
+0307     <span class="keyword">else</span>
+0308         <a href="#_sub41" class="code" title="subfunction initVL(nens)">initVL</a>(nens);
+0309         <span class="keyword">for</span> cntens=1:nens
+0310             Ndatablock=find(DataHeader{cntens}(:,1)==128, 1);
+0311             <span class="keyword">if</span> isempty(Ndatablock)
+0312                 <span class="keyword">continue</span>
+0313             <span class="keyword">else</span>
+0314                 fpos=EnsStart{cntens}+DataOffset{cntens}(Ndatablock);
+0315                 <a href="#_sub11" class="code" title="subfunction readVL(fid,fpos,cntens)">readVL</a>(fileid(cntens),fpos,cntens);
+0316             <span class="keyword">end</span>
+0317         <span class="keyword">end</span>
+0318     <span class="keyword">end</span>
+0319 <span class="keyword">end</span>
+0320 
+0321 <span class="comment">%Read instrument transformation matrix</span>
+0322 <span class="keyword">if</span> any(AllHeaders(:,1)==12800)
+0323     <a href="#_sub43" class="code" title="subfunction initTM(nens)">initTM</a>(nens);
+0324     <span class="keyword">for</span> cntens=1:nens
+0325         Ndatablock=find(DataHeader{cntens}(:,1)==12800, 1);
+0326         <span class="keyword">if</span> isempty(Ndatablock)
+0327             <span class="keyword">continue</span>
+0328         <span class="keyword">else</span>
+0329             fpos=EnsStart{cntens}+DataOffset{cntens}(Ndatablock);
+0330             <a href="#_sub13" class="code" title="subfunction readTM(fid,fpos,cntens)">readTM</a>(fileid(cntens),fpos,cntens);
+0331         <span class="keyword">end</span>
+0332     <span class="keyword">end</span>
+0333 <span class="keyword">end</span>
+0334 
+0335 <span class="comment">% Read vertical beam range data</span>
+0336 <span class="keyword">if</span> any(AllHeaders(:,1) == 16640)
+0337     <a href="#_sub44" class="code" title="subfunction initVBeamRange(nens)">initVBeamRange</a>(nens);
+0338     <span class="keyword">for</span> cntens=1:nens
+0339         Ndatablock=find(DataHeader{cntens}(:,1)==16640, 1);
+0340         <span class="keyword">if</span> isempty(Ndatablock)
+0341             <span class="keyword">continue</span>
+0342         <span class="keyword">else</span>
+0343             fpos=EnsStart{cntens}+DataOffset{cntens}(Ndatablock);
+0344             <a href="#_sub14" class="code" title="subfunction readVBeamRange(fid,fpos,cntens)">readVBeamRange</a>(fileid(cntens),fpos,cntens);
+0345         <span class="keyword">end</span>
+0346     <span class="keyword">end</span>
+0347 <span class="keyword">end</span>
+0348 
+0349 <span class="comment">% Read vertical beam profile leader data</span>
+0350 <span class="keyword">if</span> any(AllHeaders(:,1) == 3841)
+0351     <a href="#_sub45" class="code" title="subfunction initVBeamLeader(nens)">initVBeamLeader</a>(nens);
+0352     <span class="keyword">for</span> cntens=1:nens
+0353         Ndatablock=find(DataHeader{cntens}(:,1)==3841, 1);
+0354         <span class="keyword">if</span> isempty(Ndatablock)
+0355             <span class="keyword">continue</span>
+0356         <span class="keyword">else</span>
+0357             fpos=EnsStart{cntens}+DataOffset{cntens}(Ndatablock);
+0358             <a href="#_sub15" class="code" title="subfunction readVBeamLeader(fid,fpos,cntens)">readVBeamLeader</a>(fileid(cntens),fpos,cntens);
+0359         <span class="keyword">end</span>
+0360     <span class="keyword">end</span>
+0361 <span class="keyword">end</span>
+0362 
+0363 <span class="comment">% Read vertical beam velocity data</span>
+0364 <span class="keyword">if</span> any(AllHeaders(:,1) == 2560)
+0365     <a href="#_sub46" class="code" title="subfunction initVBeamVelocity(nens)">initVBeamVelocity</a>(nens);
+0366     <span class="keyword">for</span> cntens=1:nens
+0367         Ndatablock=find(DataHeader{cntens}(:,1)==2560, 1);
+0368         <span class="keyword">if</span> isempty(Ndatablock)
+0369             <span class="keyword">continue</span>
+0370         <span class="keyword">else</span>
+0371             fpos=EnsStart{cntens}+DataOffset{cntens}(Ndatablock);
+0372             <a href="#_sub16" class="code" title="subfunction readVBeamVelocity(fid,fpos,cntens)">readVBeamVelocity</a>(fileid(cntens),fpos,cntens);
+0373         <span class="keyword">end</span>
+0374     <span class="keyword">end</span>
+0375 <span class="keyword">end</span>
+0376 
+0377 <span class="comment">% Read vertical beam corr data</span>
+0378 <span class="keyword">if</span> any(AllHeaders(:,1) == 2816)
+0379     <a href="#_sub49" class="code" title="subfunction initVBeamCorr(nens)">initVBeamCorr</a>(nens);
+0380     <span class="keyword">for</span> cntens=1:nens
+0381         Ndatablock=find(DataHeader{cntens}(:,1)==2816, 1);
+0382         <span class="keyword">if</span> isempty(Ndatablock)
+0383             <span class="keyword">continue</span>
+0384         <span class="keyword">else</span>
+0385             fpos=EnsStart{cntens}+DataOffset{cntens}(Ndatablock);
+0386             <a href="#_sub17" class="code" title="subfunction readVBeamCorr(fid,fpos,cntens)">readVBeamCorr</a>(fileid(cntens),fpos,cntens);
+0387         <span class="keyword">end</span>
+0388     <span class="keyword">end</span>
+0389 <span class="keyword">end</span>
+0390 
+0391 <span class="comment">% Read vertical beam echo data</span>
+0392 <span class="keyword">if</span> any(AllHeaders(:,1) == 3072)
+0393     <a href="#_sub48" class="code" title="subfunction initVBeamEcho(nens)">initVBeamEcho</a>(nens);
+0394     <span class="keyword">for</span> cntens=1:nens
+0395         Ndatablock=find(DataHeader{cntens}(:,1)==3072, 1);
+0396         <span class="keyword">if</span> isempty(Ndatablock)
+0397             <span class="keyword">continue</span>
+0398         <span class="keyword">else</span>
+0399             fpos=EnsStart{cntens}+DataOffset{cntens}(Ndatablock);
+0400             <a href="#_sub18" class="code" title="subfunction readVBeamEcho(fid,fpos,cntens)">readVBeamEcho</a>(fileid(cntens),fpos,cntens);
+0401         <span class="keyword">end</span>
+0402     <span class="keyword">end</span>
+0403 <span class="keyword">end</span>
+0404 
+0405 <span class="comment">% Read vertical beam percentage good data</span>
+0406 <span class="keyword">if</span> any(AllHeaders(:,1) == 3328)
+0407     <a href="#_sub47" class="code" title="subfunction initVBeamPerc(nens)">initVBeamPerc</a>(nens);
+0408     <span class="keyword">for</span> cntens=1:nens
+0409         Ndatablock=find(DataHeader{cntens}(:,1)==3328, 1);
+0410         <span class="keyword">if</span> isempty(Ndatablock)
+0411             <span class="keyword">continue</span>
+0412         <span class="keyword">else</span>
+0413             fpos=EnsStart{cntens}+DataOffset{cntens}(Ndatablock);
+0414             <a href="#_sub19" class="code" title="subfunction readVBeamPerc(fid,fpos,cntens)">readVBeamPerc</a>(fileid(cntens),fpos,cntens);
+0415         <span class="keyword">end</span>
+0416     <span class="keyword">end</span>
+0417 <span class="keyword">end</span>
+0418 
+0419 <span class="comment">% Read vertical beam status data</span>
+0420 <span class="keyword">if</span> any(AllHeaders(:,1) == 3584)
+0421     <a href="#_sub50" class="code" title="subfunction initVBeamStat(nens)">initVBeamStat</a>(nens);
+0422     <span class="keyword">for</span> cntens=1:nens
+0423         Ndatablock=find(DataHeader{cntens}(:,1)==3584, 1);
+0424         <span class="keyword">if</span> isempty(Ndatablock)
+0425             <span class="keyword">continue</span>
+0426         <span class="keyword">else</span>
+0427             fpos=EnsStart{cntens}+DataOffset{cntens}(Ndatablock);
+0428             <a href="#_sub20" class="code" title="subfunction readVBeamStat(fid,fpos,cntens)">readVBeamStat</a>(fileid(cntens),fpos,cntens);
+0429         <span class="keyword">end</span>
+0430     <span class="keyword">end</span>
+0431 <span class="keyword">end</span>
+0432 
+0433 
+0434 <span class="comment">% Read surface layer velocity leader</span>
+0435 <span class="keyword">if</span> any(AllHeaders(:,1) == 16)
+0436     <a href="#_sub51" class="code" title="subfunction initSLayerVelLeader(nens)">initSLayerVelLeader</a>(nens);
+0437     <span class="keyword">for</span> cntens=1:nens
+0438         Ndatablock=find(DataHeader{cntens}(:,1)==16, 1);
+0439         <span class="keyword">if</span> isempty(Ndatablock)
+0440             <span class="keyword">continue</span>
+0441         <span class="keyword">else</span>
+0442             fpos=EnsStart{cntens}+DataOffset{cntens}(Ndatablock);
+0443             <a href="#_sub21" class="code" title="subfunction readSLayerVelLeader(fid,fpos,cntens)">readSLayerVelLeader</a>(fileid(cntens),fpos,cntens);
+0444         <span class="keyword">end</span>
+0445     <span class="keyword">end</span>
+0446 <span class="keyword">end</span>
+0447 
+0448 <span class="comment">% Read surfacelayer velocity data</span>
+0449 <span class="keyword">if</span> any(AllHeaders(:,1) == 272)
+0450     <a href="#_sub52" class="code" title="subfunction initSLayerVelocity(nens)">initSLayerVelocity</a>(nens);
+0451     <span class="keyword">for</span> cntens=1:nens
+0452         Ndatablock=find(DataHeader{cntens}(:,1)==272, 1);
+0453         <span class="keyword">if</span> isempty(Ndatablock)
+0454             <span class="keyword">continue</span>
+0455         <span class="keyword">else</span>
+0456             fpos=EnsStart{cntens}+DataOffset{cntens}(Ndatablock);
+0457             <a href="#_sub22" class="code" title="subfunction readSLayerVelocity(fid,fpos,cntens)">readSLayerVelocity</a>(fileid(cntens),fpos,cntens);
+0458         <span class="keyword">end</span>
+0459     <span class="keyword">end</span>
+0460 <span class="keyword">end</span>
+0461 
+0462 <span class="comment">% Read surfacelayer correlation data</span>
+0463 <span class="keyword">if</span> any(AllHeaders(:,1) == 528)
+0464     <a href="#_sub54" class="code" title="subfunction initSLayerCorr(nens)">initSLayerCorr</a>(nens);
+0465     <span class="keyword">for</span> cntens=1:nens
+0466         Ndatablock=find(DataHeader{cntens}(:,1)==528, 1);
+0467         <span class="keyword">if</span> isempty(Ndatablock)
+0468             <span class="keyword">continue</span>
+0469         <span class="keyword">else</span>
+0470             fpos=EnsStart{cntens}+DataOffset{cntens}(Ndatablock);
+0471             <a href="#_sub24" class="code" title="subfunction readSLayerCorr(fid,fpos,cntens)">readSLayerCorr</a>(fileid(cntens),fpos,cntens);
+0472         <span class="keyword">end</span>
+0473     <span class="keyword">end</span>
+0474 <span class="keyword">end</span>
+0475 
+0476 <span class="comment">% Read surfacelayer echo data</span>
+0477 <span class="keyword">if</span> any(AllHeaders(:,1) == 784)
+0478     <a href="#_sub53" class="code" title="subfunction initSLayerEcho(nens)">initSLayerEcho</a>(nens);
+0479     <span class="keyword">for</span> cntens=1:nens
+0480         Ndatablock=find(DataHeader{cntens}(:,1)==784, 1);
+0481         <span class="keyword">if</span> isempty(Ndatablock)
+0482             <span class="keyword">continue</span>
+0483         <span class="keyword">else</span>
+0484             fpos=EnsStart{cntens}+DataOffset{cntens}(Ndatablock);
+0485             <a href="#_sub23" class="code" title="subfunction readSLayerEcho(fid,fpos,cntens)">readSLayerEcho</a>(fileid(cntens),fpos,cntens);
+0486         <span class="keyword">end</span>
+0487     <span class="keyword">end</span>
+0488 <span class="keyword">end</span>
+0489 
+0490 <span class="comment">% Read surfacelayer percentage  good data</span>
+0491 <span class="keyword">if</span> any(AllHeaders(:,1) == 1040)
+0492     <a href="#_sub55" class="code" title="subfunction initSLayerPerc(nens)">initSLayerPerc</a>(nens);
+0493     <span class="keyword">for</span> cntens=1:nens
+0494         Ndatablock=find(DataHeader{cntens}(:,1)==1040, 1);
+0495         <span class="keyword">if</span> isempty(Ndatablock)
+0496             <span class="keyword">continue</span>
+0497         <span class="keyword">else</span>
+0498             fpos=EnsStart{cntens}+DataOffset{cntens}(Ndatablock);
+0499             <a href="#_sub25" class="code" title="subfunction readSLayerPerc(fid,fpos,cntens)">readSLayerPerc</a>(fileid(cntens),fpos,cntens);
+0500         <span class="keyword">end</span>
+0501     <span class="keyword">end</span>
+0502 <span class="keyword">end</span>
+0503 
+0504 <span class="comment">% Read surfacelayer status data</span>
+0505 <span class="keyword">if</span> any(AllHeaders(:,1) == 1296)
+0506     <a href="#_sub56" class="code" title="subfunction initSLayerStat(nens)">initSLayerStat</a>(nens);
+0507     <span class="keyword">for</span> cntens=1:nens
+0508         Ndatablock=find(DataHeader{cntens}(:,1)==1296, 1);
+0509         <span class="keyword">if</span> isempty(Ndatablock)
+0510             <span class="keyword">continue</span>
+0511         <span class="keyword">else</span>
+0512             fpos=EnsStart{cntens}+DataOffset{cntens}(Ndatablock);
+0513             <a href="#_sub26" class="code" title="subfunction readSLayerStat(fid,fpos,cntens)">readSLayerStat</a>(fileid(cntens),fpos,cntens);
+0514         <span class="keyword">end</span>
+0515     <span class="keyword">end</span>
+0516 <span class="keyword">end</span>
+0517 
+0518 <span class="comment">% Read Auto Mode 3 data</span>
+0519 <span class="keyword">if</span> any(AllHeaders(:,1) == 17409)
+0520     <a href="#_sub57" class="code" title="subfunction initAutoMode3(nens)">initAutoMode3</a>(nens);
+0521     <span class="keyword">for</span> cntens=1:nens
+0522         Ndatablock=find(DataHeader{cntens}(:,1)==17409, 1);
+0523         <span class="keyword">if</span> isempty(Ndatablock)
+0524             <span class="keyword">continue</span>
+0525         <span class="keyword">else</span>
+0526             fpos=EnsStart{cntens}+DataOffset{cntens}(Ndatablock);
+0527             <a href="#_sub27" class="code" title="subfunction readAutoMode3(fid,fpos,cntens)">readAutoMode3</a>(fileid(cntens),fpos,cntens);
+0528         <span class="keyword">end</span>
+0529     <span class="keyword">end</span>
+0530 <span class="keyword">end</span>
+0531 
+0532 <span class="comment">% Read external data</span>
+0533 <span class="keyword">if</span> any(regexpi(flags,<span class="string">'x'</span>))                                                 <span class="comment">% If external data is to be read</span>
+0534     <span class="keyword">if</span> any(AllHeaders(:,1)==8226)                                          <span class="comment">% Check if any WinRiver II data is available</span>
+0535         <span class="keyword">if</span> any(AllHeaders(:,2)==WRII_GGA_ID)                               <span class="comment">% If WRII GGA data is available</span>
+0536             disp(<span class="string">'WinRiver II GGA data found'</span>)                             <span class="comment">% Display that this data is found</span>
+0537             dd=diff(find(AllHeaders(:,2)==WRII_GGA_ID &amp;<span class="keyword">...</span>
+0538                 AllHeaders(:,1)==8226));                                   <span class="comment">% Determine distance between all WRII GGA headers</span>
+0539             nblocks=max(diff(find(dd~=1)));                                <span class="comment">% Determine maximum distance (in datablocks) between non WRII GGA headers (i.e. maximum WRII GGA headers in one ensembles)</span>
+0540             <a href="#_sub59" class="code" title="subfunction initNMEAGGA(nens,nblocks)">initNMEAGGA</a>(nens,nblocks);                                     <span class="comment">% Initialize variables for WRII GGA data</span>
+0541             <span class="keyword">for</span> cntens=1:nens                                              <span class="comment">% Loop for every ensemble</span>
+0542                 Ndatablock=find(DataHeader{cntens}(:,2)==WRII_GGA_ID &amp;<span class="keyword">...</span>
+0543                     DataHeader{cntens}(:,1)==8226);                        <span class="comment">% Determine Number(s) of datablock(s) with WRII GGA data</span>
+0544                 <span class="keyword">if</span> isempty(Ndatablock)                                     <span class="comment">% If no WRII GGA data is available</span>
+0545                     <span class="keyword">continue</span>                                               <span class="comment">% Continue with next ensemble</span>
+0546                 <span class="keyword">else</span>                                                       <span class="comment">% Otherwise</span>
+0547                     <span class="keyword">for</span> cntDatBlock=1:length(Ndatablock)                   <span class="comment">% Loop for every available datablock</span>
+0548                         fpos=EnsStart{cntens}+<span class="keyword">...</span>
+0549                             DataOffset{cntens}(Ndatablock(cntDatBlock));   <span class="comment">% Determine position of data</span>
+0550                         <a href="#_sub28" class="code" title="subfunction readNMEAGGA(fid,fpos,cntens,cntblock)">readNMEAGGA</a>(fileid(cntens),fpos,<span class="keyword">...</span>
+0551                             cntens,cntDatBlock);                           <span class="comment">% Call function to read out the data</span>
+0552                     <span class="keyword">end</span>
+0553                 <span class="keyword">end</span>
+0554             <span class="keyword">end</span>
+0555         <span class="keyword">end</span>
+0556         <span class="keyword">if</span> any(AllHeaders(:,2)==WRII_HDT_ID)                               <span class="comment">% Same as above but for WRII HDT data</span>
+0557             disp(<span class="string">'WinRiver II HDT data found'</span>)
+0558             dd=diff(find(AllHeaders(:,2)==WRII_HDT_ID<span class="keyword">...</span>
+0559                 &amp; AllHeaders(:,1)==8226));
+0560             nblocks=max(diff(find(dd~=1)));
+0561             <a href="#_sub60" class="code" title="subfunction initNMEAHDT(nens,nblocks)">initNMEAHDT</a>(nens,nblocks);
+0562             <span class="keyword">for</span> cntens=1:nens
+0563                 Ndatablock=find(DataHeader{cntens}(:,2)==WRII_HDT_ID &amp;<span class="keyword">...</span>
+0564                     DataHeader{cntens}(:,1)==8226);
+0565                 <span class="keyword">if</span> isempty(Ndatablock)
+0566                     <span class="keyword">continue</span>
+0567                 <span class="keyword">else</span>
+0568                     <span class="keyword">for</span> cntDatBlock=1:length(Ndatablock)
+0569                         fpos=EnsStart{cntens}+<span class="keyword">...</span>
+0570                             DataOffset{cntens}(Ndatablock(cntDatBlock));
+0571                         <a href="#_sub29" class="code" title="subfunction readNMEAHDT(fid,fpos,cntens,cntblock)">readNMEAHDT</a>(fileid(cntens),fpos,cntens,cntDatBlock);
+0572                     <span class="keyword">end</span>
+0573                 <span class="keyword">end</span>
+0574             <span class="keyword">end</span>
+0575         <span class="keyword">end</span>
+0576         <span class="keyword">if</span> any(AllHeaders(:,2)==WRII_VTG_ID)                               <span class="comment">% Same as above but for WRII VTG data</span>
+0577             disp(<span class="string">'WinRiver II VTG data found'</span>)
+0578             dd=diff(find(AllHeaders(:,2)==WRII_VTG_ID &amp;<span class="keyword">...</span>
+0579                 AllHeaders(:,1)==8226));
+0580             nblocks=max(diff(find(dd~=1)));
+0581             <a href="#_sub61" class="code" title="subfunction initNMEAVTG(nens,nblocks)">initNMEAVTG</a>(nens,nblocks);
+0582             <span class="keyword">for</span> cntens=1:nens
+0583                 Ndatablock=find(DataHeader{cntens}(:,2)==WRII_VTG_ID &amp;<span class="keyword">...</span>
+0584                     DataHeader{cntens}(:,1)==8226);
+0585                 <span class="keyword">if</span> isempty(Ndatablock)
+0586                     <span class="keyword">continue</span>
+0587                 <span class="keyword">else</span>
+0588                     <span class="keyword">for</span> cntDatBlock=1:length(Ndatablock)
+0589                         fpos=EnsStart{cntens}+<span class="keyword">...</span>
+0590                             DataOffset{cntens}(Ndatablock(cntDatBlock));
+0591                         <a href="#_sub30" class="code" title="subfunction readNMEAVTG(fid,fpos,cntens,cntblock)">readNMEAVTG</a>(fileid(cntens),fpos,cntens,cntDatBlock);
+0592                     <span class="keyword">end</span>
+0593                 <span class="keyword">end</span>
+0594             <span class="keyword">end</span>
+0595         <span class="keyword">end</span>
+0596         <span class="keyword">if</span> any(AllHeaders(:,2)==WRII_DBT_ID)                               <span class="comment">% Same as above but for WRII DBT data</span>
+0597             disp(<span class="string">'WinRiver II DBT data found'</span>)
+0598             dd=diff(find(AllHeaders(:,2)==WRII_DBT_ID &amp;<span class="keyword">...</span>
+0599                 AllHeaders(:,1)==8226));
+0600             nblocks=max(diff(find(dd~=1)));
+0601             <a href="#_sub62" class="code" title="subfunction initNMEADBT(nens,nblocks)">initNMEADBT</a>(nens,nblocks);
+0602             <span class="keyword">for</span> cntens=1:nens
+0603                 Ndatablock=find(DataHeader{cntens}(:,2)==WRII_DBT_ID &amp;<span class="keyword">...</span>
+0604                     DataHeader{cntens}(:,1)==8226);
+0605                 <span class="keyword">if</span> isempty(Ndatablock)
+0606                     <span class="keyword">continue</span>
+0607                 <span class="keyword">else</span>
+0608                     <span class="keyword">for</span> cntDatBlock=1:length(Ndatablock)
+0609                         fpos=EnsStart{cntens}+<span class="keyword">...</span>
+0610                             DataOffset{cntens}(Ndatablock(cntDatBlock));
+0611                         <a href="#_sub31" class="code" title="subfunction readNMEADBT(fid,fpos,cntens,cntblock)">readNMEADBT</a>(fileid(cntens),fpos,cntens,cntDatBlock);
+0612                     <span class="keyword">end</span>
+0613                 <span class="keyword">end</span>
+0614             <span class="keyword">end</span>
+0615         <span class="keyword">end</span>
+0616     <span class="keyword">end</span>
+0617     <span class="keyword">if</span> any(AllHeaders(:,1)==8448)                                           <span class="comment">% Same as Velocity data but for WinRiver DBT data</span>
+0618         tmpdbt=cell(nens,1);
+0619         <span class="keyword">for</span> cntens=1:nens
+0620             Ndatablock=find(DataHeader{cntens}(:,1)==8448);
+0621             <span class="keyword">if</span> isempty(Ndatablock) || ~helpers.load_nmea_package()
+0622                 <span class="keyword">continue</span>
+0623             <span class="keyword">else</span>
+0624                 fpos=EnsStart{cntens}+DataOffset{cntens}(Ndatablock);
+0625                 tmpdbt{cntens}=<a href="#_sub35" class="code" title="subfunction nmeastr=getNMEA(fid,fpos)">getNMEA</a>(fileid(cntens),fpos);
+0626             <span class="keyword">end</span>
+0627         <span class="keyword">end</span>
+0628         <a href="#_sub34" class="code" title="subfunction readNMEAint(ggastr,msg)">readNMEAint</a>(tmpdbt,nmea.DBTMessage);
+0629         clear tmpdbt;    
+0630     <span class="keyword">end</span>
+0631     <span class="keyword">if</span> any(AllHeaders(:,1)==8449)                                          <span class="comment">% Sama as above but for WR GGA data</span>
+0632         tmpgga=cell(nens,1);
+0633         <span class="keyword">for</span> cntens=1:nens
+0634             Ndatablock=find(DataHeader{cntens}(:,1)==8449);
+0635             <span class="keyword">if</span> isempty(Ndatablock) || ~helpers.load_nmea_package()
+0636                 <span class="keyword">continue</span>
+0637             <span class="keyword">else</span>
+0638                 fpos=EnsStart{cntens}+DataOffset{cntens}(Ndatablock);
+0639                 tmpgga{cntens}=<a href="#_sub35" class="code" title="subfunction nmeastr=getNMEA(fid,fpos)">getNMEA</a>(fileid(cntens),fpos);
+0640             <span class="keyword">end</span>
+0641         <span class="keyword">end</span>
+0642         <a href="#_sub34" class="code" title="subfunction readNMEAint(ggastr,msg)">readNMEAint</a>(tmpgga,nmea.GGAMessage);
+0643         clear tmpgga
+0644     <span class="keyword">end</span>
+0645     <span class="keyword">if</span> any(AllHeaders(:,1)==8450)                                          <span class="comment">% Same as above but for WR VTG data</span>
+0646         tmpvtg=cell(nens,1);
+0647         <span class="keyword">for</span> cntens=1:nens
+0648             Ndatablock=find(DataHeader{cntens}(:,1)==8450);
+0649             <span class="keyword">if</span> isempty(Ndatablock) || ~helpers.load_nmea_package()
+0650                 <span class="keyword">continue</span>
+0651             <span class="keyword">else</span>
+0652                 fpos=EnsStart{cntens}+DataOffset{cntens}(Ndatablock);
+0653                 tmpvtg{cntens}=<a href="#_sub35" class="code" title="subfunction nmeastr=getNMEA(fid,fpos)">getNMEA</a>(fileid(cntens),fpos);
+0654             <span class="keyword">end</span>
+0655         <span class="keyword">end</span>
+0656         <a href="#_sub34" class="code" title="subfunction readNMEAint(ggastr,msg)">readNMEAint</a>(tmpvtg,nmea.VTGMessage);
+0657         clear tmpvtg;
+0658     <span class="keyword">end</span>
+0659     <span class="keyword">if</span> any(AllHeaders(:,1)==8452)                                          <span class="comment">% Same as above but for WR HDT data</span>
+0660         tmphdt=cell(nens,1);
+0661         <span class="keyword">for</span> cntens=1:nens
+0662             Ndatablock=find(DataHeader{cntens}(:,1)==8452);
+0663             <span class="keyword">if</span> isempty(Ndatablock) || ~helpers.load_nmea_package()
+0664                 <span class="keyword">continue</span>
+0665             <span class="keyword">else</span>
+0666                 fpos=EnsStart{cntens}+DataOffset{cntens}(Ndatablock);
+0667                 tmphdt{cntens}=<a href="#_sub35" class="code" title="subfunction nmeastr=getNMEA(fid,fpos)">getNMEA</a>(fileid(cntens),fpos);
+0668             <span class="keyword">end</span>
+0669         <span class="keyword">end</span>
+0670         <a href="#_sub34" class="code" title="subfunction readNMEAint(ggastr,msg)">readNMEAint</a>(tmphdt,nmea.HDTMessage);
+0671         clear tmphdt;
+0672     <span class="keyword">end</span>
+0673 <span class="keyword">end</span>
+0674 
+0675 
+0676 <span class="comment">%% close all files</span>
+0677 <span class="keyword">for</span> cntfiles=1:nValidFiles
+0678     fclose(ValidFilesId(cntfiles));
+0679 <span class="keyword">end</span>
+0680 
+0681 
+0682 <span class="comment">%% Output data</span>
+0683 ADCPout=dataout;
+0684 
+0685 clear <span class="keyword">global</span> dataout WRII_GGA_ID WRII_HDT_ID WRII_VTG_ID WRII_DBT_ID
+0686 
+0687 <span class="comment">%%</span>
+0688 <a name="_sub1" href="#_subfunctions" class="code">function valens=isvalens(fid,headpos)</a>
+0689 <span class="comment">% Check validity of ensemble</span>
+0690 
+0691 fmes=fseek(fid,headpos+2,-1);                                              <span class="comment">%Go to byte after two header bytes</span>
+0692 <span class="keyword">if</span> fmes==-1                                                                <span class="comment">%Check if move was possible</span>
+0693     valens=false;
+0694     <span class="keyword">return</span>
+0695 <span class="keyword">end</span>
+0696 EnsBytes=fread(fid,1,<span class="string">'uint16=&gt;double'</span>);                                    <span class="comment">%read number of bytes in ensemble</span>
+0697 <span class="keyword">if</span> isempty(EnsBytes)
+0698     valens=false;
+0699     <span class="keyword">return</span>
+0700 <span class="keyword">end</span>
+0701 fmes=fseek(fid,headpos+EnsBytes+2,-1);                                     <span class="comment">%Go to the end of the ensemble to check if file doesn't end before</span>
+0702 <span class="keyword">if</span> fmes==-1
+0703     valens=false;
+0704     <span class="keyword">return</span>
+0705 <span class="keyword">end</span>
+0706 fseek(fid,headpos,-1);                                                     <span class="comment">%move to beginning of ensemble</span>
+0707 sumbytes=dec2bin(sum(fread(fid,EnsBytes,<span class="string">'uint8'</span>)));                        <span class="comment">%calculate checksum</span>
+0708 checksum=fread(fid,1,<span class="string">'*uint16'</span>);                                           <span class="comment">%read checksum</span>
+0709 <span class="keyword">if</span> checksum==bin2dec(sumbytes(max((length(sumbytes)-15),1):end))                    <span class="comment">%Check checksum</span>
+0710     valens=true;
+0711 <span class="keyword">else</span>
+0712     valens=false;
+0713 <span class="keyword">end</span>
+0714 
+0715 <a name="_sub2" href="#_subfunctions" class="code">function headpos=searchHead(fid,fpos)</a>
+0716 <span class="comment">% search in the file for a valid header</span>
+0717 headpos=-1;
+0718 fmes=fseek(fid,fpos,-1);
+0719 <span class="keyword">if</span> fmes==-1
+0720     <span class="keyword">return</span>
+0721 <span class="keyword">end</span>
+0722 <span class="keyword">while</span> (~feof(fid))&amp;&amp; headpos==-1                                           <span class="comment">%Loop until a end of file or until a header is found</span>
+0723     head=fread(fid,1,<span class="string">'*uint8'</span>);                                            <span class="comment">%Read 1st byte</span>
+0724     <span class="keyword">if</span> isempty(head) || head~=127                                          <span class="comment">%Check for valid header value</span>
+0725         <span class="keyword">continue</span>                                                           <span class="comment">%If bad continue searching</span>
+0726     <span class="keyword">end</span>
+0727     head=fread(fid,1,<span class="string">'*uint8'</span>);                                            <span class="comment">%Read 2nd byte</span>
+0728     <span class="keyword">if</span> isempty(head)|| head~=127                                           <span class="comment">%Check for valid header value</span>
+0729         <span class="keyword">continue</span>                                                           <span class="comment">%If bad continue searching</span>
+0730     <span class="keyword">end</span>
+0731     headpos=ftell(fid)-2;
+0732 <span class="keyword">end</span>
+0733 
+0734 <span class="comment">%%          READING FUNCTIONS</span>
+0735 
+0736 <span class="comment">% Function to check ensemble validity and read pos of ensemble and its data</span>
+0737 <a name="_sub3" href="#_subfunctions" class="code">function [NDataTypes,DataOffset,DataHeader]=readhead(fid,headpos)</a>
+0738 fseek(fid,headpos+5,-1);                                                   <span class="comment">%Move to the 'number of data-types'-field</span>
+0739 NDataTypes=fread(fid,1,<span class="string">'uint8=&gt;double'</span>);                                   <span class="comment">%Read the number of data-types</span>
+0740 DataOffset=fread(fid,NDataTypes,<span class="string">'uint16'</span>);                                 <span class="comment">%Read offsets to data-types</span>
+0741 DataHeader=ones(NDataTypes,2,<span class="string">'uint16'</span>)*65535;                              <span class="comment">%Initialize header vector</span>
+0742 <span class="keyword">for</span> cntDataType=1:NDataTypes
+0743     fseek(fid,headpos+DataOffset(cntDataType),-1);                         <span class="comment">%Move to data header in ensemble</span>
+0744     DataHeader(cntDataType,:)=fread(fid,2,<span class="string">'*uint16'</span>)';                     <span class="comment">%read header of data type (And next byte for navigation data)</span>
+0745 <span class="keyword">end</span>
+0746 
+0747 <span class="comment">% Function to read the fixed leader</span>
+0748 <a name="_sub4" href="#_subfunctions" class="code">function dataout = readFL(fid, fpos, cntens, dataout)</a>
+0749 fseek(fid,fpos,-1);
+0750 LeadID=fread(fid,2,<span class="string">'*uint8'</span>);
+0751 <span class="keyword">if</span> any(LeadID~=[0;0])
+0752     error(<span class="string">'readADCP:readFL:wrongID'</span>,<span class="string">'Fixed Leader ID seems to be wrong'</span>)
+0753 <span class="keyword">end</span>
+0754 dataout.firmver(cntens)=fread(fid,1,<span class="string">'*uint8'</span>);                                 <span class="comment">%Firmware version</span>
+0755 dataout.firmrev(cntens)=fread(fid,1,<span class="string">'*uint8'</span>);                                 <span class="comment">%Firmware revision</span>
+0756 dataout.sysconf(:,cntens)=num2str(fread(fid,16,<span class="string">'*ubit1'</span>));                      <span class="comment">%System configuration (see manual for explanation)</span>
+0757 dataout.sysconfstr{cntens}=<a href="#_sub67" class="code" title="subfunction sysstr=sysinterp(sysid)">sysinterp</a>(dataout.sysconf(:,cntens));                     <span class="comment">%Interprete system configuration</span>
+0758 dataout.SymData(cntens)=fread(fid,1,<span class="string">'*uint8'</span>);                                 <span class="comment">%Flag for Real or Symulated data (0 for real data)</span>
+0759 dataout.LagLength(cntens)=fread(fid,1,<span class="string">'*uint8'</span>);                               <span class="comment">%Time period between sound pulses</span>
+0760 dataout.usedbeams(cntens)=fread(fid,1,<span class="string">'*uint8'</span>);                               <span class="comment">%Number of used beams</span>
+0761 dataout.nbins(cntens)=fread(fid,1,<span class="string">'*uint8'</span>);                                   <span class="comment">%number of bins (1-128)</span>
+0762 dataout.pingperens(cntens)=fread(fid,1,<span class="string">'*uint16'</span>);                             <span class="comment">%pings per ensemble (0-16384)</span>
+0763 dataout.binsize(cntens)=fread(fid,1,<span class="string">'*uint16'</span>);                                <span class="comment">%bin size in cm (1-6400)</span>
+0764 dataout.blnk(cntens)=fread(fid,1,<span class="string">'*uint16'</span>);                                   <span class="comment">%blanking in cm (0-9999)</span>
+0765 fseek(fid,1,0);                                                            <span class="comment">%skip data processing mode (always one)</span>
+0766 dataout.minthrsh(cntens)=fread(fid,1,<span class="string">'*uint8'</span>);                                <span class="comment">%Minimum threshold correlation in counts (1-256)</span>
+0767 dataout.ncodrep(cntens)=fread(fid,1,<span class="string">'*uint8'</span>);                                 <span class="comment">%Code repetitions in transmit pulse in counts (1-256)</span>
+0768 dataout.minpercgood(cntens)=fread(fid,1,<span class="string">'*uint8'</span>);                             <span class="comment">%Minimum percentage of good pings in one ensemble (1-100)</span>
+0769 dataout.maxerrvel(cntens)=fread(fid,1,<span class="string">'*uint16'</span>);                              <span class="comment">%Maximum value of error velocity in mm/s (1-5000 mm/s)</span>
+0770 dataout.Tbetweenpng(cntens)=fread(fid,1,<span class="string">'uint8=&gt;uint16'</span>)*6000+<span class="keyword">...</span>
+0771     fread(fid,1,<span class="string">'uint8=&gt;uint16'</span>)*100+fread(fid,1,<span class="string">'uint8=&gt;uint16'</span>);         <span class="comment">%Time between two pings in cs (reading min, secs and cs)</span>
+0772 dataout.corinfo(:,cntens)=num2str(fread(fid,8,<span class="string">'*ubit1'</span>));                       <span class="comment">%Coordinate information (see manual for explanation)</span>
+0773 dataout.corstr{cntens}=<a href="#_sub68" class="code" title="subfunction corstr=corinterpr(corid)">corinterpr</a>(dataout.corinfo(:,cntens));                        <span class="comment">%Interprete coordinate information</span>
+0774 dataout.headalign(cntens)=fread(fid,1,<span class="string">'*int16'</span>);                               <span class="comment">%Head physical alignment correction in 0.01 degrees (-179.99 to 180.00)</span>
+0775 dataout.headbias(cntens)=fread(fid,1,<span class="string">'*int16'</span>);                                <span class="comment">%Head magnetic bias correction in 0.01 degrees (-179.99 to 180.00)</span>
+0776 dataout.sensource(:,cntens)=num2str(fread(fid,8,<span class="string">'*ubit1'</span>));                     <span class="comment">%Sensor source information (see manual for explanation)</span>
+0777 dataout.senavail(:,cntens)=num2str(fread(fid,8,<span class="string">'*ubit1'</span>));                      <span class="comment">%Sensor availability info  (see manual for explanation)</span>
+0778 dataout.distmidbin1(cntens)=fread(fid,1,<span class="string">'*uint16'</span>);                            <span class="comment">%Distance to middle of first bin in cm (0-65535)</span>
+0779 dataout.lngthtranspulse(cntens)=fread(fid,1,<span class="string">'*uint16'</span>);                        <span class="comment">%Length of the transmitted pulse in cm (0-65535)</span>
+0780 dataout.watrefbins(:,cntens)=fread(fid,2,<span class="string">'*uint8'</span>);                              <span class="comment">%Vector with begin and end bin for averaging to determine Water layer reference (1-128)</span>
+0781 dataout.mintarget(cntens)=fread(fid,1,<span class="string">'*uint8'</span>);                               <span class="comment">%Minimum for false target rejection in counts(0-255)</span>
+0782 dataout.lowlattrig(cntens)=fread(fid,1,<span class="string">'*uint8'</span>);                              <span class="comment">%Skip CX-command setting</span>
+0783 dataout.distpulse(cntens)=fread(fid,1,<span class="string">'*uint16'</span>);                              <span class="comment">%Distance between pulse repetitions in cm (0-65535) dependent on WM command</span>
+0784 dataout.cpuserial(:,cntens)=fread(fid,8,<span class="string">'*uint8'</span>);                               <span class="comment">%CPU serial number</span>
+0785 dataout.bandwidth(cntens)=fread(fid,1,<span class="string">'*uint16'</span>);                              <span class="comment">%Bandwidth (WB command)</span>
+0786 dataout.syspower(cntens)=fread(fid,1,<span class="string">'*uint8'</span>);                                <span class="comment">%System power in counts (CQ-command, only affects 75 and 150 KHz systems)</span>
+0787 dataout.basefreqid(cntens)=fread(fid,1,<span class="string">'*uint8'</span>);                              <span class="comment">%Base frequency index (only for Navigators)</span>
+0788 dataout.serial(:,cntens)=fread(fid,4,<span class="string">'*uint8'</span>);                                  <span class="comment">%ADCP serial number (REMUS only)</span>
+0789 dataout.HADCPbeamangle(cntens)=fread(fid,1,<span class="string">'*uint8'</span>);                          <span class="comment">%Beam angle, only for HADCP's</span>
+0790 
+0791 <span class="comment">%Read velocity</span>
+0792 <a name="_sub5" href="#_subfunctions" class="code">function V=readVEL(fid,fpos,nbins)</a>
+0793 fseek(fid,fpos,-1);
+0794 dataID=fread(fid,2,<span class="string">'*uint8'</span>);
+0795 <span class="keyword">if</span> any(dataID~=[0;1])
+0796     error(<span class="string">'readADCP:readVEL:wrongID'</span>,<span class="string">'Velocity data ID seems to be wrong'</span>)
+0797 <span class="keyword">end</span>
+0798 V=reshape(fread(fid,4*double(nbins),<span class="string">'*int16'</span>),4,[])';
+0799 
+0800 <span class="comment">%Read echo intensity</span>
+0801 <a name="_sub6" href="#_subfunctions" class="code">function H=readECHO(fid,fpos,nbins)</a>
+0802 fseek(fid,fpos,-1);
+0803 dataID=fread(fid,2,<span class="string">'*uint8'</span>);
+0804 <span class="keyword">if</span> any(dataID~=[0;3])
+0805     error(<span class="string">'readADCP:readECHO:wrongID'</span>,<span class="string">'Echo intesity data ID seems to be wrong'</span>)
+0806 <span class="keyword">end</span>
+0807 H=reshape(fread(fid,4*double(nbins),<span class="string">'*uint8'</span>),4,[])';    
+0808 
+0809 <span class="comment">%Read correlation magnitude</span>
+0810 <a name="_sub7" href="#_subfunctions" class="code">function C=readCORR(fid,fpos,nbins)</a>
+0811 fseek(fid,fpos,-1);
+0812 dataID=fread(fid,2,<span class="string">'*uint8'</span>);
+0813 <span class="keyword">if</span> any(dataID~=[0;2])
+0814     error(<span class="string">'readADCP:readCORR:wrongID'</span>,<span class="string">'Correlation data ID seems to be wrong'</span>)
+0815 <span class="keyword">end</span>
+0816 C=reshape(fread(fid,4*double(nbins),<span class="string">'*uint8'</span>),4,[])';    
+0817 
+0818 <span class="comment">%Read percentage good</span>
+0819 <a name="_sub8" href="#_subfunctions" class="code">function P=readPERC(fid,fpos,nbins)</a>
+0820 fseek(fid,fpos,-1);
+0821 dataID=fread(fid,2,<span class="string">'*uint8'</span>);
+0822 <span class="keyword">if</span> any(dataID~=[0;4])
+0823     error(<span class="string">'readADCP:readPERC:wrongID'</span>,<span class="string">'Percentage good data ID seems to be wrong'</span>)
+0824 <span class="keyword">end</span>
+0825 P=reshape(fread(fid,4*double(nbins),<span class="string">'*uint8'</span>),4,[])';    
+0826 
+0827 <span class="comment">%Read ambient sound</span>
+0828 <a name="_sub9" href="#_subfunctions" class="code">function AS=readAS(fid,fpos)</a>
+0829 fseek(fid,fpos,-1);
+0830 dataID=fread(fid,2,<span class="string">'*uint8'</span>);
+0831 <span class="keyword">if</span> any(dataID~=[2;12])<span class="comment">% What should be --&gt; just check by reading.....</span>
+0832     error(<span class="string">'readADCP:readAS:wrongID'</span>,<span class="string">'Ambient sound data ID seems to be wrong'</span>)
+0833 <span class="keyword">end</span>
+0834 AS=reshape(fread(fid,4*double(1),<span class="string">'*uint8'</span>),4,[])';
+0835 
+0836 
+0837 <span class="comment">% Read bottom track data</span>
+0838 <a name="_sub10" href="#_subfunctions" class="code">function readBT(fid,fpos,cntens)</a>
+0839 <span class="keyword">global</span> dataout
+0840 fseek(fid,fpos,-1);
+0841 dataID=fread(fid,2,<span class="string">'*uint8'</span>);
+0842 <span class="keyword">if</span> any(dataID~=[0;6])
+0843     error(<span class="string">'readADCP:readBT:wrongID'</span>,<span class="string">'Bottom-Track data ID seems to be wrong'</span>)
+0844 <span class="keyword">end</span>
+0845 bt1=fread(fid,2,<span class="string">'*uint16'</span>);
+0846 dataout.btpingperens(cntens)=bt1(1);                  <span class="comment">%Bottom tracking pings per ensemble (0-999)</span>
+0847 dataout.reacqdelay(cntens)=bt1(2);                    <span class="comment">%Delay in number of ensembles before reacquiring (0-999)</span>
+0848 bt2=fread(fid,4,<span class="string">'*uint8'</span>);
+0849 dataout.mincormag(cntens)=bt2(1);                      <span class="comment">%Minimum for correlation magnitude in counts (0-255)</span>
+0850 dataout.minevampl(cntens)=bt2(2);                      <span class="comment">%Minimum evaluation amplitude in counts (1-255)</span>
+0851 dataout.btminpergood(cntens)=bt2(3);                   <span class="comment">%Minimum percentage of good bt pings</span>
+0852 dataout.btmode(cntens)=bt2(4);                         <span class="comment">%BT mode</span>
+0853 dataout.btmaxerrv(cntens)=fread(fid,1,<span class="string">'*uint16'</span>);                     <span class="comment">%Maximum bt error velocity in mm/s (0-5000)</span>
+0854 fseek(fid,4,0);                                                 <span class="comment">%Reserved data</span>
+0855 bt3=fread(fid,4,<span class="string">'uint16=&gt;uint32'</span>);
+0856 dataout.btrange(cntens,1:4)=bt3(1:4);                      <span class="comment">%bt range of beam 1,2,3,4 in cm (0-65535)</span>
+0857 bt4=fread(fid,4,<span class="string">'*int16'</span>);
+0858 dataout.btvel(cntens,1:4)=bt4(1:4);                         <span class="comment">%bt velocty of beam 1,2,3,4 in mm/s (-32768 to 32768)</span>
+0859 bt5=fread(fid,12,<span class="string">'*uint8'</span>);
+0860 dataout.btcor(cntens,1:4)=bt5(1:4);                         <span class="comment">%bt correlation magnitude beam 1,2,3,4 in counts (0-255)</span>
+0861 dataout.btevampl(cntens,1:4)=bt5(5:8);                      <span class="comment">%bt evaluation amplitude for strength of bottom echo beam 1,2,3,4 in counts (0-255)</span>
+0862 dataout.btpercgood(cntens,1:4)=bt5(9:12);                    <span class="comment">%bt percentage of good pings in beam 1,2,3,4 (0-100)</span>
+0863 bt6=fread(fid,3,<span class="string">'*uint16'</span>);
+0864 dataout.minlyrsize(cntens)=bt6(1);                    <span class="comment">%Minimum size of ref layer in dm (0-9999)</span>
+0865 dataout.nearbnd(cntens)=bt6(2);                       <span class="comment">%Near boundary of ref layer in dm (0-9999)</span>
+0866 dataout.farbnd(cntens)=bt6(3);                        <span class="comment">%Far boundary of ref layer in dm (0-9999)</span>
+0867 bt7=fread(fid,4,<span class="string">'*int16'</span>);    
+0868 dataout.reflyrvel(cntens,1:4)=bt7(1:4);                     <span class="comment">%Reference layer velocity 1,2,3,4 in mm/s (-32768 to 32768)</span>
+0869 bt8=fread(fid,12,<span class="string">'*uint8'</span>);
+0870 dataout.reflyrcor(cntens,1:4)=bt8(1:4);                     <span class="comment">%Reference layer correlation magnitude beam 1,2,3,4 in counts (0-255)</span>
+0871 dataout.reflyrint(cntens,1:4)=bt8(5:8);                     <span class="comment">%Reference layer echo intensity beam 1,2,3,4 in counts (0-255)</span>
+0872 dataout.reflyrpergood(cntens,1:4)=bt8(9:12);                 <span class="comment">%Reference layer percentage good pings in beam 1,2,3,4 (0-100)</span>
+0873 dataout.maxdepth(cntens)=fread(fid,1,<span class="string">'*uint16'</span>);                      <span class="comment">%bt maximum depth in dm (80-9999)</span>
+0874 bt9=fread(fid,5,<span class="string">'*uint8'</span>);
+0875 dataout.rssiamp(cntens,1:4)=bt9(1:4);                       <span class="comment">%Received signal strength indicator in beam 1,2,3,4 in counts (0-255), 1 count ca. 0.45 dB</span>
+0876 dataout.gain(cntens)=bt9(5);                           <span class="comment">%Gain level for shallow water</span>
+0877 bt10=fread(fid,4,<span class="string">'uint8=&gt;uint32'</span>);
+0878 dataout.btrange(cntens,1:4)=reshape(bt10(1:4)*65636,[1,4])+dataout.btrange(cntens,1:4);     <span class="comment">%Most significant byte of bt range in beam 1,2,3,4 in cm (65636-16777215)</span>
+0879 <span class="keyword">if</span> ~dataout.firmver(cntens) == rdi.ADCP_Type.STREAMPRO_31
+0880     <span class="keyword">return</span> <span class="comment">% stop here if data is not from streampro</span>
+0881 <span class="keyword">end</span>
+0882 fseek(fid,4,0);
+0883 bt11=fread(fid,4,<span class="string">'*uint8'</span>);
+0884 dataout.sp_btrange_fract(cntens,1:4)=reshape(bt11,[1,4]);
+0885 
+0886 <span class="comment">% Read variable leader</span>
+0887 <a name="_sub11" href="#_subfunctions" class="code">function readVL(fid,fpos,cntens)</a>
+0888 <span class="keyword">global</span> dataout
+0889 fseek(fid,fpos,-1);
+0890 dataID=fread(fid,2,<span class="string">'*uint8'</span>);
+0891 <span class="keyword">if</span> any(dataID~=[128;0])
+0892     error(<span class="string">'readADCP:readVL:wrongID'</span>,<span class="string">'Variable Leader ID seems to be wrong'</span>)
+0893 <span class="keyword">end</span>
+0894 dataout.ensnum(cntens)=fread(fid,1,<span class="string">'uint16=&gt;uint32'</span>);                                  <span class="comment">%Ensemble number without rollover correction</span>
+0895 <span class="comment">% read first real time clock field without century information</span>
+0896 vl7 = fread(fid,7,<span class="string">'uint8'</span>);
+0897 dataout.timeV1C(cntens,:)=[vl7(1) vl7(2) vl7(3) vl7(4) vl7(5) <span class="keyword">...</span><span class="comment">      </span>
+0898                                 vl7(6)+vl7(7)/100];
+0899 dataout.ensnum(cntens)=fread(fid,1,<span class="string">'uint8=&gt;uint32'</span>)*65535+dataout.ensnum(cntens);    <span class="comment">%Ensemble number incuding rollover information</span>
+0900 dataout.BITcheck(cntens,1:8)=num2str(fread(fid,8,<span class="string">'ubit1'</span>))';                    <span class="comment">%Result of Built in test (see manual for explanation)</span>
+0901 fseek(fid,1,0);                                                            <span class="comment">%Byte for BIT check which is reserved for future use</span>
+0902 vl1=fread(fid,3,<span class="string">'*uint16'</span>);
+0903 dataout.speedsound(cntens)=vl1(1);                                              <span class="comment">%Speed of sound in m/s (1400-1600)</span>
+0904 dataout.depthtransd(cntens)=vl1(2);                                             <span class="comment">%Depth of transducer in decimeters (1-9999)</span>
+0905 dataout.heading(cntens)=vl1(3);                                                 <span class="comment">%Heading in 0.01 degrees (000.00-359.99)</span>
+0906 vl2=fread(fid,2,<span class="string">'*int16'</span>);
+0907 dataout.pitch(cntens)=vl2(1);                                                   <span class="comment">%Pitch in 0.01 degrees (-20.00 to 20.00)</span>
+0908 dataout.roll(cntens)=vl2(2);                                                    <span class="comment">%Roll in 0.01 degrees (-20.00 to 20.00)</span>
+0909 dataout.salinity(cntens)=fread(fid,1,<span class="string">'*uint16'</span>);                                <span class="comment">%Salinity in parts per thousands (0-40)</span>
+0910 dataout.temperature(cntens)=fread(fid,1,<span class="string">'*int16'</span>);                              <span class="comment">%Temeperature in 0.01 degrees celcius (-5.00 to 40.00)</span>
+0911 vl3=fread(fid,14,<span class="string">'*uint8'</span>);
+0912 dataout.prepingT(cntens)=uint16(vl3(1))*600+uint16(vl3(2))*100+uint16(vl3(3));  <span class="comment">%Pre ping time in cs</span>
+0913 dataout.headstd(cntens)=vl3(4);                                                 <span class="comment">%Standard deviation in heading in degrees (0-180)</span>
+0914 dataout.pitchstd(cntens)=vl3(5);                                                <span class="comment">%Standard deviation in pitch in 0.1 degrees (0.0-20.0)</span>
+0915 dataout.rollstd(cntens)=vl3(6);                                                 <span class="comment">%Standard deviation in roll in 0.1 degrees (0.0-20.0)</span>
+0916 dataout.ADC(cntens,1:8)=vl3(7:14);                                              <span class="comment">%ADC channels, each columns is one channel</span>
+0917 vl4=fread(fid,32,<span class="string">'*ubit1'</span>);
+0918 dataout.errorstat1(cntens,1:8)=vl4(1:8);                                        <span class="comment">%Error status check (for explanation see manual)</span>
+0919 dataout.errorstat2(cntens,1:8)=vl4(9:16);                                       <span class="comment">%Error status check (for explanation see manual)</span>
+0920 dataout.errorstat3(cntens,1:8)=vl4(17:24);                                      <span class="comment">%Error status check (for explanation see manual)</span>
+0921 dataout.errorstat4(cntens,1:8)=vl4(25:32);                                      <span class="comment">%Error status check (for explanation see manual)</span>
+0922 fseek(fid,2,0);                                                                 <span class="comment">%Reserved for RDI</span>
+0923 vl5=fread(fid,2,<span class="string">'*uint32'</span>);
+0924 <span class="keyword">if</span> dataout.firmver(cntens) == rdi.ADCP_Type.STREAMPRO_31
+0925     <span class="keyword">return</span> <span class="comment">% for strempro, data ends here</span>
+0926 <span class="keyword">end</span>
+0927 dataout.pressure(cntens)=vl5(1);                                                <span class="comment">%Pressure in decapascal (0-4'294'967'295)</span>
+0928 dataout.pressurevar(cntens)=vl5(2);                                             <span class="comment">%Variance in pressure in decapascal (0-4'294'967'295)</span>
+0929 fseek(fid,1,0);                                                            <span class="comment">%Spare byte</span>
+0930 vl6=fread(fid,8,<span class="string">'uint8'</span>);
+0931 dataout.timeV(cntens,:)=[vl6(1)*100+vl6(2) vl6(3) vl6(4) vl6(5) vl6(6) <span class="keyword">...</span>
+0932     vl6(7)+vl6(8)/100];                                                    <span class="comment">%Gives date in Matlab vector</span>
+0933 
+0934 <a name="_sub12" href="#_subfunctions" class="code">function readSP(fid,fpos,cntens)</a>
+0935 <span class="keyword">global</span> dataout
+0936 fseek(fid,fpos,-1);
+0937 dataID=fread(fid,2,<span class="string">'*uint8'</span>);
+0938 <span class="keyword">if</span> any(dataID~=[0;80])
+0939     error(<span class="string">'readADCP:readSP:wrongID'</span>,<span class="string">'StreamPro Leader ID seems to be wrong'</span>)
+0940 <span class="keyword">end</span>
+0941 dataout.sp_longlag(cntens)=fread(fid,1,<span class="string">'*uint16'</span>);
+0942 dataout.sp_shortlag(cntens)=fread(fid,1,<span class="string">'*uint16'</span>);
+0943 dataout.sp_pgood(cntens)=fread(fid,1,<span class="string">'*uint16'</span>);
+0944 dataout.sp_subpings(cntens)=fread(fid,1,<span class="string">'*uint16'</span>);
+0945 dataout.sp_lastbin(cntens)=fread(fid,1,<span class="string">'*uint16'</span>);
+0946 dataout.sp_corr_thresh(cntens)=fread(fid,1,<span class="string">'*uint8'</span>);
+0947 dataout.sp_mid_bin1(cntens)=fread(fid,1,<span class="string">'*uint16'</span>);
+0948 dataout.sp_bin_size(cntens)=fread(fid,1,<span class="string">'*uint16'</span>);
+0949 dataout.sp_bin_space(cntens)=fread(fid,1,<span class="string">'*uint16'</span>);
+0950 dataout.sp_transmit_length(cntens)=fread(fid,1,<span class="string">'*uint16'</span>);
+0951 
+0952 <a name="_sub13" href="#_subfunctions" class="code">function readTM(fid,fpos,cntens)</a>
+0953 <span class="keyword">global</span> dataout
+0954 fseek(fid,fpos,-1);
+0955 dataID=fread(fid,2,<span class="string">'*uint8'</span>);
+0956 <span class="keyword">if</span> any(dataID~=[0;50])
+0957     error(<span class="string">'readADCP:readTM:wrongID'</span>,<span class="string">'Transformation matrix ID seems to be wrong'</span>)
+0958 <span class="keyword">end</span>
+0959 dataout.transformation_matrix(:,:,cntens)=reshape(fread(fid,16,<span class="string">'*int16'</span>),4,4);
+0960 
+0961 <a name="_sub14" href="#_subfunctions" class="code">function readVBeamRange(fid,fpos,cntens)</a>
+0962     <span class="keyword">global</span> dataout
+0963     fseek(fid,fpos+2,-1);
+0964     dataout.vbeam_eval_amp(cntens) = fread(fid,1,<span class="string">'*uint8'</span>);
+0965     dataout.vbeam_rssi_amp(cntens) = fread(fid,1,<span class="string">'*uint8'</span>);
+0966     dataout.vbeam_range(cntens) = fread(fid,1,<span class="string">'*uint32'</span>);
+0967     dataout.vbeam_status(cntens) = fread(fid,1,<span class="string">'*uint8'</span>);
+0968 
+0969 <a name="_sub15" href="#_subfunctions" class="code">function readVBeamLeader(fid,fpos,cntens)</a>
+0970 <span class="keyword">global</span> dataout
+0971 fseek(fid,fpos+2,-1);
+0972 dataout.vbeam_ncells(cntens) = fread(fid, 1, <span class="string">'*uint16'</span>);
+0973 dataout.vbeam_ping_per_ens(cntens) = fread(fid, 1, <span class="string">'*uint16'</span>);
+0974 dataout.vbeam_cellsize = fread(fid, 1, <span class="string">'*uint16'</span>);
+0975 dataout.vbeam_distmidbin1(cntens) = fread(fid, 1, <span class="string">'*uint16'</span>);
+0976 fseek(fid,2,0);
+0977 dataout.vbeam_xmit_length(cntens) = fread(fid, 1, <span class="string">'*uint16'</span>);
+0978 dataout.vbeam_lag_length(cntens) = fread(fid,1,<span class="string">'*uint16'</span>);
+0979 dataout.vbeam_ncode_xmit(cntens) = fread(fid, 1, <span class="string">'*uint16'</span>);
+0980 
+0981 <a name="_sub16" href="#_subfunctions" class="code">function readVBeamVelocity(fid,fpos,cntens)</a>
+0982 <span class="keyword">global</span> dataout
+0983 fseek(fid,fpos+2,-1);
+0984 ncells = dataout.vbeam_ncells(cntens);
+0985 dataout.vbeam_velocity(1:ncells,cntens) = <span class="keyword">...</span>
+0986     fread(fid,ncells,&quot;*int16&quot;);
+0987 
+0988 <a name="_sub17" href="#_subfunctions" class="code">function readVBeamCorr(fid,fpos,cntens)</a>
+0989 <span class="keyword">global</span> dataout
+0990 fseek(fid,fpos+2,-1);
+0991 ncells = dataout.vbeam_ncells(cntens);
+0992 dataout.vbeam_corr(1:ncells,cntens) = <span class="keyword">...</span>
+0993     fread(fid,ncells,&quot;*uint8&quot;);
+0994 
+0995 <a name="_sub18" href="#_subfunctions" class="code">function readVBeamEcho(fid,fpos,cntens)</a>
+0996 <span class="keyword">global</span> dataout
+0997 fseek(fid,fpos+2,-1);
+0998 ncells = dataout.vbeam_ncells(cntens);
+0999 dataout.vbeam_echo(1:ncells,cntens) = <span class="keyword">...</span>
+1000     fread(fid,ncells,&quot;*uint8&quot;);
+1001 
+1002 <a name="_sub19" href="#_subfunctions" class="code">function readVBeamPerc(fid,fpos,cntens)</a>
+1003 <span class="keyword">global</span> dataout
+1004 fseek(fid,fpos+2,-1);
+1005 ncells = dataout.vbeam_ncells(cntens);
+1006 dataout.vbeam_perc(1:ncells,cntens) = <span class="keyword">...</span>
+1007     fread(fid,ncells,&quot;*uint8&quot;);
+1008 
+1009 <a name="_sub20" href="#_subfunctions" class="code">function readVBeamStat(fid,fpos,cntens)</a>
+1010 <span class="keyword">global</span> dataout
+1011 fseek(fid,fpos+2,-1);
+1012 ncells = dataout.vbeam_ncells(cntens);
+1013 dataout.vbeam_stat(1:ncells,cntens) = <span class="keyword">...</span>
+1014     fread(fid,ncells,&quot;*uint8&quot;);
+1015 
+1016 <a name="_sub21" href="#_subfunctions" class="code">function readSLayerVelLeader(fid,fpos,cntens)</a>
+1017     <span class="keyword">global</span> dataout
+1018     fseek(fid,fpos+2,-1);
+1019     dataout.sl_ncells(cntens) = fread(fid,1,<span class="string">'*uint8'</span>);
+1020     dataout.sl_cellsize(cntens) = fread(fid,1,<span class="string">'*uint16'</span>);
+1021     dataout.sl_distmidbin1(cntens) = fread(fid,1,<span class="string">'*uint16'</span>);
+1022 
+1023 <a name="_sub22" href="#_subfunctions" class="code">function readSLayerVelocity(fid,fpos,cntens)</a>
+1024     <span class="keyword">global</span> dataout
+1025     fseek(fid,fpos+2,-1);
+1026     ncells = dataout.sl_ncells(cntens);
+1027     nvels = 4 * dataout.sl_ncells(cntens);
+1028     dataout.sl_velocity(1:ncells,cntens,:) = permute(reshape(<span class="keyword">...</span>
+1029         fread(fid,nvels,&quot;*int16&quot;),4,ncells),[2 3 1]);
+1030 
+1031 <a name="_sub23" href="#_subfunctions" class="code">function readSLayerEcho(fid,fpos,cntens)</a>
+1032 <span class="keyword">global</span> dataout
+1033 fseek(fid,fpos+2,-1);
+1034 ncells = dataout.sl_ncells(cntens);
+1035 nvels = 4 * dataout.sl_ncells(cntens);
+1036 dataout.sl_echo(1:ncells,cntens,:) = permute(reshape(<span class="keyword">...</span>
+1037     fread(fid,nvels,&quot;*uint8&quot;),4,ncells),[2 3 1]);
+1038 
+1039 <a name="_sub24" href="#_subfunctions" class="code">function readSLayerCorr(fid,fpos,cntens)</a>
+1040 <span class="keyword">global</span> dataout
+1041 fseek(fid,fpos+2,-1);
+1042 ncells = dataout.sl_ncells(cntens);
+1043 nvels = 4 * dataout.sl_ncells(cntens);
+1044 dataout.sl_corr(1:ncells,cntens,:) = permute(reshape(<span class="keyword">...</span>
+1045     fread(fid,nvels,&quot;*uint8&quot;),4,ncells),[2 3 1]);
+1046 
+1047 <a name="_sub25" href="#_subfunctions" class="code">function readSLayerPerc(fid,fpos,cntens)</a>
+1048 <span class="keyword">global</span> dataout
+1049 fseek(fid,fpos+2,-1);
+1050 ncells = dataout.sl_ncells(cntens);
+1051 nvels = 4 * dataout.sl_ncells(cntens);
+1052 dataout.sl_perc(1:ncells,cntens,:) = permute(reshape(<span class="keyword">...</span>
+1053     fread(fid,nvels,&quot;*uint8&quot;),4,ncells),[2 3 1]);
+1054 
+1055 <a name="_sub26" href="#_subfunctions" class="code">function readSLayerStat(fid,fpos,cntens)</a>
+1056 <span class="keyword">global</span> dataout
+1057 fseek(fid,fpos+2,-1);
+1058 ncells = dataout.sl_ncells(cntens);
+1059 nvels = 4 * dataout.sl_ncells(cntens);
+1060 dataout.sl_stat(1:ncells,cntens,:) = permute(reshape(<span class="keyword">...</span>
+1061     fread(fid,nvels,&quot;*uint8&quot;),4,ncells),[2 3 1]);
+1062 
+1063 <a name="_sub27" href="#_subfunctions" class="code">function readAutoMode3(fid,fpos,cntens)</a>
+1064 <span class="keyword">global</span> dataout
+1065 fseek(fid,fpos+2,-1);
+1066 dataout.am3_nbeams(cntens) = fread(fid,1,<span class="string">'uint8'</span>);
+1067 <span class="keyword">for</span> cb  = 1:dataout.am3_nbeams(cntens)
+1068     dataout.am3_setup(1,cntens,cb) = fread(fid,1,<span class="string">'*uint8'</span>);
+1069     dataout.am3_depth(1,cntens,cb) = fread(fid,1,<span class="string">'*uint16'</span>);
+1070     dataout.am3_ping_count(1,cntens,cb) = fread(fid,1,<span class="string">'*uint8'</span>);
+1071     dataout.am3_ping_type(1,cntens,cb) = fread(fid,1,<span class="string">'*uint8'</span>);
+1072     dataout.am3_ncells(1,cntens,cb) = fread(fid,1,<span class="string">'*uint16'</span>);
+1073     dataout.am3_cellsize(1,cntens,cb) = fread(fid,1,<span class="string">'*uint16'</span>);
+1074     dataout.am3_distmidbin1(1,cntens,cb) = fread(fid,1,<span class="string">'*uint16'</span>);
+1075     dataout.am3_ncodereps(1,cntens,cb) = fread(fid,1,<span class="string">'*uint8'</span>);
+1076     dataout.am3_xmit_length(1,cntens,cb) = fread(fid,1,<span class="string">'*uint16'</span>);
+1077     dataout.am3_lag_length(1,cntens,cb) = fread(fid,1,<span class="string">'*uint16'</span>);
+1078     dataout.am3_xmit_bandwidth(1,cntens,cb) = fread(fid,1,<span class="string">'*uint8'</span>);
+1079     dataout.am3_recv_bandwidth(1,cntens,cb) = fread(fid,1,<span class="string">'*uint8'</span>);
+1080     dataout.am3_min_ping_interval(1,cntens,cb) = fread(fid,1,<span class="string">'*uint16'</span>);
+1081 <span class="keyword">end</span>
+1082 
+1083 <span class="comment">% Read WinRiverII General NMEA GGA data</span>
+1084 <a name="_sub28" href="#_subfunctions" class="code">function readNMEAGGA(fid,fpos,cntens,cntblock)</a>
+1085 <span class="keyword">global</span> dataout WRII_GGA_ID
+1086 fseek(fid,fpos,-1);
+1087 dataID=fread(fid,2,<span class="string">'*uint16'</span>);
+1088 <span class="keyword">if</span> any(dataID~=[8226;WRII_GGA_ID])
+1089     error(<span class="string">'readADCP:readNMEAGGA:wrongID'</span>,<span class="string">'WinRiver II general NMEA GGA data ID seems to be wrong'</span>)
+1090 <span class="keyword">end</span>
+1091 fseek(fid,2,0);
+1092 dataout.NMEAGGA.deltaT(cntens,cntblock)=fread(fid,1,<span class="string">'*float64'</span>);
+1093 dataout.NMEAGGA.msgHeader{cntens}(cntblock,:)=fread(fid,7,<span class="string">'uchar=&gt;char'</span>)';
+1094 dataout.NMEAGGA.UTC{cntens}(cntblock,:)=fread(fid,10,<span class="string">'uchar=&gt;char'</span>)';
+1095 dataout.NMEAGGA.Lat(cntens,cntblock)=fread(fid,1,<span class="string">'*float64'</span>);
+1096 dataout.NMEAGGA.SN(cntens,cntblock)=fread(fid,1,<span class="string">'uchar=&gt;char'</span>);
+1097 dataout.NMEAGGA.Long(cntens,cntblock)=fread(fid,1,<span class="string">'*float64'</span>);
+1098 dataout.NMEAGGA.EW(cntens,cntblock)=fread(fid,1,<span class="string">'uchar=&gt;char'</span>);
+1099 dataout.NMEAGGA.Qual(cntens,cntblock)=fread(fid,1,<span class="string">'*uint8'</span>);
+1100 dataout.NMEAGGA.NSat(cntens,cntblock)=fread(fid,1,<span class="string">'*uint8'</span>);
+1101 dataout.NMEAGGA.HDOP(cntens,cntblock)=fread(fid,1,<span class="string">'*float32'</span>);
+1102 dataout.NMEAGGA.Alt(cntens,cntblock)=fread(fid,1,<span class="string">'*float32'</span>);
+1103 dataout.NMEAGGA.AltUnit(cntens,cntblock)=fread(fid,1,<span class="string">'uchar=&gt;char'</span>);
+1104 dataout.NMEAGGA.Geoid(cntens,cntblock)=fread(fid,1,<span class="string">'*float32'</span>);
+1105 dataout.NMEAGGA.GeoidUnit(cntens,cntblock)=fread(fid,1,<span class="string">'uchar=&gt;char'</span>);
+1106 dataout.NMEAGGA.AgeDGPS(cntens,cntblock)=fread(fid,1,<span class="string">'*float32'</span>);
+1107 dataout.NMEAGGA.RefStatID(cntens,cntblock)=fread(fid,1,<span class="string">'*uint16'</span>);
+1108 
+1109 <span class="comment">% Read WinRiverII General NMEA HDT data</span>
+1110 <a name="_sub29" href="#_subfunctions" class="code">function readNMEAHDT(fid,fpos,cntens,cntblock)</a>
+1111 <span class="keyword">global</span> dataout WRII_HDT_ID
+1112 fseek(fid,fpos,-1);
+1113 dataID=fread(fid,2,<span class="string">'*uint16'</span>);
+1114 <span class="keyword">if</span> any(dataID~=[8226;WRII_HDT_ID])
+1115     error(<span class="string">'readADCP:readNMEAHDT:wrongID'</span>,<span class="string">'WinRiver II general NMEA HDT data ID seems to be wrong'</span>)
+1116 <span class="keyword">end</span>
+1117 fseek(fid,2,0);
+1118 dataout.NMEAHDT.deltaT(cntens,cntblock)=fread(fid,1,<span class="string">'*float64'</span>);
+1119 dataout.NMEAHDT.msgHeader{cntens}(cntblock,:)=fread(fid,7,<span class="string">'uchar=&gt;char'</span>)';
+1120 dataout.NMEAHDT.heading(cntens,cntblock)=fread(fid,1,<span class="string">'*float64'</span>);
+1121 dataout.NMEAHDT.trueInd(cntens,cntblock)=fread(fid,1,<span class="string">'uchar=&gt;char'</span>);
+1122 
+1123 <span class="comment">% Read WinRiverII General NMEA VTG data</span>
+1124 <a name="_sub30" href="#_subfunctions" class="code">function readNMEAVTG(fid,fpos,cntens,cntblock)</a>
+1125 <span class="keyword">global</span> dataout WRII_VTG_ID
+1126 fseek(fid,fpos,-1);
+1127 dataID=fread(fid,2,<span class="string">'*uint16'</span>);
+1128 <span class="keyword">if</span> any(dataID~=[8226;WRII_VTG_ID])
+1129     error(<span class="string">'readADCP:readNMEAVTG:wrongID'</span>,<span class="string">'WinRiver II general NMEA VTG data ID seems to be wrong'</span>)
+1130 <span class="keyword">end</span>
+1131 fseek(fid,2,0);
+1132 dataout.NMEAVTG.deltaT(cntens,cntblock)=fread(fid,1,<span class="string">'*float64'</span>);
+1133 dataout.NMEAVTG.msgHeader{cntens}(cntblock,:)=fread(fid,7,<span class="string">'uchar=&gt;char'</span>)';
+1134 dataout.NMEAVTG.COGTrue(cntens,cntblock)=fread(fid,1,<span class="string">'*float64'</span>);
+1135 dataout.NMEAVTG.TrueIndicator(cntens,cntblock)=fread(fid,1,<span class="string">'uchar=&gt;char'</span>);
+1136 dataout.NMEAVTG.COGMagn(cntens,cntblock)=fread(fid,1,<span class="string">'*float64'</span>);
+1137 dataout.NMEAVTG.MagnIndicator(cntens,cntblock)=fread(fid,1,<span class="string">'uchar=&gt;char'</span>);
+1138 dataout.NMEAVTG.SpeedOverGroundKts(cntens,cntblock)=fread(fid,1,<span class="string">'*float64'</span>);
+1139 dataout.NMEAVTG.KtsIndicator(cntens,cntblock)=fread(fid,1,<span class="string">'uchar=&gt;char'</span>);
+1140 dataout.NMEAVTG.SpeedOverGroundKmh(cntens,cntblock)=fread(fid,1,<span class="string">'*float64'</span>);
+1141 dataout.NMEAVTG.KmhIndicator(cntens,cntblock)=fread(fid,1,<span class="string">'uchar=&gt;char'</span>);
+1142 dataout.NMEAVTG.ModeIndicator(cntens,cntblock)=fread(fid,1,<span class="string">'uchar=&gt;char'</span>);
+1143 
+1144 <span class="comment">% Read WinRiverII General NMEA DBT data</span>
+1145 <a name="_sub31" href="#_subfunctions" class="code">function readNMEADBT(fid,fpos,cntens,cntblock)</a>
+1146 <span class="keyword">global</span> dataout WRII_DBT_ID
+1147 fseek(fid,fpos,-1);
+1148 dataID=fread(fid,2,<span class="string">'*uint16'</span>);
+1149 <span class="keyword">if</span> any(dataID~=[8226;WRII_DBT_ID])
+1150     error(<span class="string">'readADCP:readNMEADBT:wrongID'</span>,<span class="string">'WinRiver II general NMEA DBT data ID seems to be wrong'</span>)
+1151 <span class="keyword">end</span>
+1152 fseek(fid,2,0);
+1153 dataout.NMEADBT.deltaT(cntens,cntblock)=fread(fid,1,<span class="string">'*float64'</span>);
+1154 dataout.NMEADBT.msgHeader{cntens}(cntblock,:)=fread(fid,7,<span class="string">'uchar=&gt;char'</span>)';
+1155 dataout.NMEADBT.WaterDepthFt(cntens,cntblock)=fread(fid,1,<span class="string">'*float64'</span>);
+1156 dataout.NMEADBT.FeetIndicator(cntens,cntblock)=fread(fid,1,<span class="string">'uchar=&gt;char'</span>);
+1157 dataout.NMEADBT.WaterDepthm(cntens,cntblock)=fread(fid,1,<span class="string">'*float64'</span>);
+1158 dataout.NMEADBT.MeterIndicator(cntens,cntblock)=fread(fid,1,<span class="string">'uchar=&gt;char'</span>);
+1159 dataout.NMEADBT.WaterDepthF(cntens,cntblock)=fread(fid,1,<span class="string">'*float64'</span>);
+1160 dataout.NMEADBT.FathomIndicator(cntens,cntblock)=fread(fid,1,<span class="string">'uchar=&gt;char'</span>);
+1161 
+1162 <span class="comment">% Read WinRiver GGA data</span>
+1163 <a name="_sub32" href="#_subfunctions" class="code">function ggastr=getGGA(fid,fpos)</a>
+1164 fseek(fid,fpos,-1);
+1165 dataID=fread(fid,2,<span class="string">'*uint8'</span>);
+1166 <span class="keyword">if</span> any(dataID~=[1;33])
+1167     error(<span class="string">'readADCP:getGGA:wrongID'</span>,<span class="string">'WinRiver GGA data ID seems to be wrong'</span>)
+1168 <span class="keyword">end</span>
+1169 ggastr=fgetl(fid);
+1170 
+1171 <a name="_sub33" href="#_subfunctions" class="code">function dat=expand_nmea(has_data, dat)</a>
+1172 data_fields = fieldnames(dat);
+1173 <span class="keyword">for</span> cm = 1:numel(data_fields)
+1174     cur_dat = dat.(data_fields{cm});
+1175     <span class="keyword">if</span> isfloat(cur_dat)
+1176         dat.(data_fields{cm}) = nan(size(cur_dat));
+1177     <span class="keyword">end</span>
+1178     dat.(data_fields{cm})(has_data,:) = cur_dat;
+1179 <span class="keyword">end</span>
+1180 
+1181 <a name="_sub34" href="#_subfunctions" class="code">function readNMEAint(ggastr,msg)</a>
+1182 <span class="keyword">global</span> dataout
+1183 hasdata=~cellfun(@isempty,regexp(ggastr,msg.message_pattern));
+1184 <span class="keyword">if</span> ~any(hasdata)
+1185     <span class="keyword">return</span>
+1186 <span class="keyword">end</span>
+1187 datgga=msg.parse([ggastr{hasdata}]);
+1188 <span class="keyword">if</span> ~isfield(datgga, msg.name)
+1189     <span class="keyword">return</span>
+1190 <span class="keyword">end</span>
+1191 <span class="comment">%datgga.(msg.name) = expand_nmea(hasdata,datgga.(msg.name));</span>
+1192 <span class="comment">%dataout.(msg.name) = datgga.(msg.name);</span>
+1193 
+1194 <span class="comment">%Read WinRiver HDT data</span>
+1195 <a name="_sub35" href="#_subfunctions" class="code">function nmeastr=getNMEA(fid,fpos)</a>
+1196 fseek(fid,fpos+2,-1);
+1197 nmeastr=fgetl(fid);
+1198 
+1199 
+1200 <span class="comment">%Read WinRiver DBT data</span>
+1201 <a name="_sub36" href="#_subfunctions" class="code">function dbtstr=getDBT(fid,fpos)</a>
+1202 fseek(fid,fpos,-1);
+1203 dataID=fread(fid,2,<span class="string">'*uint8'</span>);
+1204 <span class="keyword">if</span> any(dataID~=[0;33])
+1205     error(<span class="string">'readADCP:getDBT:wrongID'</span>,<span class="string">'WinRiver DBT data ID seems to be wrong'</span>)
+1206 <span class="keyword">end</span>
+1207 dbtstr=fgetl(fid);
+1208 
+1209 <a name="_sub37" href="#_subfunctions" class="code">function readDBTint(dbtstr,nens)</a>
+1210 <span class="keyword">global</span> dataout
+1211 rdi.defineNMEA;
+1212 hasdata=~cellfun(@isempty,regexp(dbtstr,patterns.dbt));
+1213 <span class="keyword">if</span> ~any(hasdata)
+1214     <span class="keyword">return</span>
+1215 <span class="keyword">end</span>
+1216 disp(<span class="string">'WinRiver DBT data found'</span>)
+1217 <a href="#_sub63" class="code" title="subfunction initDBT(nens)">initDBT</a>(nens);
+1218 datdbt=rdi.readDBT(dbtstr(hasdata));
+1219 dataout.DBT.depthf(hasdata)=datdbt.depthf;
+1220 dataout.DBT.dephtM(hasdata)=datdbt.depthM;
+1221 dataout.DBT.depthF(hasdata)=datdbt.depthF;
+1222 
+1223 
+1224 <span class="comment">%Read WinRiver VTG data</span>
+1225 <a name="_sub38" href="#_subfunctions" class="code">function vtgstr=getVTG(fid,fpos)</a>
+1226 fseek(fid,fpos,-1);
+1227 dataID=fread(fid,2,<span class="string">'*uint8'</span>);
+1228 <span class="keyword">if</span> any(dataID~=[2;33])
+1229     error(<span class="string">'readADCP:getVTG:wrongID'</span>,<span class="string">'WinRiver VTG data ID seems to be wrong'</span>)
+1230 <span class="keyword">end</span>
+1231 vtgstr=fgetl(fid);
+1232 
+1233 <a name="_sub39" href="#_subfunctions" class="code">function readVTGint(vtgstr,nens)</a>
+1234 <span class="keyword">global</span> dataout
+1235 rdi.defineNMEA
+1236 hasdata=~cellfun(@isempty,regexp(vtgstr,patterns.vtg));
+1237 <span class="keyword">if</span> ~any(hasdata)
+1238     <span class="keyword">return</span>
+1239 <span class="keyword">end</span>
+1240 disp(<span class="string">'WinRiver VTG data found'</span>)
+1241 <a href="#_sub65" class="code" title="subfunction initVTG(nens)">initVTG</a>(nens);
+1242 datvtg=rdi.readVTG(vtgstr(hasdata));
+1243 dataout.VTG.TrackDegTrue(hasdata)=datvtg.TrackDegTrue;
+1244 dataout.VTG.TrackDegMagn(hasdata)=datvtg.TrackDegMagn;
+1245 dataout.VTG.SpeedKnots(hasdata)=datvtg.SpeedKnots;
+1246 dataout.VTG.SpeedKmH(hasdata)=datvtg.SpeedKmH;
+1247 dataout.VTG.mode(hasdata)=datvtg.mode;
+1248 
+1249 
+1250 <span class="comment">%%          PREALLOCATION FUNCTIONS</span>
+1251 
+1252 <a name="_sub40" href="#_subfunctions" class="code">function dataout = initFL(nens, dataout)</a>
+1253 dataout.firmver=zeros(1,nens,<span class="string">'uint8'</span>);                                 <span class="comment">%Firmware version</span>
+1254 dataout.firmrev=zeros(1,nens,<span class="string">'uint8'</span>);                                 <span class="comment">%Firmware revision</span>
+1255 dataout.sysconf=repmat(<span class="string">'0'</span>,[16, nens]);                      <span class="comment">%System configuration (see manual for explanation)</span>
+1256 dataout.sysconfstr=cell(1,nens);                     <span class="comment">%Interprete system configuration</span>
+1257 dataout.SymData=zeros(1,nens,<span class="string">'uint8'</span>);                                 <span class="comment">%Flag for Real or Symulated data (0 for real data)</span>
+1258 dataout.LagLength=zeros(1,nens,<span class="string">'uint8'</span>);                               <span class="comment">%Time period between sound pulses</span>
+1259 dataout.usedbeams=zeros(1,nens,<span class="string">'uint8'</span>);                               <span class="comment">%Number of used beams</span>
+1260 dataout.nbins=zeros(1,nens,<span class="string">'uint8'</span>);                                   <span class="comment">%number of bins (1-128)</span>
+1261 dataout.pingperens=zeros(1,nens,<span class="string">'uint16'</span>);                             <span class="comment">%pings per ensemble (0-16384)</span>
+1262 dataout.binsize=zeros(1,nens,<span class="string">'uint16'</span>);                                <span class="comment">%bin size in cm (1-6400)</span>
+1263 dataout.blnk=zeros(1,nens,<span class="string">'uint16'</span>);                                   <span class="comment">%blanking in cm (0-9999)</span>
+1264 dataout.minthrsh=zeros(1,nens,<span class="string">'uint8'</span>);                                <span class="comment">%Minimum threshold correlation in counts (1-256)</span>
+1265 dataout.ncodrep=zeros(1,nens,<span class="string">'uint8'</span>);                                 <span class="comment">%Code repetitions in transmit pulse in counts (1-256)</span>
+1266 dataout.minpercgood=zeros(1,nens,<span class="string">'uint8'</span>);                             <span class="comment">%Minimum percentage of good pings in one ensemble (1-100)</span>
+1267 dataout.maxerrvel=zeros(1,nens,<span class="string">'uint16'</span>);                              <span class="comment">%Maximum value of error velocity in mm/s (1-5000 mm/s)</span>
+1268 dataout.Tbetweenpng=zeros(1,nens,<span class="string">'uint16'</span>);
+1269 dataout.corinfo=repmat(<span class="string">'0'</span>,[8, nens]);                       <span class="comment">%Coordinate information (see manual for explanation)</span>
+1270 dataout.corstr=cell(1,nens);
+1271 dataout.headalign=zeros(1,nens,<span class="string">'int16'</span>);                               <span class="comment">%Head physical alignment correction in 0.01 degrees (-179.99 to 180.00)</span>
+1272 dataout.headbias=zeros(1,nens,<span class="string">'int16'</span>);                                <span class="comment">%Head magnetic bias correction in 0.01 degrees (-179.99 to 180.00)</span>
+1273 dataout.sensource=repmat(<span class="string">'0'</span>,[8, nens]);                     <span class="comment">%Sensor source information (see manual for explanation)</span>
+1274 dataout.senavail=repmat(<span class="string">'0'</span>,[8, nens]);                      <span class="comment">%Sensor availability info  (see manual for explanation)</span>
+1275 dataout.distmidbin1=zeros(1,nens,<span class="string">'uint16'</span>);                            <span class="comment">%Distance to middle of first bin in cm (0-65535)</span>
+1276 dataout.lngthtranspulse=zeros(1,nens,<span class="string">'uint16'</span>);                        <span class="comment">%Length of the transmitted pulse in cm (0-65535)</span>
+1277 dataout.watrefbins=zeros(2,nens,<span class="string">'uint8'</span>);                              <span class="comment">%Vector with begin and end bin for averaging to determine Water layer reference (1-128)</span>
+1278 dataout.mintarget=zeros(1,nens,<span class="string">'uint8'</span>);                               <span class="comment">%Minimum for false target rejection in counts(0-255)</span>
+1279 dataout.lowlattrig=zeros(1,nens,<span class="string">'uint8'</span>);                              <span class="comment">%Skip CX-command setting</span>
+1280 dataout.distpulse=zeros(1,nens,<span class="string">'uint16'</span>);                              <span class="comment">%Distance between pulse repetitions in cm (0-65535) dependent on WM command</span>
+1281 dataout.cpuserial=zeros(8,nens,<span class="string">'uint8'</span>);                               <span class="comment">%CPU serial number</span>
+1282 dataout.bandwidth=zeros(1,nens,<span class="string">'uint16'</span>);                              <span class="comment">%Bandwidth (WB command)</span>
+1283 dataout.syspower=zeros(1,nens,<span class="string">'uint8'</span>);                                <span class="comment">%System power in counts (CQ-command, only affects 75 and 150 KHz systems)</span>
+1284 dataout.basefreqid=zeros(1,nens,<span class="string">'uint8'</span>);                              <span class="comment">%Base frequency index (only for Navigators)</span>
+1285 dataout.serial=zeros(4,nens,<span class="string">'uint8'</span>);                                  <span class="comment">%ADCP serial number (REMUS only)</span>
+1286 dataout.HADCPbeamangle=zeros(1,nens,<span class="string">'uint8'</span>);                          <span class="comment">%Beam angle, only for HADCP's</span>
+1287 
+1288 
+1289 
+1290 <span class="comment">%Initialize Variable leader</span>
+1291 <a name="_sub41" href="#_subfunctions" class="code">function initVL(nens)</a>
+1292 <span class="keyword">global</span> dataout
+1293 dataout.ensnum= zeros(1,nens, <span class="string">'uint32'</span>);
+1294 dataout.BITcheck= char(zeros(nens,8));
+1295 dataout.speedsound= zeros(1,nens, <span class="string">'uint16'</span>);
+1296 dataout.depthtransd= zeros(1,nens, <span class="string">'uint16'</span>);
+1297 dataout.heading= zeros(1,nens, <span class="string">'uint16'</span>);
+1298 dataout.pitch= zeros(1,nens, <span class="string">'int16'</span>);
+1299 dataout.roll= zeros(1,nens, <span class="string">'int16'</span>);
+1300 dataout.salinity= zeros(1,nens, <span class="string">'uint16'</span>);
+1301 dataout.temperature= zeros(1,nens, <span class="string">'int16'</span>);
+1302 dataout.prepingT= zeros(1,nens, <span class="string">'uint16'</span>);
+1303 dataout.headstd= zeros(1,nens, <span class="string">'uint8'</span>);
+1304 dataout.pitchstd= zeros(1,nens, <span class="string">'uint8'</span>);
+1305 dataout.rollstd= zeros(1,nens, <span class="string">'uint8'</span>);
+1306 dataout.ADC= zeros(nens,8, <span class="string">'uint8'</span>);
+1307 dataout.errorstat1= zeros(nens,8, <span class="string">'uint8'</span>);
+1308 dataout.errorstat2= zeros(nens,8, <span class="string">'uint8'</span>);
+1309 dataout.errorstat3= zeros(nens,8, <span class="string">'uint8'</span>);
+1310 dataout.errorstat4= zeros(nens,8, <span class="string">'uint8'</span>);
+1311 dataout.pressure= zeros(1,nens, <span class="string">'uint32'</span>);
+1312 dataout.pressurevar= zeros(1,nens, <span class="string">'uint32'</span>);
+1313 dataout.timeV= zeros(nens,6, <span class="string">'double'</span>);
+1314 
+1315 <span class="comment">%Initialize StreamPro leader data</span>
+1316 <a name="_sub42" href="#_subfunctions" class="code">function initSP(nens)</a>
+1317 <span class="keyword">global</span> dataout
+1318 dataout.sp_longlag=zeros(1,nens, <span class="string">'uint16'</span>);
+1319 dataout.sp_shortlag=zeros(1,nens, <span class="string">'uint16'</span>);
+1320 dataout.sp_pgood=zeros(1,nens, <span class="string">'uint16'</span>);
+1321 dataout.sp_subpings=zeros(1,nens, <span class="string">'uint16'</span>);
+1322 dataout.sp_lastbin=zeros(1,nens, <span class="string">'uint16'</span>);
+1323 dataout.sp_corr_thresh=zeros(1,nens, <span class="string">'uint8'</span>);
+1324 dataout.sp_mid_bin1=zeros(1,nens, <span class="string">'uint16'</span>);
+1325 dataout.sp_bin_size=zeros(1,nens, <span class="string">'uint16'</span>);
+1326 dataout.sp_bin_space=zeros(1,nens, <span class="string">'uint16'</span>);
+1327 dataout.sp_transmit_length=zeros(1,nens, <span class="string">'uint16'</span>);
+1328 
+1329 <span class="comment">% Initialize transformation matrix data</span>
+1330 <a name="_sub43" href="#_subfunctions" class="code">function initTM(nens)</a>
+1331 <span class="keyword">global</span> dataout
+1332 dataout.transformation_matrix=zeros(4,4,nens,<span class="string">'int16'</span>);
+1333 
+1334 <a name="_sub44" href="#_subfunctions" class="code">function initVBeamRange(nens)</a>
+1335 <span class="keyword">global</span> dataout
+1336 dataout.vbeam_eval_amp = zeros(1,nens,<span class="string">'uint8'</span>);
+1337 dataout.vbeam_rssi_amp = zeros(1,nens,<span class="string">'uint8'</span>);
+1338 dataout.vbeam_range = zeros(1,nens,<span class="string">'uint32'</span>);
+1339 dataout.vbeam_status = zeros(1,nens,<span class="string">'uint8'</span>);
+1340 
+1341 <a name="_sub45" href="#_subfunctions" class="code">function initVBeamLeader(nens)</a>
+1342 <span class="keyword">global</span> dataout
+1343 dataout.vbeam_ncells = zeros(1,nens,<span class="string">'uint16'</span>);
+1344 dataout.vbeam_ping_per_ens = zeros(1,nens,<span class="string">'uint16'</span>);
+1345 dataout.vbeam_cell_size = zeros(1,nens,<span class="string">'uint16'</span>);
+1346 dataout.vbeam_distmidbin1 = zeros(1,nens,<span class="string">'uint16'</span>);
+1347 dataout.vbeam_xmit_length = zeros(1,nens,<span class="string">'uint16'</span>);
+1348 dataout.vbeam_lag_length = zeros(1,nens,<span class="string">'uint16'</span>);
+1349 dataout.vbeam_ncode_xmit = zeros(1,nens,<span class="string">'uint16'</span>);
+1350 
+1351 <a name="_sub46" href="#_subfunctions" class="code">function initVBeamVelocity(nens)</a>
+1352 <span class="keyword">global</span> dataout
+1353 ncells = max(dataout.vbeam_ncells);
+1354 dataout.vbeam_velocity = ones(ncells,nens,&quot;int16&quot;)*intmin(&quot;int16&quot;);
+1355 
+1356 <a name="_sub47" href="#_subfunctions" class="code">function initVBeamPerc(nens)</a>
+1357 <span class="keyword">global</span> dataout
+1358 ncells = max(dataout.vbeam_ncells);
+1359 dataout.vbeam_perc = zeros(ncells,nens,&quot;uint8&quot;);
+1360 
+1361 <a name="_sub48" href="#_subfunctions" class="code">function initVBeamEcho(nens)</a>
+1362 <span class="keyword">global</span> dataout
+1363 ncells = max(dataout.vbeam_ncells);
+1364 dataout.vbeam_echo = zeros(ncells,nens,&quot;uint8&quot;);
+1365 
+1366 <a name="_sub49" href="#_subfunctions" class="code">function initVBeamCorr(nens)</a>
+1367 <span class="keyword">global</span> dataout
+1368 ncells = max(dataout.vbeam_ncells);
+1369 dataout.vbeam_corr = zeros(ncells,nens,&quot;uint8&quot;);
+1370 
+1371 <a name="_sub50" href="#_subfunctions" class="code">function initVBeamStat(nens)</a>
+1372 <span class="keyword">global</span> dataout
+1373 ncells = max(dataout.vbeam_ncells);
+1374 dataout.vbeam_stat = zeros(ncells,nens,&quot;uint8&quot;);
+1375 
+1376 <a name="_sub51" href="#_subfunctions" class="code">function initSLayerVelLeader(nens)</a>
+1377 <span class="keyword">global</span> dataout
+1378 dataout.sl_ncells = zeros(1,nens,<span class="string">'uint8'</span>);
+1379 dataout.sl_cellsize = zeros(1,nens,<span class="string">'uint16'</span>);
+1380 dataout.sl_distmidbin1 = zeros(1,nens,<span class="string">'uint16'</span>);
+1381 
+1382 <a name="_sub52" href="#_subfunctions" class="code">function initSLayerVelocity(nens)</a>
+1383 <span class="keyword">global</span> dataout
+1384 ncells = max(dataout.sl_ncells);
+1385 dataout.sl_velocity = ones(ncells,nens,4,&quot;int16&quot;)*intmin(&quot;int16&quot;);
+1386 
+1387 <a name="_sub53" href="#_subfunctions" class="code">function initSLayerEcho(nens)</a>
+1388 <span class="keyword">global</span> dataout
+1389 ncells = max(dataout.sl_ncells);
+1390 dataout.sl_echo = zeros(ncells,nens,4,&quot;uint8&quot;);
+1391 
+1392 <a name="_sub54" href="#_subfunctions" class="code">function initSLayerCorr(nens)</a>
+1393 <span class="keyword">global</span> dataout
+1394 ncells = max(dataout.sl_ncells);
+1395 dataout.sl_corr = zeros(ncells,nens,4,&quot;uint8&quot;);
+1396 
+1397 <a name="_sub55" href="#_subfunctions" class="code">function initSLayerPerc(nens)</a>
+1398 <span class="keyword">global</span> dataout
+1399 ncells = max(dataout.sl_ncells);
+1400 dataout.sl_perc = zeros(ncells,nens,4,&quot;uint8&quot;);
+1401 
+1402 <a name="_sub56" href="#_subfunctions" class="code">function initSLayerStat(nens)</a>
+1403 <span class="keyword">global</span> dataout
+1404 ncells = max(dataout.sl_ncells);
+1405 dataout.sl_stat = zeros(ncells,nens,4,&quot;uint8&quot;);
+1406 
+1407 <a name="_sub57" href="#_subfunctions" class="code">function initAutoMode3(nens)</a>
+1408 <span class="keyword">global</span> dataout
+1409 dataout.am3_nbeams = zeros(1,nens,<span class="string">'uint8'</span>);
+1410 dataout.am3_setup = zeros(1,nens,4,<span class="string">'uint8'</span>);
+1411 dataout.am3_depth = zeros(1,nens,4,<span class="string">'uint16'</span>);
+1412 dataout.am3_ping_count = zeros(1,nens,4,<span class="string">'uint8'</span>);
+1413 dataout.am3_ping_type = zeros(1,nens,4,<span class="string">'uint8'</span>);
+1414 dataout.am3_ncells = zeros(1,nens,4,<span class="string">'uint16'</span>);
+1415 dataout.am3_cellsize = zeros(1,nens,4,<span class="string">'uint16'</span>);
+1416 dataout.am3_distmidbin1 = zeros(1,nens,4,<span class="string">'uint16'</span>);
+1417 dataout.am3_ncodereps = zeros(1,nens,4,<span class="string">'uint8'</span>);
+1418 dataout.am3_xmit_length = zeros(1,nens,4,<span class="string">'uint16'</span>);
+1419 dataout.am3_lag_length = zeros(1,nens,4,<span class="string">'uint16'</span>);
+1420 dataout.am3_xmit_bandwidth = zeros(1,nens,4,<span class="string">'uint8'</span>);
+1421 dataout.am3_recv_bandwidth = zeros(1,nens,4,<span class="string">'uint8'</span>);
+1422 dataout.am3_min_ping_interval = zeros(1,nens,4,<span class="string">'uint16'</span>);
+1423 
+1424 
+1425 <span class="comment">%Initialize Bottom tracking data</span>
+1426 <a name="_sub58" href="#_subfunctions" class="code">function initBT(nens)</a>
+1427 <span class="keyword">global</span> dataout
+1428 dataout.btpingperens=zeros(1,nens,<span class="string">'uint16'</span>);
+1429 dataout.reacqdelay=zeros(1,nens,<span class="string">'uint16'</span>);
+1430 dataout.mincormag=zeros(1,nens,<span class="string">'uint8'</span>);
+1431 dataout.minevampl=zeros(1,nens,<span class="string">'uint8'</span>);
+1432 dataout.btminpergood=zeros(1,nens,<span class="string">'uint8'</span>);
+1433 dataout.btmode=zeros(1,nens,<span class="string">'uint8'</span>);
+1434 dataout.btmaxerrv=zeros(1,nens,<span class="string">'uint16'</span>);
+1435 dataout.btrange=zeros([nens,4],<span class="string">'uint32'</span>);
+1436 dataout.btvel=zeros([nens,4],<span class="string">'int16'</span>);
+1437 dataout.btcor=zeros([nens,4],<span class="string">'uint8'</span>);
+1438 dataout.btevampl=zeros([nens,4],<span class="string">'uint8'</span>);
+1439 dataout.btpercgood=zeros([nens,4],<span class="string">'uint8'</span>);
+1440 dataout.minlyrsize=zeros(1,nens,<span class="string">'uint16'</span>);
+1441 dataout.nearbnd=zeros(1,nens,<span class="string">'uint16'</span>);
+1442 dataout.farbnd=zeros(1,nens,<span class="string">'uint16'</span>);
+1443 dataout.reflyrvel=zeros([nens,4],<span class="string">'int16'</span>);
+1444 dataout.reflyrcor=zeros([nens,4],<span class="string">'uint8'</span>);
+1445 dataout.reflyrint=zeros([nens,4],<span class="string">'uint8'</span>);
+1446 dataout.reflyrpergood=zeros([nens,4],<span class="string">'uint8'</span>);
+1447 dataout.maxdepth=zeros(1,nens,<span class="string">'uint16'</span>);
+1448 dataout.rssiamp=zeros([nens,4],<span class="string">'uint8'</span>);
+1449 dataout.gain=zeros(1,nens,<span class="string">'uint8'</span>);
+1450 dataout.sp_btrange_fract=zeros([nens,4],<span class="string">'uint8'</span>);
+1451 
+1452 <span class="comment">%Initialize WinRiverII external GGA data</span>
+1453 <a name="_sub59" href="#_subfunctions" class="code">function initNMEAGGA(nens,nblocks)</a>
+1454 <span class="keyword">global</span> dataout
+1455 dataout.NMEAGGA.deltaT=ones(nens,nblocks,<span class="string">'double'</span>)*NaN;
+1456 dataout.NMEAGGA.msgHeader=cell(nens,1);      <span class="comment">%char(ones(nens,7,'uint8'));</span>
+1457 dataout.NMEAGGA.UTC=cell(nens,1);            <span class="comment">%char(ones(nens,10,'uint8'));</span>
+1458 dataout.NMEAGGA.Lat=ones(nens,nblocks,<span class="string">'double'</span>)*NaN;
+1459 dataout.NMEAGGA.SN=char(ones(nens,nblocks,<span class="string">'uint8'</span>));
+1460 dataout.NMEAGGA.Long=ones(nens,nblocks,<span class="string">'double'</span>)*NaN;
+1461 dataout.NMEAGGA.EW=char(ones(nens,nblocks,<span class="string">'uint8'</span>));
+1462 dataout.NMEAGGA.Qual=ones(nens,nblocks,<span class="string">'uint8'</span>);
+1463 dataout.NMEAGGA.NSat=ones(nens,nblocks,<span class="string">'uint8'</span>);
+1464 dataout.NMEAGGA.HDOP=ones(nens,nblocks,<span class="string">'single'</span>);
+1465 dataout.NMEAGGA.Alt=ones(nens,nblocks,<span class="string">'single'</span>)*NaN;
+1466 dataout.NMEAGGA.AltUnit=char(ones(nens,nblocks,<span class="string">'uint8'</span>));
+1467 dataout.NMEAGGA.Geoid=ones(nens,nblocks,<span class="string">'single'</span>)*NaN;
+1468 dataout.NMEAGGA.GeoidUnit=char(ones(nens,nblocks,<span class="string">'uint8'</span>));
+1469 dataout.NMEAGGA.AgeDGPS=ones(nens,nblocks,<span class="string">'single'</span>)*NaN;
+1470 dataout.NMEAGGA.RefStatID=ones(nens,nblocks,<span class="string">'uint16'</span>);
+1471 
+1472 <span class="comment">%Initialize WinRiverII external GGA data</span>
+1473 <a name="_sub60" href="#_subfunctions" class="code">function initNMEAHDT(nens,nblocks)</a>
+1474 <span class="keyword">global</span> dataout
+1475 dataout.NMEAHDT.deltaT=ones(nens,nblocks,<span class="string">'double'</span>)*NaN;
+1476 dataout.NMEAHDT.msgHeader=cell(nens,1);
+1477 dataout.NMEAHDT.heading=ones(nens,nblocks,<span class="string">'double'</span>)*NaN;
+1478 dataout.NMEAHDT.trueInd=char(ones(nens,nblocks,<span class="string">'uint8'</span>));
+1479 
+1480 <span class="comment">%Initialize WinRiverII external GGA data</span>
+1481 <a name="_sub61" href="#_subfunctions" class="code">function initNMEAVTG(nens,nblocks)</a>
+1482 <span class="keyword">global</span> dataout
+1483 dataout.NMEAVTG.deltaT=ones(nens,nblocks,<span class="string">'double'</span>)*NaN;
+1484 dataout.NMEAVTG.msgHeader=cell(nens,1);
+1485 dataout.NMEAVTG.COGTrue=ones(nens,nblocks,<span class="string">'double'</span>)*NaN;
+1486 dataout.NMEAVTG.TrueIndicator=char(ones(nens,nblocks,<span class="string">'uint8'</span>));
+1487 dataout.NMEAVTG.COGMagn=ones(nens,nblocks,<span class="string">'double'</span>)*NaN;
+1488 dataout.NMEAVTG.MagnIndicator=char(ones(nens,nblocks,<span class="string">'uint8'</span>));
+1489 dataout.NMEAVTG.SpeedOverGroundKts=ones(nens,nblocks,<span class="string">'double'</span>)*NaN;
+1490 dataout.NMEAVTG.KtsIndicator=char(ones(nens,nblocks,<span class="string">'uint8'</span>));
+1491 dataout.NMEAVTG.SpeedOverGroundKmh=ones(nens,nblocks,<span class="string">'double'</span>)*NaN;
+1492 dataout.NMEAVTG.KmhIndicator=char(ones(nens,nblocks,<span class="string">'uint8'</span>));
+1493 dataout.NMEAVTG.ModeIndicator=char(ones(nens,nblocks,<span class="string">'uint8'</span>));
+1494 
+1495 <span class="comment">%Initialize WinRiverII external GGA data</span>
+1496 <a name="_sub62" href="#_subfunctions" class="code">function initNMEADBT(nens,nblocks)</a>
+1497 <span class="keyword">global</span> dataout
+1498 dataout.NMEADBT.deltaT=ones(nens,nblocks,<span class="string">'double'</span>)*NaN;
+1499 dataout.NMEADBT.msgHeader=cell(nens,1);
+1500 dataout.NMEADBT.WaterDepthFt=ones(nens,nblocks,<span class="string">'double'</span>)*NaN;
+1501 dataout.NMEADBT.FeetIndicator=char(ones(nens,nblocks,<span class="string">'uint8'</span>));
+1502 dataout.NMEADBT.WaterDepthm=ones(nens,nblocks,<span class="string">'double'</span>)*NaN;
+1503 dataout.NMEADBT.MeterIndicator=char(ones(nens,nblocks,<span class="string">'uint8'</span>));
+1504 dataout.NMEADBT.WaterDepthF=ones(nens,nblocks,<span class="string">'double'</span>)*NaN;
+1505 dataout.NMEADBT.FathomIndicator=char(ones(nens,nblocks,<span class="string">'uint8'</span>));
+1506 
+1507 <span class="comment">%Initialize WinRiver DBT external data</span>
+1508 <a name="_sub63" href="#_subfunctions" class="code">function initDBT(nens)</a>
+1509 <span class="keyword">global</span> dataout
+1510 dataout.DBT.depthf=nan(1,nens,<span class="string">'single'</span>);
+1511 dataout.DBT.dephtM=nan(1,nens,<span class="string">'single'</span>);
+1512 dataout.DBT.depthF=nan(1,nens,<span class="string">'single'</span>);
+1513 
+1514 <span class="comment">%Initialize WinRiver GGA external data</span>
+1515 <a name="_sub64" href="#_subfunctions" class="code">function initGGA(nens)</a>
+1516 <span class="keyword">global</span> dataout
+1517 dataout.GGA.UTCtime=nan(nens,3,<span class="string">'single'</span>);
+1518 dataout.GGA.lat=nan(1,nens,<span class="string">'double'</span>);
+1519 dataout.GGA.long=nan(1,nens,<span class="string">'double'</span>);
+1520 dataout.GGA.qualind=zeros(1,nens,<span class="string">'uint8'</span>);
+1521 dataout.GGA.numsat=zeros(1,nens,<span class="string">'uint8'</span>);
+1522 dataout.GGA.hdop=nan(1,nens,<span class="string">'single'</span>);
+1523 dataout.GGA.antalt=nan(1,nens,<span class="string">'single'</span>);
+1524 dataout.GGA.geosep=nan(1,nens,<span class="string">'single'</span>);
+1525 dataout.GGA.agediff=nan(1,nens,<span class="string">'single'</span>);
+1526 dataout.GGA.diffid=zeros(1,nens,<span class="string">'uint16'</span>);
+1527 
+1528 <span class="comment">%Initialize WinRiver VTG external data</span>
+1529 <a name="_sub65" href="#_subfunctions" class="code">function initVTG(nens)</a>
+1530 <span class="keyword">global</span> dataout
+1531 dataout.VTG.TrackDegTrue=nan(1,nens,<span class="string">'single'</span>);
+1532 dataout.VTG.TrackDegMagn=nan(1,nens,<span class="string">'single'</span>);
+1533 dataout.VTG.SpeedKnots=nan(1,nens,<span class="string">'single'</span>);
+1534 dataout.VTG.SpeedKmH=nan(1,nens,<span class="string">'single'</span>);
+1535 dataout.VTG.mode=zeros(1,nens,<span class="string">'uint8'</span>);
+1536 
+1537 <span class="comment">%Initialize WinRiver HDT external data</span>
+1538 <a name="_sub66" href="#_subfunctions" class="code">function initHDT(nens)</a>
+1539 <span class="keyword">global</span> dataout
+1540 dataout.HDT.heading=nan(1,nens,<span class="string">'single'</span>);
+1541 
+1542 
+1543 <span class="comment">%%          INTERPRATATION FUNCTIONS</span>
+1544 
+1545 <span class="comment">% Function to interpret system id</span>
+1546 <a name="_sub67" href="#_subfunctions" class="code">function sysstr=sysinterp(sysid)</a>
+1547     sysstrtemp=<span class="string">''</span>;
+1548     <span class="keyword">switch</span> sysid(1:3)'
+1549         <span class="keyword">case</span> <span class="string">'000'</span>
+1550             sysstrtemp=[sysstrtemp,<span class="string">'75 KHz System'</span>];
+1551         <span class="keyword">case</span> <span class="string">'100'</span>
+1552             sysstrtemp=[sysstrtemp,<span class="string">'150 KHz System'</span>];
+1553         <span class="keyword">case</span> <span class="string">'010'</span>
+1554             sysstrtemp=[sysstrtemp,<span class="string">'300 KHz System'</span>];
+1555         <span class="keyword">case</span> <span class="string">'110'</span>
+1556             sysstrtemp=[sysstrtemp,<span class="string">'600 KHz System'</span>];
+1557         <span class="keyword">case</span> <span class="string">'001'</span>
+1558             sysstrtemp=[sysstrtemp,<span class="string">'1200 KHz System'</span>];
+1559         <span class="keyword">case</span> <span class="string">'101'</span>
+1560             sysstrtemp=[sysstrtemp,<span class="string">'2400 KHz System'</span>];
+1561     <span class="keyword">end</span>
+1562     <span class="keyword">if</span> sysid(4)==<span class="string">'0'</span>
+1563         sysstrtemp=[sysstrtemp,<span class="string">', Concave beam pattern'</span>];
+1564     <span class="keyword">else</span>
+1565         sysstrtemp=[sysstrtemp,<span class="string">', Convex beam pattern'</span>];
+1566     <span class="keyword">end</span>
+1567     <span class="keyword">switch</span> sysid(5:6)'
+1568         <span class="keyword">case</span> <span class="string">'00'</span>
+1569         sysstrtemp=[sysstrtemp,<span class="string">', Sensor configuration #1'</span>];
+1570         <span class="keyword">case</span> <span class="string">'10'</span>
+1571         sysstrtemp=[sysstrtemp,<span class="string">', Sensor configuration #2'</span>];
+1572         <span class="keyword">case</span> <span class="string">'11'</span>
+1573         sysstrtemp=[sysstrtemp,<span class="string">', Sensor configuration #3'</span>];
+1574     <span class="keyword">end</span>
+1575     <span class="keyword">if</span> sysid(7)==<span class="string">'0'</span>
+1576         sysstrtemp=[sysstrtemp,<span class="string">', XDCR HD Not attached'</span>];
+1577     <span class="keyword">else</span>
+1578         sysstrtemp=[sysstrtemp,<span class="string">', XDCR HD Attached'</span>];
+1579     <span class="keyword">end</span>
+1580     <span class="keyword">if</span> sysid(8)==<span class="string">'0'</span>
+1581         sysstrtemp=[sysstrtemp,<span class="string">', Up facing beam'</span>];
+1582     <span class="keyword">else</span>
+1583         sysstrtemp=[sysstrtemp,<span class="string">', Down facing beam'</span>];
+1584     <span class="keyword">end</span>
+1585     <span class="keyword">switch</span> sysid(9:10)'
+1586         <span class="keyword">case</span> <span class="string">'00'</span>
+1587         sysstrtemp=[sysstrtemp,<span class="string">', Beam angle: 15E'</span>];
+1588         <span class="keyword">case</span> <span class="string">'10'</span>
+1589         sysstrtemp=[sysstrtemp,<span class="string">', Beam angle: 20E'</span>];
+1590         <span class="keyword">case</span> <span class="string">'11'</span>
+1591         sysstrtemp=[sysstrtemp,<span class="string">', Beam angle: 30E'</span>];
+1592         <span class="keyword">case</span> <span class="string">'01'</span>
+1593         sysstrtemp=[sysstrtemp,<span class="string">', Unknown beam angle'</span>];
+1594     <span class="keyword">end</span>
+1595     <span class="keyword">switch</span> sysid(13:16)'
+1596         <span class="keyword">case</span> <span class="string">'0010'</span>
+1597             sysstrtemp=[sysstrtemp,<span class="string">', 4 Beam Janus configuration'</span>];
+1598         <span class="keyword">case</span> <span class="string">'1010'</span>
+1599             sysstrtemp=[sysstrtemp,<span class="string">', 5 Beam Janus configuration, 3 Demods'</span>];
+1600         <span class="keyword">case</span> <span class="string">'1111'</span>
+1601             sysstrtemp=[sysstrtemp,<span class="string">', 5 Beam Janus configuration, 2 Demods'</span>];
+1602     <span class="keyword">end</span>
+1603 sysstr=sysstrtemp;
+1604 
+1605 <span class="comment">% Function to interprete coordinate information (bits are reversed wrt manual of ADCP)</span>
+1606 <a name="_sub68" href="#_subfunctions" class="code">function corstr=corinterpr(corid)</a>
+1607             corstrtemp=<span class="string">''</span>;
+1608             <span class="keyword">switch</span> corid(4:5)'
+1609                 <span class="keyword">case</span> <span class="string">'00'</span>
+1610                     corstrtemp=[corstrtemp,<span class="string">'Beam Coordinates Used'</span>];
+1611                 <span class="keyword">case</span> <span class="string">'10'</span>
+1612                     corstrtemp=[corstrtemp,<span class="string">'Instrument Coordinates Used'</span>];
+1613                 <span class="keyword">case</span> <span class="string">'01'</span>
+1614                     corstrtemp=[corstrtemp,<span class="string">'Ship Coordinates Used'</span>];
+1615                 <span class="keyword">case</span> <span class="string">'11'</span>
+1616                     corstrtemp=[corstrtemp,<span class="string">'Earth Coordinates Used'</span>];
+1617             <span class="keyword">end</span>
+1618             <span class="keyword">if</span> corid(1)==<span class="string">'1'</span> 
+1619                 corstrtemp=[corstrtemp,<span class="string">', Bin mapping used'</span>];
+1620             <span class="keyword">else</span>
+1621                 corstrtemp=[corstrtemp,<span class="string">', Bin mapping not used'</span>];                  
+1622             <span class="keyword">end</span>
+1623             <span class="keyword">if</span> corid(2)==<span class="string">'1'</span>
+1624                 corstrtemp=[corstrtemp,<span class="string">', 3 beams solution allowed'</span>];
+1625             <span class="keyword">else</span>
+1626                 corstrtemp=[corstrtemp,<span class="string">', 3 beams solution not allowed'</span>];                  
+1627             <span class="keyword">end</span>
+1628             <span class="keyword">if</span> corid(3)==<span class="string">'1'</span>
+1629                 corstrtemp=[corstrtemp,<span class="string">', Tilts used (only for ship or eart coordinates)'</span>];
+1630             <span class="keyword">else</span>
+1631                 corstrtemp=[corstrtemp,<span class="string">', Tilts not used'</span>];                  
+1632             <span class="keyword">end</span>
+1633 corstr=corstrtemp;
+1634 
+1635 <span class="comment">%%          FUNCTION TO CHECK DIFFERENCES IN FIXED LEADER</span>
+1636 <a name="_sub69" href="#_subfunctions" class="code">function issame=CheckFL(nValidFiles)</a>
+1637 <span class="keyword">global</span> dataout
+1638 issame=true;                                                               <span class="comment">% Initialize result as true</span>
+1639 <span class="keyword">if</span> nValidFiles&lt;2                                                           <span class="comment">% If less than two files</span>
+1640     issame=true;                                                           <span class="comment">% Return true</span>
+1641     <span class="keyword">return</span>                                                                 <span class="comment">% Exit function (Nothing to check!!)</span>
+1642 <span class="keyword">end</span>
+1643 <span class="keyword">for</span> cntfiles=2:nValidFiles                                                 <span class="comment">% Loop for all files</span>
+1644     issame=issame &amp;&amp;<span class="keyword">...</span><span class="comment">                                                    % Check if any of the variables changes</span>
+1645         isequal(dataout.firmver(1),dataout.firmver(cntfiles))&amp;&amp;<span class="keyword">...</span>
+1646     isequal(dataout.firmrev(1),dataout.firmrev(cntfiles))&amp;&amp;<span class="keyword">...</span>
+1647     isequal(dataout.sysconf(1,:),dataout.sysconf(cntfiles,:))&amp;&amp;<span class="keyword">...</span>
+1648     isequal(dataout.SymData(1),dataout.SymData(cntfiles))&amp;&amp;<span class="keyword">...</span>
+1649     isequal(dataout.LagLength(1),dataout.LagLength(cntfiles))&amp;&amp;<span class="keyword">...</span>
+1650     isequal(dataout.usedbeams(1),dataout.usedbeams(cntfiles))&amp;&amp;<span class="keyword">...</span>
+1651     isequal(dataout.nbins(1),dataout.nbins(cntfiles))&amp;&amp;<span class="keyword">...</span>
+1652     isequal(dataout.pingperens(1),dataout.pingperens(cntfiles))&amp;&amp;<span class="keyword">...</span>
+1653     isequal(dataout.binsize(1),dataout.binsize(cntfiles))&amp;&amp;<span class="keyword">...</span>
+1654     isequal(dataout.blnk(1),dataout.blnk(cntfiles))&amp;&amp;<span class="keyword">...</span>
+1655     isequal(dataout.minthrsh(1),dataout.minthrsh(cntfiles))&amp;&amp;<span class="keyword">...</span>
+1656     isequal(dataout.ncodrep(1),dataout.ncodrep(cntfiles))&amp;&amp;<span class="keyword">...</span>
+1657     isequal(dataout.minpercgood(1),dataout.minpercgood(cntfiles))&amp;&amp;<span class="keyword">...</span>
+1658     isequal(dataout.maxerrvel(1),dataout.maxerrvel(cntfiles))&amp;&amp;<span class="keyword">...</span>
+1659     isequal(dataout.Tbetweenpng(1),dataout.Tbetweenpng(cntfiles))&amp;&amp;<span class="keyword">...</span>
+1660     isequal(dataout.corinfo(1,:),dataout.corinfo(cntfiles,:))&amp;&amp;<span class="keyword">...</span>
+1661     isequal(dataout.headalign(1),dataout.headalign(cntfiles))&amp;&amp;<span class="keyword">...</span>
+1662     isequal(dataout.headbias(1),dataout.headbias(cntfiles))&amp;&amp;<span class="keyword">...</span>
+1663     isequal(dataout.sensource(1,:),dataout.sensource(cntfiles,:))&amp;&amp;<span class="keyword">...</span>
+1664     isequal(dataout.senavail(1,:),dataout.senavail(cntfiles,:))&amp;&amp;<span class="keyword">...</span>
+1665     isequal(dataout.distmidbin1(1),dataout.distmidbin1(cntfiles))&amp;&amp;<span class="keyword">...</span>
+1666     isequal(dataout.lngthtranspulse(1),dataout.lngthtranspulse(cntfiles))&amp;&amp;<span class="keyword">...</span>
+1667     isequal(dataout.watrefbins(1,:),dataout.watrefbins(cntfiles,:))&amp;&amp;<span class="keyword">...</span>
+1668     isequal(dataout.mintarget(1),dataout.mintarget(cntfiles))&amp;&amp;<span class="keyword">...</span>
+1669     isequal(dataout.lowlattrig(1),dataout.lowlattrig(cntfiles))&amp;&amp;<span class="keyword">...</span>
+1670     isequal(dataout.distpulse(1),dataout.distpulse(cntfiles))&amp;&amp;<span class="keyword">...</span>
+1671     isequal(dataout.cpuserial(1,:),dataout.cpuserial(cntfiles,:))&amp;&amp;<span class="keyword">...</span>
+1672     isequal(dataout.bandwidth(1),dataout.bandwidth(cntfiles))&amp;&amp;<span class="keyword">...</span>
+1673     isequal(dataout.syspower(1),dataout.syspower(cntfiles))&amp;&amp;<span class="keyword">...</span>
+1674     isequal(dataout.basefreqid(1),dataout.basefreqid(cntfiles))&amp;&amp;<span class="keyword">...</span>
+1675     isequal(dataout.serial(1,:),dataout.serial(cntfiles,:))&amp;&amp;<span class="keyword">...</span>
+1676     isequal(dataout.HADCPbeamangle(1),dataout.HADCPbeamangle(cntfiles));
+1677     <span class="keyword">if</span> issame==false
+1678         <span class="keyword">break</span>
+1679     <span class="keyword">end</span>
+1680 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Mon 16-Nov-2026 15:02:01 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

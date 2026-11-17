@@ -1,0 +1,169 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of publish_all_doc</title>
+  <meta name="keywords" content="publish_all_doc">
+  <meta name="description" content="publishes all adcptools documentation">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../index.html">Home</a> &gt;  <a href="index.html">tutorial</a> &gt; publish_all_doc.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../index.html"><img alt="<" border="0" src="../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for tutorial&nbsp;<img alt=">" border="0" src="../right.png"></a></td></tr></table>-->
+
+<h1>publish_all_doc
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong>publishes all adcptools documentation</strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong>function publish_all_doc(varargin) </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre class="comment"> publishes all adcptools documentation
+
+   publish_all_doc() publishes all ADCPtools documentation in the html
+   folder. Only publishes files that were modified after html creation.
+   Files that have a corresponding html that is newer, are run, but not
+   published
+
+   publish_all_doc([&quot;name1 name2&quot;]) Do the above, but only for the given
+   files
+
+   publish_all_doc(..., &quot;force_publish&quot;,...) force publication of all
+   files, regardless of what was generated before.</pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../matlabicon.gif)">
+<li><a href="horizontal_positioning.html" class="code" title="">horizontal_positioning</a>	% Horizontal positioning</li><li><a href="initial_inspection.html" class="code" title="">initial_inspection</a>	% Initial inspection of ADCP data</li><li><a href="main.html" class="code" title="">main</a>	% ADCPtools toolbox</li><li><a href="reading_data.html" class="code" title="">reading_data</a>	% Reading data</li><li><a href="repeat_transect_processing.html" class="code" title="">repeat_transect_processing</a>	% Repeat transect processing</li><li><a href="transect_bathymetry.html" class="code" title="">transect_bathymetry</a>	% Creation of a bathymetric model</li><li><a href="transect_cross_section.html" class="code" title="">transect_cross_section</a>	% Setting the location and direction of the cross-section</li><li><a href="transect_data_selection.html" class="code" title="">transect_data_selection</a>	% Selection of data for repeat transect processing</li><li><a href="transect_mesh_construction.html" class="code" title="">transect_mesh_construction</a>	% Mesh creation for repeat transect data processing</li><li><a href="transect_post_processing.html" class="code" title="">transect_post_processing</a>	% Post processing and visualizing transect data</li><li><a href="transect_solving_data.html" class="code" title="">transect_solving_data</a>	% Solving repeat transect data on the mesh</li><li><a href="vertical_positioning.html" class="code" title="">vertical_positioning</a>	% Vertical positioning</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../matlabicon.gif)">
+</ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<ul style="list-style-image:url(../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function mod = publish_or_run(fpublish, name)</a></li><li><a href="#_sub2" class="code">function recursive_publish(path, outpath)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre>0001 <a name="_sub0" href="#_subfunctions" class="code">function publish_all_doc(varargin)</a>
+0002 <span class="comment">% publishes all adcptools documentation</span>
+0003 <span class="comment">%</span>
+0004 <span class="comment">%   publish_all_doc() publishes all ADCPtools documentation in the html</span>
+0005 <span class="comment">%   folder. Only publishes files that were modified after html creation.</span>
+0006 <span class="comment">%   Files that have a corresponding html that is newer, are run, but not</span>
+0007 <span class="comment">%   published</span>
+0008 <span class="comment">%</span>
+0009 <span class="comment">%   publish_all_doc([&quot;name1 name2&quot;]) Do the above, but only for the given</span>
+0010 <span class="comment">%   files</span>
+0011 <span class="comment">%</span>
+0012 <span class="comment">%   publish_all_doc(..., &quot;force_publish&quot;,...) force publication of all</span>
+0013 <span class="comment">%   files, regardless of what was generated before.</span>
+0014 
+0015     close all
+0016     force_publish = false;
+0017     names = [ <span class="keyword">...</span>
+0018         &quot;<a href="main.html" class="code" title="">main</a>&quot;,<span class="keyword">...</span>
+0019         &quot;<a href="reading_data.html" class="code" title="">reading_data</a>&quot;,<span class="keyword">...</span>
+0020         &quot;<a href="initial_inspection.html" class="code" title="">initial_inspection</a>&quot;,<span class="keyword">...</span>
+0021         &quot;<a href="vertical_positioning.html" class="code" title="">vertical_positioning</a>&quot;,<span class="keyword">...</span>
+0022         &quot;<a href="horizontal_positioning.html" class="code" title="">horizontal_positioning</a>&quot;,<span class="keyword">...</span>
+0023         &quot;<a href="repeat_transect_processing.html" class="code" title="">repeat_transect_processing</a>&quot;,<span class="keyword">...</span>
+0024         &quot;<a href="transect_data_selection.html" class="code" title="">transect_data_selection</a>&quot;,<span class="keyword">...</span>
+0025         &quot;<a href="transect_bathymetry.html" class="code" title="">transect_bathymetry</a>&quot;,<span class="keyword">...</span>
+0026         &quot;<a href="transect_cross_section.html" class="code" title="">transect_cross_section</a>&quot;,<span class="keyword">...</span>
+0027         &quot;<a href="transect_mesh_construction.html" class="code" title="">transect_mesh_construction</a>&quot;,<span class="keyword">...</span>
+0028         &quot;<a href="transect_post_processing.html" class="code" title="">transect_post_processing</a>&quot;,<span class="keyword">...</span>
+0029         &quot;<a href="transect_solving_data.html" class="code" title="">transect_solving_data</a>&quot;<span class="keyword">...</span>
+0030     ];
+0031 
+0032     <span class="keyword">for</span> carg = 1:nargin
+0033         curarg = varargin{carg};
+0034         <span class="keyword">if</span> isstring(curarg)
+0035             <span class="keyword">if</span> strcmp(curarg,&quot;force_publish&quot;)
+0036                 force_publish = true;
+0037             <span class="keyword">else</span>
+0038                 assert(all(ismember(curarg, names),&quot;all&quot;),<span class="keyword">...</span>
+0039                     &quot;All given names should match a filename&quot;)
+0040                 names = curarg;
+0041             <span class="keyword">end</span>
+0042         <span class="keyword">else</span>
+0043             error(&quot;Can only handle string input&quot;)
+0044         <span class="keyword">end</span>
+0045     <span class="keyword">end</span>
+0046 
+0047 
+0048     <span class="comment">% note that the order of publishing the files matters, since the code</span>
+0049     <span class="comment">% in the help files builds on code from previous files</span>
+0050     is_modified = <a href="#_sub1" class="code" title="subfunction mod = publish_or_run(fpublish, name)">publish_or_run</a>(force_publish, names);
+0051     close all
+0052     
+0053     <span class="keyword">if</span> is_modified
+0054         hdir = fullfile(helpers.adcptools_root, <span class="string">'html'</span>);
+0055         builddocsearchdb(hdir)
+0056     <span class="keyword">end</span>
+0057     
+0058     open_adcptools_documentation
+0059 <span class="keyword">end</span>
+0060 
+0061 <a name="_sub1" href="#_subfunctions" class="code">function mod = publish_or_run(fpublish, name)</a>
+0062     mdir = fullfile(helpers.adcptools_root, <span class="string">'doc'</span>);
+0063     hdir = fullfile(helpers.adcptools_root, <span class="string">'html'</span>);
+0064     mod = false;
+0065     n_files = numel(name);
+0066     <span class="keyword">for</span> cf = 1:n_files
+0067         generate_doc = false;
+0068         <span class="comment">% check if html exist</span>
+0069         html_name = fullfile(hdir, name(cf) + &quot;.html&quot;);
+0070         m_name = fullfile(mdir, name(cf) + &quot;.m&quot;);
+0071         assert(exist(m_name,<span class="string">'file'</span>), <span class="keyword">...</span>
+0072             m_name + &quot; does not exist&quot;)
+0073         <span class="keyword">if</span> exist(html_name,<span class="string">'file'</span>)
+0074             d = dir(html_name);
+0075             html_time = d.datenum;
+0076             d = dir(m_name);
+0077             m_time = d.datenum;
+0078             <span class="keyword">if</span> html_time &lt; m_time
+0079                 generate_doc = true;
+0080             <span class="keyword">end</span>
+0081         <span class="keyword">else</span>
+0082             generate_doc = true;
+0083         <span class="keyword">end</span>
+0084         <span class="keyword">if</span> fpublish || generate_doc
+0085             publish(m_name, outputDir = hdir);
+0086             mod = true;
+0087         <span class="keyword">else</span>
+0088             evalin(<span class="string">'base'</span>, &quot;run(<span class="string">'&quot; + m_name + &quot;'</span>)&quot;)
+0089         <span class="keyword">end</span>
+0090     <span class="keyword">end</span>
+0091 <span class="keyword">end</span>
+0092 
+0093 <a name="_sub2" href="#_subfunctions" class="code">function recursive_publish(path, outpath)</a>
+0094     files = dir(fullfile(path, <span class="string">'*.m'</span>));
+0095     <span class="keyword">for</span> cf = 1:numel(files)
+0096         publish(files(cf).name, outputDir=outpath,<span class="keyword">...</span>
+0097             evalCode=false,showCode=false);
+0098     <span class="keyword">end</span>
+0099     subpkg = dir(fullfile(path, <span class="string">'+*'</span>));
+0100     subpkg(~[subpkg.isdir])=[];
+0101     <span class="keyword">for</span> cs = 1:numel(subpkg)
+0102         html_dir = fullfile(outpath, subpkg(cs).name(2:end));
+0103         <span class="keyword">if</span> ~exist(html_dir,&quot;dir&quot;)
+0104             mkdir(html_dir)
+0105         <span class="keyword">end</span>
+0106         <a href="#_sub2" class="code" title="subfunction recursive_publish(path, outpath)">recursive_publish</a>(subpkg(cs).name, html_dir)
+0107     <span class="keyword">end</span>
+0108 <span class="keyword">end</span>
+0109</pre></div>
+<hr><address>Generated on Mon 16-Nov-2026 15:02:01 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

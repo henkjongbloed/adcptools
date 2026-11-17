@@ -1,0 +1,86 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of InstrumentMatrixFromBAngle</title>
+  <meta name="keywords" content="InstrumentMatrixFromBAngle">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../index.html">Home</a> &gt;  <a href="index.html">+rdi</a> &gt; InstrumentMatrixFromBAngle.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../index.html"><img alt="<" border="0" src="../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for +rdi&nbsp;<img alt=">" border="0" src="../right.png"></a></td></tr></table>-->
+
+<h1>InstrumentMatrixFromBAngle
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../matlabicon.gif)">
+<li><a href="InstrumentMatrixFromBAngle.html" class="code" title="">InstrumentMatrixFromBAngle</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../matlabicon.gif)">
+<li><a href="InstrumentMatrixFromBAngle.html" class="code" title="">InstrumentMatrixFromBAngle</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<ul style="list-style-image:url(../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function tf=get_has_data(~,adcp)</a></li><li><a href="#_sub2" class="code">function i2b=get_i2b_matrix(~,adcp)</a></li><li><a href="#_sub3" class="code">function b2i=get_b2i_matrix(~,adcp)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="InstrumentMatrixFromBAngle.html" class="code" title="">InstrumentMatrixFromBAngle</a> &lt; rdi.InstrumentMatrixProvider
+0002 <span class="comment">% Computes uncalibrated instrument matrix from the beam angle</span>
+0003 <span class="comment">%</span>
+0004 <span class="comment">% see also: InstrumentMatrixProvider</span>
+0005     methods(Access=protected)
+0006         <a name="_sub0" href="#_subfunctions" class="code">function tf=get_has_data(~,adcp)</a>
+0007             tf=all(isfinite(adcp.beam_angle));
+0008         <span class="keyword">end</span>
+0009         <a name="_sub1" href="#_subfunctions" class="code">function i2b=get_i2b_matrix(~,adcp)</a>
+0010             bangle=adcp.beam_angle;
+0011             c=adcp.convexity;
+0012             a=sind(bangle);
+0013             b=cosd(bangle);
+0014             d=sqrt(2)*a/2;
+0015             zr=zeros(size(a));
+0016             i2b=cat(3,<span class="keyword">...</span>
+0017                 cat(4,  c.*a,    zr, b,  d),<span class="keyword">...</span>
+0018                 cat(4, -c.*a,    zr, b,  d),<span class="keyword">...</span>
+0019                 cat(4,    zr, -c.*a, b, -d),<span class="keyword">...</span>
+0020                 cat(4,    zr,  c.*a, b, -d));
+0021 
+0022         <span class="keyword">end</span>
+0023         <a name="_sub2" href="#_subfunctions" class="code">function b2i=get_b2i_matrix(~,adcp)</a>
+0024             bangle=adcp.beam_angle;
+0025             c=adcp.convexity;
+0026             a=1./(2*sind(bangle));
+0027             b=1./(4*cosd(bangle));
+0028             d=a./sqrt(2);
+0029             zr=zeros(size(a));
+0030             b2i=cat(3,<span class="keyword">...</span>
+0031                 cat(4, c.*a, -c.*a,    zr,   zr),<span class="keyword">...</span>
+0032                 cat(4,   zr,    zr, -c.*a, c.*a),<span class="keyword">...</span>
+0033                 cat(4,    b,     b,     b,    b),<span class="keyword">...</span>
+0034                 cat(4,    d,     d,    -d,   -d));
+0035         <span class="keyword">end</span>
+0036     <span class="keyword">end</span>
+0037 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Mon 16-Nov-2026 15:02:01 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

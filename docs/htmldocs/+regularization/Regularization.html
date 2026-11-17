@@ -1,0 +1,319 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of Regularization</title>
+  <meta name="keywords" content="Regularization">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../index.html">Home</a> &gt;  <a href="index.html">+regularization</a> &gt; Regularization.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../index.html"><img alt="<" border="0" src="../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for +regularization&nbsp;<img alt=">" border="0" src="../right.png"></a></td></tr></table>-->
+
+<h1>Regularization
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../matlabicon.gif)">
+<li><a href="Regularization.html" class="code" title="">Regularization</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../matlabicon.gif)">
+<li><a href="Regularization.html" class="code" title="">Regularization</a>	</li><li><a href="Velocity.html" class="code" title="">Velocity</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<ul style="list-style-image:url(../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function val = get.C(obj)</a></li><li><a href="#_sub2" class="code">function val = get.Cg(obj)</a></li><li><a href="#_sub3" class="code">function val = get.rhs(obj)</a></li><li><a href="#_sub4" class="code">function neighbors = get.neighbors(obj)</a></li><li><a href="#_sub5" class="code">function domains = get.domains(obj)</a></li><li><a href="#_sub6" class="code">function zb0 = get.zb0(obj)</a></li><li><a href="#_sub7" class="code">function zbxy = get.zbxy(obj)</a></li><li><a href="#_sub8" class="code">function zbsn = get.zbsn(obj)</a></li><li><a href="#_sub9" class="code">function check_regpars(obj)</a></li><li><a href="#_sub10" class="code">function assemble_matrix_private(obj)</a></li><li><a href="#_sub11" class="code">function obj = get_all_regs(varargin)</a></li><li><a href="#_sub12" class="code">function regs = reorganize_regs(regs)</a></li><li><a href="#_sub13" class="code">function assemble_matrices(obj)</a></li><li><a href="#_sub14" class="code">function scale_unity(obj)</a></li><li><a href="#_sub15" class="code">function gramian_matrix(obj)</a></li><li><a href="#_sub16" class="code">function D0 = get_subtidal_depth(obj)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="Regularization.html" class="code" title="">Regularization</a> &lt;<span class="keyword">...</span>
+0002         helpers.ArraySupport <span class="comment">% add array functionality</span>
+0003 
+0004 <span class="comment">% Regularization of solution of ADCP data on a mesh</span>
+0005 <span class="comment">%</span>
+0006 <span class="comment">%   This is a generic class to define regularizations to be used when</span>
+0007 <span class="comment">%   solving models of ADCP data on a mesh.</span>
+0008 <span class="comment">%</span>
+0009 <span class="comment">%   regularization.Regularization properties:</span>
+0010 <span class="comment">%   bathy - Bathymetry object defining the bathymetry</span>
+0011 <span class="comment">%   xs - XSection object defining the cross-section</span>
+0012 <span class="comment">%   mesh - Mesh object defining the mesh on which data is to be solved</span>
+0013 <span class="comment">%   model - DataModel object defining the model to be solved with the data</span>
+0014 <span class="comment">%   weight - weight to be used for the regularization</span>
+0015 <span class="comment">%</span>
+0016 <span class="comment">%   regularization.Regularization read only properties:</span>
+0017 <span class="comment">%   C - regularization matrix</span>
+0018 <span class="comment">%   Cg - gramian of the regularization matrix, i.e. C'*C</span>
+0019 <span class="comment">%   rhs - right hand side term of the regularization</span>
+0020 <span class="comment">%   assembled - whether the above matrices are already assembled</span>
+0021 <span class="comment">%</span>
+0022 <span class="comment">%   regularization.Regularization method:</span>
+0023 <span class="comment">%   get_all_regs - returns all available regularizations</span>
+0024 <span class="comment">%   assemble_matrices - assemble the regularization matrices</span>
+0025 <span class="comment">%</span>
+0026 <span class="comment">%   see also: Solver, DataModel, regularization.Velocity,</span>
+0027 <span class="comment">%   regularization.TaylorBased</span>
+0028 
+0029     properties(SetObservable)
+0030         <span class="comment">% Regularization/bathy</span>
+0031         <span class="comment">%</span>
+0032         <span class="comment">%   Bathymetry object defining the bathymetry around the mesh on</span>
+0033         <span class="comment">%   which model is solved. Used to compute gradients in bathymetry</span>
+0034         <span class="comment">%</span>
+0035         <span class="comment">%   see also: Regularization</span>
+0036         bathy (1,1) Bathymetry = BathymetryScatteredPoints
+0037 
+0038         <span class="comment">% Regularization/xs</span>
+0039         <span class="comment">%</span>
+0040         <span class="comment">%   XSection object defining the cross-section where mesh is</span>
+0041         <span class="comment">%   defined on which model is being solved</span>
+0042         <span class="comment">%</span>
+0043         <span class="comment">%   see also: Regularization</span>
+0044         xs (1,1) XSection = XSection
+0045 
+0046         <span class="comment">% Regularization/mesh</span>
+0047         <span class="comment">%</span>
+0048         <span class="comment">%   Mesh on which model is being solved</span>
+0049         <span class="comment">%</span>
+0050         <span class="comment">%   see also: Regularization</span>
+0051         mesh (1,1) Mesh = SigmaZetaMesh
+0052 
+0053         <span class="comment">% Regularization/model</span>
+0054         <span class="comment">%</span>
+0055         <span class="comment">%   Data model that is to be solved</span>
+0056         <span class="comment">%</span>
+0057         <span class="comment">%   see also: Regularization</span>
+0058         model (1,1) DataModel = VelocityModel
+0059 
+0060         <span class="comment">% Regularization/weight</span>
+0061         <span class="comment">%</span>
+0062         <span class="comment">%   Weights to use in the regularization. This can be a vector</span>
+0063         <span class="comment">%   causing the Solver to produce different solutions. Setting</span>
+0064         <span class="comment">%   weight to zero will result in disabling the regularization.</span>
+0065         <span class="comment">%   The larger this value, the stronger the regularization is</span>
+0066         <span class="comment">%   imposed on the solution.</span>
+0067         <span class="comment">%</span>
+0068         <span class="comment">%   see also: Regularization</span>
+0069         weight (1,:) double {mustBeNonempty,<span class="keyword">...</span>
+0070             mustBeFinite,<span class="keyword">...</span>
+0071             mustBeNonnegative} = 1
+0072         
+0073         options (1,1) SolverOptions = SolverOptions();
+0074 
+0075     <span class="keyword">end</span>
+0076     properties(SetAccess = protected)
+0077         <span class="comment">% Regularization/C</span>
+0078         <span class="comment">%</span>
+0079         <span class="comment">%   regularization matrix. Matrix is assembled on the fly when</span>
+0080         <span class="comment">%   needed.</span>
+0081         <span class="comment">%</span>
+0082         <span class="comment">%   see also: Regularization, assembled, Cg, rhs</span>
+0083         C (:,:) double {helpers.mustBeSparse} = sparse(0)
+0084 
+0085         <span class="comment">% Regularization/Cg</span>
+0086         <span class="comment">%</span>
+0087         <span class="comment">%  Gramian of the regularization matrix, i.e. C'*C.</span>
+0088         <span class="comment">%  Matrix is assembled on the fly when needed.</span>
+0089         <span class="comment">%</span>
+0090         <span class="comment">%   see also: Regularization, assembled, C, rhs</span>
+0091         Cg (:,:) double {helpers.mustBeSparse} = sparse(0)
+0092 
+0093         <span class="comment">% Regularization/rhs</span>
+0094         <span class="comment">%</span>
+0095         <span class="comment">%  Right hand side values for the regularization</span>
+0096         <span class="comment">%  Matrix is assembled on the fly when needed.</span>
+0097         <span class="comment">%</span>
+0098         <span class="comment">%   see also: Regularization, assembled, Cg, C</span>
+0099         rhs (:,1) double {helpers.mustBeSparse} = sparse(0)
+0100 
+0101         <span class="comment">% Regularization/assembled</span>
+0102         <span class="comment">%</span>
+0103         <span class="comment">%  logical value indicating whether matrices where already</span>
+0104         <span class="comment">%  assembled.</span>
+0105         <span class="comment">%  Matrices are only assembled when this value is false.</span>
+0106         <span class="comment">%</span>
+0107         <span class="comment">%   see also: Regularization, C, Cg, rhs</span>
+0108         assembled (1,1) logical = false
+0109     <span class="keyword">end</span>
+0110 
+0111     properties(GetAccess = protected, SetAccess = private, Dependent)
+0112         Cg_weight (:,:) double
+0113         rhs_weight (:,:) double
+0114         neighbors (:,1) cell
+0115         domains (:,1) cell
+0116         zb0 (1,:) double
+0117         zbxy (2,:) double
+0118         zbsn (2,:) double
+0119     <span class="keyword">end</span>
+0120     methods
+0121         <a name="_sub0" href="#_subfunctions" class="code">function val = get.C(obj)</a>
+0122             obj.assemble_matrices
+0123             val = obj.C;
+0124         <span class="keyword">end</span>
+0125         <a name="_sub1" href="#_subfunctions" class="code">function val = get.Cg(obj)</a>
+0126             obj.assemble_matrices
+0127             val = obj.Cg;
+0128         <span class="keyword">end</span>
+0129         <a name="_sub2" href="#_subfunctions" class="code">function val = get.rhs(obj)</a>
+0130             obj.assemble_matrices
+0131             val = obj.rhs;
+0132         <span class="keyword">end</span>
+0133         <a name="_sub3" href="#_subfunctions" class="code">function neighbors = get.neighbors(obj)</a>
+0134             neighbors = obj.mesh.neighbors;
+0135         <span class="keyword">end</span>
+0136         <a name="_sub4" href="#_subfunctions" class="code">function domains = get.domains(obj)</a>
+0137             domains = obj.mesh.domains;
+0138         <span class="keyword">end</span>
+0139         <a name="_sub5" href="#_subfunctions" class="code">function zb0 = get.zb0(obj)</a>
+0140             <span class="comment">% get bed elevation</span>
+0141             zb0(1,:) = obj.mesh.zb_middle(obj.mesh.col_to_cell);
+0142         <span class="keyword">end</span>
+0143         <a name="_sub6" href="#_subfunctions" class="code">function zbxy = get.zbxy(obj)</a>
+0144             <span class="comment">% compute dzb/dx dzb/dy for each mesh cell -&gt; Mesh</span>
+0145             dx = 2;
+0146             dy = 2; <span class="comment">% meters: for estimating bathymetric gradients using centered differences</span>
+0147             <span class="comment">% Centered difference in Cartesian x,y coordinates</span>
+0148             zbxy(1,:) = 1/(2*dx)*(obj.bathy.get_depth(obj.mesh.x_middle(obj.mesh.col_to_cell)+dx,obj.mesh.y_middle(obj.mesh.col_to_cell),obj.mesh.time)-<span class="keyword">...</span>
+0149                 obj.bathy.get_depth(obj.mesh.x_middle(obj.mesh.col_to_cell)-dx,obj.mesh.y_middle(obj.mesh.col_to_cell),obj.mesh.time));
+0150             zbxy(2,:) = 1/(2*dy)*(obj.bathy.get_depth(obj.mesh.x_middle(obj.mesh.col_to_cell),obj.mesh.y_middle(obj.mesh.col_to_cell)+dy,obj.mesh.time)-<span class="keyword">...</span>
+0151                 obj.bathy.get_depth(obj.mesh.x_middle(obj.mesh.col_to_cell),obj.mesh.y_middle(obj.mesh.col_to_cell)-dy,obj.mesh.time));
+0152         <span class="keyword">end</span>
+0153         <a name="_sub7" href="#_subfunctions" class="code">function zbsn = get.zbsn(obj)</a>
+0154             <span class="comment">% same as above, rotated to xs directions</span>
+0155             ds = 2;
+0156             dn = 2;
+0157 
+0158             <span class="comment">% Here, the specific orientation of cross-sections becomes</span>
+0159             <span class="comment">% important.</span>
+0160 
+0161             svec = obj.xs.direction_orthogonal;
+0162             nvec = obj.xs.direction;
+0163             <span class="comment">% Directional difference in cross-sectional s,n coordinates</span>
+0164             zbsn(1,:) = 1/(2*ds)*(obj.bathy.get_depth(obj.mesh.x_middle(obj.mesh.col_to_cell)+ds*svec(1), obj.mesh.y_middle(obj.mesh.col_to_cell) + ds*svec(2),obj.mesh.time)-<span class="keyword">...</span>
+0165                 obj.bathy.get_depth(obj.mesh.x_middle(obj.mesh.col_to_cell) - ds*svec(1), obj.mesh.y_middle(obj.mesh.col_to_cell) - ds*svec(2),obj.mesh.time));
+0166             zbsn(2,:) = 1/(2*dn)*(obj.bathy.get_depth(obj.mesh.x_middle(obj.mesh.col_to_cell)+dn*nvec(1),obj.mesh.y_middle(obj.mesh.col_to_cell)+dn*nvec(2),obj.mesh.time)-<span class="keyword">...</span>
+0167                 obj.bathy.get_depth(obj.mesh.x_middle(obj.mesh.col_to_cell) - dn*nvec(1),obj.mesh.y_middle(obj.mesh.col_to_cell) - dn*svec(2),obj.mesh.time));
+0168         <span class="keyword">end</span>
+0169     <span class="keyword">end</span>
+0170     methods(Access = protected)
+0171         <a name="_sub8" href="#_subfunctions" class="code">function check_regpars(obj)</a>
+0172             reg_pars = {obj.weight};
+0173             siz_reg = cellfun(@size,reg_pars,<span class="string">'UniformOutput'</span>,false);
+0174             assert(isscalar(reg_pars) || isequal(siz_reg{:}),<span class="keyword">...</span>
+0175                 <span class="string">'Weights of regression objects must have the same size'</span>)
+0176         <span class="keyword">end</span>
+0177         <a name="_sub9" href="#_subfunctions" class="code">function assemble_matrix_private(obj)</a>
+0178             obj.C = sparse(0);
+0179         <span class="keyword">end</span>
+0180     <span class="keyword">end</span>
+0181     methods(Static)
+0182         <a name="_sub10" href="#_subfunctions" class="code">function obj = get_all_regs(varargin)</a>
+0183         <span class="comment">% Return all available regularizations.</span>
+0184         <span class="comment">%</span>
+0185         <span class="comment">%   this returns Regularization, which is the default</span>
+0186         <span class="comment">%   regularization. Object are different for e.g.</span>
+0187         <span class="comment">%   regularizaton.Velocity, that will return all available velocity</span>
+0188         <span class="comment">%   regularizations.</span>
+0189         <span class="comment">%</span>
+0190         <span class="comment">%   See also: Regularization, regularization.Velocity.get_all_regs</span>
+0191             obj = regularization.Regularization(varargin{:});
+0192         <span class="keyword">end</span>
+0193     <span class="keyword">end</span>
+0194     methods(Static, Access = protected)
+0195         <a name="_sub11" href="#_subfunctions" class="code">function regs = reorganize_regs(regs)</a>
+0196             siz = cellfun(@size, regs, <span class="string">'UniformOutput'</span>,false);
+0197             assert(isequal(siz{:}),<span class="keyword">...</span>
+0198                 <span class="string">'Size of generated regularizations should be equal'</span>)
+0199             siz = siz{1};
+0200             <span class="keyword">if</span> isequal(siz, [1 1])
+0201                 regs = [regs{:}];
+0202                 <span class="keyword">return</span>
+0203             <span class="keyword">end</span>
+0204             out = cell(siz);
+0205             <span class="keyword">for</span> co = 1:numel(out)
+0206                 tmp = cellfun(@(x) x(co), regs, <span class="string">'UniformOutput'</span>,false);
+0207                 tmp = [tmp{:}];
+0208                 out{co} = tmp;
+0209             <span class="keyword">end</span>
+0210             regs = out;
+0211 
+0212         <span class="keyword">end</span>
+0213     <span class="keyword">end</span>
+0214 
+0215     methods(Sealed)
+0216         <a name="_sub12" href="#_subfunctions" class="code">function assemble_matrices(obj)</a>
+0217         <span class="comment">% assemble regularization matrices</span>
+0218         <span class="comment">%</span>
+0219         <span class="comment">%   obj.assemble_matrices(obj) constructs the regularization</span>
+0220         <span class="comment">%   matrices if they have not been constructed yet, i.e. if</span>
+0221         <span class="comment">%   obj.assembled is false. After successfull assembly, the</span>
+0222         <span class="comment">%   assembled property is set to true;</span>
+0223         <span class="comment">%</span>
+0224         <span class="comment">%   see also: Regularization, assembled</span>
+0225             <span class="keyword">if</span> ~isscalar(obj)
+0226                 obj.run_method(<span class="string">'assemble_matrices'</span>);
+0227             <span class="keyword">else</span>
+0228                 <span class="keyword">if</span> obj.assembled == false
+0229                     <span class="comment">% set assembled to true before assembling to avoid</span>
+0230                     <span class="comment">% infinite recursion.</span>
+0231                     obj.assembled = true;
+0232                     <span class="comment">% try, catch, to makes sure assembled is set to false</span>
+0233                     <span class="comment">% if assembly fails</span>
+0234                     name = class(obj);
+0235                     <span class="keyword">try</span>
+0236                         obj.assemble_matrix_private();
+0237                         <span class="comment">%obj.scale_unity();</span>
+0238                         obj.gramian_matrix();
+0239                         disp(strcat(&quot;Assembled regularization matrix &quot;, name(16:end)))
+0240                     <span class="keyword">catch</span> err
+0241                         <span class="comment">%obj.assembled = false;</span>
+0242                         <span class="comment">%rethrow(err)</span>
+0243                         warning(err.message)
+0244                         disp(strcat(&quot;Failed to assemble regularization matrix &quot;, name(16:end), &quot;-&gt; using zero matrix&quot;))
+0245                         obj.C = sparse(0);
+0246                         obj.Cg = sparse(0);
+0247                         obj.rhs = sparse(0);
+0248                     <span class="keyword">end</span>
+0249                 <span class="keyword">end</span>
+0250             <span class="keyword">end</span>
+0251         <span class="keyword">end</span>
+0252     <span class="keyword">end</span>
+0253     methods(Access = protected)
+0254         <a name="_sub13" href="#_subfunctions" class="code">function scale_unity(obj)</a>
+0255             [obj.C, obj.rhs] = helpers.scale_unity(obj.C, obj.rhs);
+0256         <span class="keyword">end</span>
+0257         <a name="_sub14" href="#_subfunctions" class="code">function gramian_matrix(obj)</a>
+0258             obj.Cg = helpers.gramian_matrix(obj.C);
+0259         <span class="keyword">end</span>
+0260         <a name="_sub15" href="#_subfunctions" class="code">function D0 = get_subtidal_depth(obj)</a>
+0261             <span class="keyword">if</span> isprop(obj.bathy.water_level, <span class="string">'model'</span>) <span class="comment">% If wl has a tidal model</span>
+0262                 <span class="keyword">if</span> isa(obj.bathy.water_level.model, <span class="string">'TidalModel'</span>)
+0263                     D0 = obj.bathy.water_level.parameters(1) - obj.zb0; <span class="comment">% Subtidal depth</span>
+0264                 <span class="keyword">end</span>
+0265             <span class="keyword">else</span>
+0266                 D0 = obj.bathy.water_level.level - obj.zb0;
+0267             <span class="keyword">end</span>
+0268         <span class="keyword">end</span>
+0269     <span class="keyword">end</span>
+0270 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Mon 16-Nov-2026 15:02:01 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

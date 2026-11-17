@@ -1,0 +1,169 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of isADCPstruct</title>
+  <meta name="keywords" content="isADCPstruct">
+  <meta name="description" content="ISADCPSTRUCT checks whether a variable is an ADCP structure">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../index.html">Home</a> &gt;  <a href="index.html">+rdi</a> &gt; isADCPstruct.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../index.html"><img alt="<" border="0" src="../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for +rdi&nbsp;<img alt=">" border="0" src="../right.png"></a></td></tr></table>-->
+
+<h1>isADCPstruct
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong>ISADCPSTRUCT checks whether a variable is an ADCP structure</strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong>function isADCP=isADCPstruct(inp,varargin) </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre class="comment"> ISADCPSTRUCT checks whether a variable is an ADCP structure
+       TF = isADCPstruct(VAR) Checks wheter variable VAR is an ADCP
+       structure.
+       VAR can be a structure, a structure array or a cell of structures.
+       in the latter two cases the function will return a boolean array
+       with the same size as the input
+
+       TF = isADCPstruct(VAR,FLAGS) speciefies in FLAGS on which data the
+       function should check. FLAGS is a character array with any of the
+       following characters (case-insensitive):
+       e   ensemble info
+       v   velocity data
+       c   correlation data
+       h   echo intensity
+       p   percentage good
+       b   bottom track data
+       x   external data stored in the adcp file
+       FLAGS is equal to 'ev' by default
+
+`      See Also: readadcp2
+
+       Author: Bart Vermeulen
+       Last edit: 05-08-2010</pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../matlabicon.gif)">
+</ul>
+This function is called by:
+<ul style="list-style-image:url(../matlabicon.gif)">
+</ul>
+<!-- crossreference -->
+
+
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre>0001 <a name="_sub0" href="#_subfunctions" class="code">function isADCP=isADCPstruct(inp,varargin)</a>
+0002 <span class="comment">% ISADCPSTRUCT checks whether a variable is an ADCP structure</span>
+0003 <span class="comment">%       TF = isADCPstruct(VAR) Checks wheter variable VAR is an ADCP</span>
+0004 <span class="comment">%       structure.</span>
+0005 <span class="comment">%       VAR can be a structure, a structure array or a cell of structures.</span>
+0006 <span class="comment">%       in the latter two cases the function will return a boolean array</span>
+0007 <span class="comment">%       with the same size as the input</span>
+0008 <span class="comment">%</span>
+0009 <span class="comment">%       TF = isADCPstruct(VAR,FLAGS) speciefies in FLAGS on which data the</span>
+0010 <span class="comment">%       function should check. FLAGS is a character array with any of the</span>
+0011 <span class="comment">%       following characters (case-insensitive):</span>
+0012 <span class="comment">%       e   ensemble info</span>
+0013 <span class="comment">%       v   velocity data</span>
+0014 <span class="comment">%       c   correlation data</span>
+0015 <span class="comment">%       h   echo intensity</span>
+0016 <span class="comment">%       p   percentage good</span>
+0017 <span class="comment">%       b   bottom track data</span>
+0018 <span class="comment">%       x   external data stored in the adcp file</span>
+0019 <span class="comment">%       FLAGS is equal to 'ev' by default</span>
+0020 <span class="comment">%</span>
+0021 <span class="comment">%`      See Also: readadcp2</span>
+0022 <span class="comment">%</span>
+0023 <span class="comment">%       Author: Bart Vermeulen</span>
+0024 <span class="comment">%       Last edit: 05-08-2010</span>
+0025 
+0026 <span class="comment">%    Copyright 2013 Bart Vermeulen</span>
+0027 <span class="comment">%</span>
+0028 <span class="comment">%    This file is part of ADCPTools.</span>
+0029 <span class="comment">%</span>
+0030 <span class="comment">%    ADCPTools is free software: you can redistribute it and/or modify</span>
+0031 <span class="comment">%    it under the terms of the GNU General Public License as published by</span>
+0032 <span class="comment">%    the Free Software Foundation, either version 3 of the License, or</span>
+0033 <span class="comment">%    (at your option) any later version.</span>
+0034 <span class="comment">%</span>
+0035 <span class="comment">%    ADCPTools is distributed in the hope that it will be useful,</span>
+0036 <span class="comment">%    but WITHOUT ANY WARRANTY; without even the implied warranty of</span>
+0037 <span class="comment">%    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the</span>
+0038 <span class="comment">%    GNU General Public License for more details.</span>
+0039 <span class="comment">%</span>
+0040 <span class="comment">%    You should have received a copy of the GNU General Public License</span>
+0041 <span class="comment">%    along with ADCPTools.  If not, see &lt;http://www.gnu.org/licenses/&gt;.</span>
+0042 
+0043 <span class="comment">%% Input checking</span>
+0044 <span class="keyword">if</span> verLessThan(<span class="string">'matlab'</span>,<span class="string">'7.13'</span>)
+0045     error(nargchk(1,2,nargin)) <span class="comment">%#ok&lt;NCHKN&gt;</span>
+0046     error(nargoutchk(0,1,nargout)) <span class="comment">%#ok&lt;NCHKE&gt;</span>
+0047 <span class="keyword">else</span>
+0048     narginchk(1,2)
+0049     nargoutchk(0,1)
+0050 <span class="keyword">end</span>
+0051 
+0052 
+0053 <span class="keyword">if</span> isstruct(inp) 
+0054     isADCP=false(size(inp));
+0055     inp={inp};
+0056 <span class="keyword">elseif</span> iscell(inp)
+0057     isADCP=false(size(inp));
+0058 <span class="keyword">else</span>
+0059     isADCP=false;
+0060     <span class="keyword">return</span>
+0061 <span class="keyword">end</span>
+0062 
+0063 <span class="keyword">if</span> nargin==2 &amp;&amp; ~ischar(varargin{1}), throw(MException(<span class="string">'isADCPstruct:invalidInputFlagsClass'</span>,<span class="string">'Flags should be given as a character array'</span>))
+0064 <span class="keyword">else</span> varargin{1}=<span class="string">'ev'</span>;
+0065 <span class="keyword">end</span>
+0066 
+0067 <span class="comment">%% Definition of fields to be present in adcp structure</span>
+0068 fields={<span class="string">'firmver'</span>;<span class="string">'firmrev'</span>;<span class="string">'sysconf'</span>;<span class="string">'sysconfstr'</span>;<span class="string">'SymData'</span>;<span class="string">'LagLength'</span>;<span class="keyword">...</span>
+0069         <span class="string">'usedbeams'</span>;<span class="string">'nbins'</span>;<span class="string">'pingperens'</span>;<span class="string">'binsize'</span>;<span class="string">'blnk'</span>;<span class="string">'minthrsh'</span>;<span class="keyword">...</span>
+0070         <span class="string">'ncodrep'</span>;<span class="string">'minpercgood'</span>;<span class="string">'maxerrvel'</span>;<span class="string">'Tbetweenpng'</span>;<span class="string">'corinfo'</span>;<span class="keyword">...</span>
+0071         <span class="string">'corstr'</span>;<span class="string">'headalign'</span>;<span class="string">'headbias'</span>;<span class="string">'sensource'</span>;<span class="string">'senavail'</span>;<span class="keyword">...</span>
+0072         <span class="string">'distmidbin1'</span>;<span class="string">'lngthtranspulse'</span>;<span class="string">'watrefbins'</span>;<span class="string">'mintarget'</span>;<span class="keyword">...</span>
+0073         <span class="string">'lowlattrig'</span>;<span class="string">'distpulse'</span>;<span class="string">'cpuserial'</span>;<span class="string">'bandwidth'</span>;<span class="string">'syspower'</span>;<span class="keyword">...</span>
+0074         <span class="string">'basefreqid'</span>;<span class="string">'serial'</span>};
+0075 <span class="keyword">if</span> ~isempty(strfind(varargin{1},<span class="string">'e'</span>))
+0076 fields=[fields; {<span class="string">'ensnum'</span>;<span class="string">'BITcheck'</span>;<span class="string">'speedsound'</span>;<span class="string">'depthtransd'</span>;<span class="string">'heading'</span>;<span class="string">'pitch'</span>;<span class="keyword">...</span>
+0077           <span class="string">'roll'</span>;<span class="string">'salinity'</span>;<span class="string">'temperature'</span>;<span class="string">'prepingT'</span>;<span class="string">'headstd'</span>;<span class="string">'pitchstd'</span>;<span class="keyword">...</span>
+0078           <span class="string">'rollstd'</span>;<span class="string">'ADC'</span>;<span class="string">'errorstat1'</span>;<span class="string">'errorstat2'</span>;<span class="string">'errorstat3'</span>;<span class="keyword">...</span>
+0079           <span class="string">'errorstat4'</span>;<span class="string">'pressure'</span>;<span class="string">'pressurevar'</span>;<span class="string">'timeV'</span>}];
+0080 <span class="keyword">end</span>
+0081 <span class="keyword">if</span> ~isempty(strfind(varargin{1},<span class="string">'b'</span>))
+0082 fields=[fields; {<span class="string">'btpingperens'</span>;<span class="string">'reacqdelay'</span>;<span class="string">'mincormag'</span>;<span class="string">'minevampl'</span>;<span class="keyword">...</span>
+0083           <span class="string">'btminpergood'</span>;<span class="string">'btmode'</span>;<span class="string">'btmaxerrv'</span>;<span class="string">'btrange'</span>;<span class="string">'btvel'</span>;<span class="string">'btcor'</span>;<span class="keyword">...</span>
+0084           <span class="string">'btevampl'</span>;<span class="string">'btpercgood'</span>;<span class="string">'minlyrsize'</span>;<span class="string">'nearbnd'</span>;<span class="string">'farbnd'</span>;<span class="keyword">...</span>
+0085           <span class="string">'reflyrvel'</span>;<span class="string">'reflyrcor'</span>;<span class="string">'reflyrint'</span>;<span class="string">'reflyrpergood'</span>;<span class="string">'maxdepth'</span>;<span class="keyword">...</span>
+0086           <span class="string">'rssiamp'</span>;<span class="string">'gain'</span>;<span class="string">'btrange'</span>}];
+0087 <span class="keyword">end</span>
+0088 <span class="keyword">if</span> ~isempty(strfind(varargin{1},<span class="string">'v'</span>)),fields=[fields; {<span class="string">'VEL'</span>}]; <span class="keyword">end</span>
+0089 <span class="keyword">if</span> ~isempty(strfind(varargin{1},<span class="string">'h'</span>)),fields=[fields; {<span class="string">'ECHO'</span>}]; <span class="keyword">end</span>
+0090 <span class="keyword">if</span> ~isempty(strfind(varargin{1},<span class="string">'c'</span>)),fields=[fields; {<span class="string">'CORR'</span>}]; <span class="keyword">end</span>
+0091 <span class="keyword">if</span> ~isempty(strfind(varargin{1},<span class="string">'p'</span>)),fields=[fields; {<span class="string">'PERC'</span>}]; <span class="keyword">end</span>
+0092 <span class="keyword">if</span> ~isempty(strfind(varargin{1},<span class="string">'x'</span>)),fields=[fields; {<span class="string">'nfiles'</span>;<span class="string">'hfiles'</span>;<span class="string">'dfiles'</span>}]; <span class="keyword">end</span>
+0093 
+0094 <span class="comment">%% Check existance of the selected fields</span>
+0095 <span class="keyword">for</span> cc=1:numel(inp)
+0096     <span class="keyword">if</span> ~isstruct(inp{cc}), <span class="keyword">continue</span>, <span class="keyword">end</span>
+0097     <span class="keyword">if</span> isempty(strfind(varargin{1},<span class="string">'x'</span>)), isADCP(cc)=all(isfield(inp{cc},fields));
+0098     <span class="keyword">else</span> isADCP(cc)=all(isfield(inp{cc},fields(1:(end-3)))) &amp;&amp; any(isfield(inp{cc},fields((end-2):end))); 
+0099     <span class="keyword">end</span>
+0100 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Mon 16-Nov-2026 15:02:01 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

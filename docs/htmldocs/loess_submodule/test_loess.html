@@ -1,0 +1,85 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of test_loess</title>
+  <meta name="keywords" content="test_loess">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../index.html">Home</a> &gt;  <a href="index.html">loess_submodule</a> &gt; test_loess.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../index.html"><img alt="<" border="0" src="../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for loess_submodule&nbsp;<img alt=">" border="0" src="../right.png"></a></td></tr></table>-->
+
+<h1>test_loess
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../matlabicon.gif)">
+<li><a href="loess.html" class="code" title="">loess</a>	loess computes a robust locally weighted regression</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../matlabicon.gif)">
+</ul>
+<!-- crossreference -->
+
+
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre>0001 clearvars
+0002 close all
+0003 
+0004 <span class="comment">%% Generate some input with outliers and nans</span>
+0005   n_inputs=10000;
+0006   n_outliers=80;
+0007 <span class="comment">%   n_nans=0;</span>
+0008   x=[1-2*rand(n_inputs,1) 1-2*rand(n_inputs,1)];
+0009   val=sin(pi*x(:,1).*x(:,2))/0.5+x(:,1).^2-exp(x(:,1));
+0010   f_outl=ceil(length(x)*rand(n_outliers,1));
+0011   val(f_outl) = -8; <span class="comment">%15-30*rand(n_outliers,1);</span>
+0012 <span class="comment">%   f_nan=ceil(length(x)*rand(n_nans,1));</span>
+0013 <span class="comment">%   val(f_nan) = nan;</span>
+0014 
+0015   <span class="comment">%% Generate output locations</span>
+0016   [XI,YI]=meshgrid(linspace(-1, 1, 100), linspace(-1,1,100));
+0017   VI=nan(size(XI));
+0018 
+0019   <span class="comment">%% smooth</span>
+0020   VI(:)=<a href="loess.html" class="code" title="">loess</a>(x,val,[XI(:),YI(:)],0.01,3,1);
+0021   res=val-<a href="loess.html" class="code" title="">loess</a>(x,val,x,0.02,3,1,1);
+0022 <span class="comment">%% plot</span>
+0023 figure
+0024 plot3(x(:,1), x(:,2), val, <span class="string">'k.'</span>,<span class="string">'MarkerSize'</span>,1)
+0025 hold on
+0026 plot3(x(f_outl,1), x(f_outl,2), val(f_outl), <span class="string">'rx'</span>)
+0027 
+0028 
+0029 surf(XI,YI,VI)
+0030 shading flat
+0031 lighting gouraud
+0032 camlight(<span class="string">'headlight'</span>)
+0033 
+0034 <span class="comment">%%</span>
+0035 figure
+0036 filt=true(size(x,1),1);
+0037 filt(f_outl)=false;
+0038 scatter(x(filt,1),x(filt,2),10,res(filt),<span class="string">'filled'</span>)</pre></div>
+<hr><address>Generated on Mon 16-Nov-2026 15:02:01 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

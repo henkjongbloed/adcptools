@@ -1,0 +1,146 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of reading_data</title>
+  <meta name="keywords" content="reading_data">
+  <meta name="description" content="% Reading data">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../index.html">Home</a> &gt;  <a href="index.html">tutorial</a> &gt; reading_data.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../index.html"><img alt="<" border="0" src="../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for tutorial&nbsp;<img alt=">" border="0" src="../right.png"></a></td></tr></table>-->
+
+<h1>reading_data
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong>% Reading data</strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre class="comment">% Reading data
+ How to read data
+
+% Introduction
+ The starting point to analyze ADCP data is to load the ADCP data files.
+ The way to read the ADCP data depends on the manufacturer and kind of
+ dataset you want to read in. ADCPtools currently supports the following
+ manufacturers
+
+ * RDI
+ * Nortek
+ * Sontek
+
+ In order to further process the data, it is necessary to construct an
+ &lt;matlab:doc('ADCP') ADCP&gt; object for self-contained data and a &lt;matlab:doc('VMADCP') VMADCP&gt; objects for
+ vessel-mounted data. These classes contain several functions that allow
+ to process and visualize the data.</pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../matlabicon.gif)">
+</ul>
+This function is called by:
+<ul style="list-style-image:url(../matlabicon.gif)">
+<li><a href="publish_all_doc.html" class="code" title="function publish_all_doc(varargin)">publish_all_doc</a>	publishes all adcptools documentation</li></ul>
+<!-- crossreference -->
+
+
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre>0001 <span class="comment">%% Reading data</span>
+0002 <span class="comment">% How to read data</span>
+0003 <span class="comment">%</span>
+0004 <span class="comment">%% Introduction</span>
+0005 <span class="comment">% The starting point to analyze ADCP data is to load the ADCP data files.</span>
+0006 <span class="comment">% The way to read the ADCP data depends on the manufacturer and kind of</span>
+0007 <span class="comment">% dataset you want to read in. ADCPtools currently supports the following</span>
+0008 <span class="comment">% manufacturers</span>
+0009 <span class="comment">%</span>
+0010 <span class="comment">% * RDI</span>
+0011 <span class="comment">% * Nortek</span>
+0012 <span class="comment">% * Sontek</span>
+0013 <span class="comment">%</span>
+0014 <span class="comment">% In order to further process the data, it is necessary to construct an</span>
+0015 <span class="comment">% &lt;matlab:doc('ADCP') ADCP&gt; object for self-contained data and a &lt;matlab:doc('VMADCP') VMADCP&gt; objects for</span>
+0016 <span class="comment">% vessel-mounted data. These classes contain several functions that allow</span>
+0017 <span class="comment">% to process and visualize the data.</span>
+0018 
+0019 <span class="comment">%% Reading RDI data</span>
+0020 <span class="comment">% ADCP tools always requires a raw, binary PD0 file to be read. For RDI</span>
+0021 <span class="comment">% data, the reading of data and construction of &lt;matlab:doc('ADCP') ADCP&gt; or &lt;matlab:doc('VMADCP') VMADCP&gt; objects is</span>
+0022 <span class="comment">% done in two separate steps. First the data are read in a structure, and</span>
+0023 <span class="comment">% subsequently, the &lt;matlab:doc('ADCP') ADCP&gt; or VMADCP objects are constructed from these</span>
+0024 <span class="comment">% structures.</span>
+0025 <span class="comment">% To read in a self-contained/moored dataset you can use the rdi.readADCP</span>
+0026 <span class="comment">% function:</span>
+0027 <span class="comment">%</span>
+0028 <span class="comment">%   dat = rdi.readADCP('filename.PD0');</span>
+0029 <span class="comment">%</span>
+0030 <span class="comment">% This will read the PD0 data and return a data structure containing all</span>
+0031 <span class="comment">% data in the PD0 file. After reading the raw data, an ADCP object can be</span>
+0032 <span class="comment">% constructed:</span>
+0033 <span class="comment">%</span>
+0034 <span class="comment">%   Dataset = rdi.ADCP(dat);</span>
+0035 <span class="comment">%</span>
+0036 <span class="comment">% This constructs an &lt;matlab:doc('rdi.ADCP') rdi.ADCP&gt; object, which is a subclass of &lt;matlab:doc('ADCP') ADCP&gt;.</span>
+0037 <span class="comment">%</span>
+0038 <span class="comment">% When reading data from a vessel mounted deployment, next to the raw PD0</span>
+0039 <span class="comment">% files you will also have external data such as GPS, echo-sounder data or</span>
+0040 <span class="comment">% external heading. These data are usually organized in set of files</span>
+0041 <span class="comment">% starting with a common part called the deployment name followed by a</span>
+0042 <span class="comment">% number which identifies the repeat transect. To read an entire deployment</span>
+0043 <span class="comment">% you can use the rdi.readDeployment function:</span>
+0044 
+0045 <span class="comment">%%</span>
+0046 mmbend_raw = rdi.readDeployment(<span class="string">'trans'</span>,<span class="keyword">...</span>
+0047     fullfile(helpers.adcptools_root, <span class="string">'doc'</span>,<span class="string">'sample_data'</span>,<span class="keyword">...</span>
+0048     <span class="string">'rdi_muara_muntai_bend'</span>));
+0049 
+0050 <span class="comment">%%</span>
+0051 <span class="comment">% This will read all data files starting with 'deploymentName'. The</span>
+0052 <span class="comment">% optional argument 'path' allows to specify the location of the data. The</span>
+0053 <span class="comment">% next step is to create a &lt;matlab:doc('VMADCP') VMADCP&gt; object:</span>
+0054 
+0055 <span class="comment">%%</span>
+0056 mmbend = rdi.VMADCP(mmbend_raw);
+0057 
+0058 <span class="comment">%% Reading Nortek data</span>
+0059 <span class="comment">% The ADCPtools currently supports reading AD2CP files for self-contained</span>
+0060 <span class="comment">% deployments and SigVM file for vessel mounted deployments. For</span>
+0061 <span class="comment">% self-contained deployments data can be read as:</span>
+0062 <span class="comment">%</span>
+0063 <span class="comment">%   Dataset = nortek.ADCP('filename.ad2cp');</span>
+0064 <span class="comment">%</span>
+0065 <span class="comment">% This reads all data from the ad2cp file and constructs the &lt;matlab:doc('ADCP') ADCP&gt; object</span>
+0066 <span class="comment">% for further processing and visualization of the data.</span>
+0067 <span class="comment">%</span>
+0068 <span class="comment">% For a vessel mounted dataset, data is read as follows:</span>
+0069 <span class="comment">%</span>
+0070 <span class="comment">%   VMDataset = nortek.VMADCP('filename.SigVM');</span>
+0071 <span class="comment">%</span>
+0072 <span class="comment">% This reads the ad2cp data and the gnss data in the SigVM file and</span>
+0073 <span class="comment">% constructs the &lt;matlab:doc('VMADCP') VMADCP&gt; object</span>
+0074 
+0075 <span class="comment">%% Reading Sontek data</span>
+0076 <span class="comment">% ADCPtools can construct &lt;matlab:doc('ADCP') ADCP&gt; and &lt;matlab:doc('VMADCP') VMADCP&gt; objects based on the matlab</span>
+0077 <span class="comment">% exports which can be generated with the RiverSurveyor software from</span>
+0078 <span class="comment">% Sontek. Once the .mat files have been generated they can be read as</span>
+0079 <span class="comment">% follows:</span>
+0080 <span class="comment">%</span>
+0081 <span class="comment">%   Dataset = sontek.VMADCP('filename.mat');</span>
+0082 <span class="comment">%</span>
+0083 <span class="comment">% This constructs the &lt;matlab:doc('VMADCP') VMADCP&gt; object for further processing.</span></pre></div>
+<hr><address>Generated on Mon 16-Nov-2026 15:02:01 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

@@ -1,0 +1,212 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of Sv2SSC_ConstantGSD</title>
+  <meta name="keywords" content="Sv2SSC_ConstantGSD">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../index.html">Home</a> &gt;  <a href="index.html">+acoustics</a> &gt; Sv2SSC_ConstantGSD.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../index.html"><img alt="<" border="0" src="../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for +acoustics&nbsp;<img alt=">" border="0" src="../right.png"></a></td></tr></table>-->
+
+<h1>Sv2SSC_ConstantGSD
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../matlabicon.gif)">
+<li><a href="Sv2SSC_ConstantGSD.html" class="code" title="">Sv2SSC_ConstantGSD</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../matlabicon.gif)">
+<li><a href="Sv2SSC_ConstantGSD.html" class="code" title="">Sv2SSC_ConstantGSD</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<ul style="list-style-image:url(../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function [b, stdb, gamma_e, xi_e]=calibrate_b_gamma(obj)</a></li><li><a href="#_sub2" class="code">function val=mass_concentration(obj,inadcp,b,gamma_e)</a></li><li><a href="#_sub3" class="code">function plot(obj)</a></li><li><a href="#_sub4" class="code">function beta=sv_to_beta(sv)</a></li><li><a href="#_sub5" class="code">function k_ref=Kref_reference(beta, Ms)</a></li><li><a href="#_sub6" class="code">function k_ref=Kref_from_cal(b, beta)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="Sv2SSC_ConstantGSD.html" class="code" title="">Sv2SSC_ConstantGSD</a> &lt; acoustics.Sv2SSC
+0002 <span class="comment">% Sv2SSC_ConstantGSD computes mass conc. from backscatter (Sassi et al., 2012)</span>
+0003 <span class="comment">%</span>
+0004 <span class="comment">%   obj=Sv2SSC_ConstantGSD() Constructs default object</span>
+0005 <span class="comment">%</span>
+0006 <span class="comment">%   Sv2SSC_ConstantGSD properties:</span>
+0007 <span class="comment">%   adcp - ADCP objects used for calibration</span>
+0008 <span class="comment">%   samples - acoustics.WaterSample objects for calibration</span>
+0009 <span class="comment">%   reference_idx - index to select reference samples</span>
+0010 <span class="comment">%   attenuation_idx - index to select attenuation samples</span>
+0011 <span class="comment">%   averaging_period - duration object to indicate averaging period</span>
+0012 <span class="comment">%</span>
+0013 <span class="comment">%   Sv2SSC_ConstantGSD methods:</span>
+0014 <span class="comment">%   mass_concentration - mass concentration in g/L (abstract method)</span>
+0015 <span class="comment">%   match_adcp_samples - match samples with corresponding ADCP data</span>
+0016 <span class="comment">%   sv_for_calibration - averaged backscatter strength for calibration</span>
+0017 <span class="comment">%   plot - plot the backscatter strength vs mass concentration</span>
+0018 <span class="comment">%</span>
+0019 <span class="comment">%   Sv2SSC_ConstantGSD methods:</span>
+0020 <span class="comment">%   calibrate_b_gamma - calibrate the b and gamma calibration constants</span>
+0021 <span class="comment">%   mass_concentration - estimate the mass concentration profiles</span>
+0022 <span class="comment">%</span>
+0023 <span class="comment">%   Sv2SSC_ConstantGSD static methods:</span>
+0024 <span class="comment">%   sv_to_beta - compute beta from Sv values</span>
+0025 <span class="comment">%   delta_Sv - find correction for Sv based on new Kc and C</span>
+0026 <span class="comment">%</span>
+0027 <span class="comment">%   see also: ADCP, acoustics, Sv2SSC_Power, Sv2SSC</span>
+0028 
+0029     properties
+0030         <span class="comment">% Sv2SSC_ConstantGSD/reference_idx</span>
+0031         <span class="comment">%</span>
+0032         <span class="comment">% indices pointing to the water samples to be used as reference</span>
+0033         <span class="comment">% samples, i.e. collected near the tranducer head</span>
+0034         <span class="comment">%</span>
+0035         <span class="comment">% see also: Sv2SSC_ConstantGSD, acoustics, ADCP</span>
+0036         reference_idx(:,1) double {mustBeFinite, mustBeInteger, mustBePositive} = double.empty(0,1);
+0037         
+0038         <span class="comment">% Sv2SSC_ConstantGSD/attenuation_idx</span>
+0039         <span class="comment">%</span>
+0040         <span class="comment">% indices pointing to the water samples to be used for attenuation</span>
+0041         <span class="comment">% estimates</span>
+0042         <span class="comment">%</span>
+0043         <span class="comment">% see also: Sv2SSC_ConstantGSD, acoustics, ADCP</span>
+0044         attenuation_idx(:,1) double {mustBeFinite, mustBeInteger, mustBePositive} = double.empty(0,1);      
+0045     <span class="keyword">end</span>
+0046     methods        
+0047 <span class="comment">%         %%% Ordinary methods %%%</span>
+0048         <a name="_sub0" href="#_subfunctions" class="code">function [b, stdb, gamma_e, xi_e]=calibrate_b_gamma(obj)</a>
+0049         <span class="comment">% Estimate the calibration parameters b and gamma</span>
+0050         <span class="comment">%</span>
+0051         <span class="comment">%   [b, stdb, gamma_e, xi_e]=calibrate_b_gamma(obj) calibrates the</span>
+0052         <span class="comment">%   parameters b and gamma. For b the reference samples are used</span>
+0053         <span class="comment">%   and a single value is returned. stdb holds the standard</span>
+0054         <span class="comment">%   deviation of the estimated parameter. gamma_e is based on the</span>
+0055         <span class="comment">%   attenuation samples. For each sample a value of gamma_e is</span>
+0056         <span class="comment">%   returned. xi_e is computed from gamme_e and can be used to</span>
+0057         <span class="comment">%   estimated attenuation coefficients.</span>
+0058         <span class="comment">%</span>
+0059         <span class="comment">%   see also: Sv2SSC_ConstantGSD, acoustics</span>
+0060         
+0061             sv=obj.sv_for_calibration();
+0062             ssc=[obj.samples.mass_concentration];
+0063             [~, cell_idx, ensemble_idx]=obj.match_adcp_samples();
+0064             srange=obj.adcp.depth_cell_slant_range;
+0065             sv_all=obj.adcp.backscatter;
+0066             beta_all=acoustics.Sv2SSC_ConstantGSD.sv_to_beta(sv_all);
+0067             <span class="comment">% calibration of b, for reference backscatter (paragraph 14)</span>
+0068             
+0069             Sv_ref=reshape(sv(obj.reference_idx),[],1);
+0070             beta_ref=acoustics.Sv2SSC_ConstantGSD.sv_to_beta(Sv_ref); <span class="comment">% compute beta for ref (eqs. 12, Sassi et al.)</span>
+0071             ms_ref=reshape(ssc(obj.reference_idx),[],1);
+0072             k_ref=acoustics.Sv2SSC_ConstantGSD.Kref_reference(beta_ref, ms_ref); <span class="comment">% compute k for ref (eqs. 12, Sassi et al.)</span>
+0073             idx = find(~isnan(Sv_ref));         <span class="comment">% Use only samples with a valid backscatter value</span>
+0074             [b,stdb]=lscov([Sv_ref(idx), ones(size(Sv_ref(idx)))],10*log10(k_ref(idx))); <span class="comment">% Simple linear fitting (not through origin; what's the effect of this?)</span>
+0075             
+0076             <span class="comment">% calibration of specific attenuation (paragraph 15)</span>
+0077             Sv_cal=reshape(sv(obj.attenuation_idx),[],1);
+0078             beta_cal=acoustics.Sv2SSC_ConstantGSD.sv_to_beta(Sv_cal);
+0079             ms_cal=reshape(ssc(obj.attenuation_idx),[],1);
+0080             [gamma_e,k_ref,int_beta]=deal(nan(numel(obj.attenuation_idx),1));
+0081             <span class="keyword">for</span> cs=1:numel(obj.attenuation_idx)
+0082                 ensid=ensemble_idx{obj.attenuation_idx(cs)};
+0083                 <span class="keyword">if</span> isempty(ensid); <span class="keyword">continue</span>; <span class="keyword">end</span>    <span class="comment">% Check if ensembles are found</span>
+0084                 k_ref(cs)=10^(b(2)/10).*nanmean(nanmean(beta_all(1,ensid,:),2),3).^b(1);
+0085                 beta_cur=nanmean(nanmean(beta_all(:,ensid,:),2),3);
+0086                 srange_cur=nanmean(nanmean(srange(:,ensid,:),2),3);
+0087                 cell_idx_cur=mode(reshape(cell_idx{obj.attenuation_idx(cs)},1,[]));
+0088                 int_beta(cs)=sum((beta_cur(1:cell_idx_cur-1)+beta_cur(2:cell_idx_cur)).*diff(srange_cur(1:cell_idx_cur))/2); <span class="comment">% trapezoidal integration</span>
+0089                 gamma_e(cs)=(k_ref(cs)-beta_cal(cs)/ms_cal(cs))./int_beta(cs);
+0090             <span class="keyword">end</span>
+0091             xi_e=gamma_e*5/log(10);
+0092         <span class="keyword">end</span>
+0093         <a name="_sub1" href="#_subfunctions" class="code">function val=mass_concentration(obj,inadcp,b,gamma_e)</a>
+0094         <span class="comment">% Estimate ssc based on the calibration</span>
+0095         <span class="comment">%</span>
+0096         <span class="comment">%   ssc=mass_concentration(obj) Estimates the mass concentration in</span>
+0097         <span class="comment">%   g/L (kg/m^3) for the backscatter from obj.adcp.</span>
+0098         <span class="comment">%</span>
+0099         <span class="comment">%   ssc=mass_concentration(obj,inadcp) allows to specify the adcp</span>
+0100         <span class="comment">%   object for which the mass concentration is to be computed</span>
+0101         <span class="comment">%</span>
+0102         <span class="comment">%   ssc=mass_concentration(obj,inadcp, b, gamma_e) to additionally</span>
+0103         <span class="comment">%   specify values of b and gamma. Default is to use the output</span>
+0104         <span class="comment">%   from the calibrate_b_gamma method, where the value for gamma is</span>
+0105         <span class="comment">%   taken to be the median of the estimated values.</span>
+0106         <span class="comment">%</span>
+0107         <span class="comment">%   see also: Sv2SSC_ConstantGSD, acoustics</span>
+0108         
+0109             <span class="keyword">if</span> nargin &lt; 4
+0110                 [b_tmp,~,gamma_e_tmp]=obj.calibrate_b_gamma();
+0111                 gamma_e=nanmedian(gamma_e_tmp);
+0112                 <span class="keyword">if</span> nargin &lt; 3
+0113                     b=b_tmp;
+0114                     <span class="keyword">if</span> nargin&lt;2
+0115                         inadcp=obj.adcp;
+0116                     <span class="keyword">end</span>
+0117                 <span class="keyword">end</span>
+0118             <span class="keyword">end</span>
+0119             Sv=inadcp.backscatter();
+0120             srange=inadcp.depth_cell_slant_range();
+0121             beta=acoustics.Sv2SSC_ConstantGSD.sv_to_beta(Sv);
+0122             K_ref=acoustics.Sv2SSC_ConstantGSD.Kref_from_cal(b, beta); <span class="comment">% Kref from calibration</span>
+0123 
+0124             int_beta=[zeros(1,size(beta,2), size(beta,3)); cumsum((beta(1:end-1,:,:)+beta(2:<span class="keyword">end</span>,:,:)).*diff(srange,1,1)/2,1)];
+0125             val=beta./(K_ref-gamma_e.*int_beta);
+0126         <span class="keyword">end</span>
+0127         <a name="_sub2" href="#_subfunctions" class="code">function plot(obj)</a>
+0128         <span class="comment">% make a plot for the calibration of b</span>
+0129         <span class="comment">%</span>
+0130         <span class="comment">% see also: Sv2SSC_ConstantGSD, acoustics</span>
+0131             sv=obj.sv_for_calibration();
+0132             ssc=[obj.samples.mass_concentration];
+0133             Sv_ref=reshape(sv(obj.reference_idx),[],1);
+0134             beta_ref=acoustics.Sv2SSC_ConstantGSD.sv_to_beta(Sv_ref); <span class="comment">% compute beta for ref (eqs. 12, Sassi et al.)</span>
+0135             ms_ref=reshape(ssc(obj.reference_idx),[],1);
+0136             k_ref=acoustics.Sv2SSC_ConstantGSD.Kref_reference(beta_ref, ms_ref);
+0137             idx = find(~isnan(Sv_ref));         <span class="comment">% Use only samples with a valid backscatter value</span>
+0138             b=<a href="#_sub1" class="code" title="subfunction [b, stdb, gamma_e, xi_e]=calibrate_b_gamma(obj)">calibrate_b_gamma</a>(obj);
+0139             <a href="#_sub3" class="code" title="subfunction plot(obj)">plot</a>(Sv_ref, k_ref,<span class="string">'o'</span>);
+0140             set(gca,<span class="string">'yscale'</span>,<span class="string">'log'</span>)
+0141             xlabel(<span class="string">'S_{v,\alpha_s=0} (dB)'</span>)
+0142             ylabel(<span class="string">'K(R_{ref}) (-)'</span>)
+0143             hold on
+0144             xl=get(gca,<span class="string">'xlim'</span>);
+0145             <a href="#_sub3" class="code" title="subfunction plot(obj)">plot</a>(xl, acoustics.Sv2SSC_ConstantGSD.Kref_from_cal(b, acoustics.Sv2SSC_ConstantGSD.sv_to_beta(xl)), <span class="string">'r'</span>)
+0146         <span class="keyword">end</span>
+0147     <span class="keyword">end</span>
+0148     methods(Static)
+0149         <a name="_sub3" href="#_subfunctions" class="code">function beta=sv_to_beta(sv)</a>
+0150         <span class="comment">% Estimate beta from backscatter values (equation 12a)</span>
+0151             beta=10.^(sv/10);
+0152         <span class="keyword">end</span>
+0153         <a name="_sub4" href="#_subfunctions" class="code">function k_ref=Kref_reference(beta, Ms)</a>
+0154             k_ref = beta./Ms;
+0155         <span class="keyword">end</span>
+0156         <a name="_sub5" href="#_subfunctions" class="code">function k_ref=Kref_from_cal(b, beta)</a>
+0157             k_ref = 10^(b(2)/10).*beta(1,:,:).^b(1);
+0158         <span class="keyword">end</span>
+0159     <span class="keyword">end</span>
+0160     
+0161 <span class="keyword">end</span>
+0162 
+0163</pre></div>
+<hr><address>Generated on Mon 16-Nov-2026 15:02:01 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

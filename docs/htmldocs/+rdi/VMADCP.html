@@ -1,0 +1,90 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of VMADCP</title>
+  <meta name="keywords" content="VMADCP">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../index.html">Home</a> &gt;  <a href="index.html">+rdi</a> &gt; VMADCP.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../index.html"><img alt="<" border="0" src="../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for +rdi&nbsp;<img alt=">" border="0" src="../right.png"></a></td></tr></table>-->
+
+<h1>VMADCP
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../matlabicon.gif)">
+<li><a href="VMADCP.html" class="code" title="">VMADCP</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../matlabicon.gif)">
+<li><a href="VMADCP.html" class="code" title="">VMADCP</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<ul style="list-style-image:url(../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function obj=VMADCP(varargin)</a></li><li><a href="#_sub2" class="code">function r=get_bt_vertical_range(obj)</a></li><li><a href="#_sub3" class="code">function btvel=get_btvel(obj,dst)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="VMADCP.html" class="code" title="">VMADCP</a> &lt; <a href="VMADCP.html" class="code" title="">VMADCP</a> &amp; rdi.ADCP
+0002 
+0003     methods
+0004         <span class="comment">%%% Constructor method %%%</span>
+0005         <a name="_sub0" href="#_subfunctions" class="code">function obj=VMADCP(varargin)</a>
+0006             obj=obj@rdi.ADCP(varargin{:});
+0007             obj=obj@<a href="VMADCP.html" class="code" title="">VMADCP</a>(varargin{:});
+0008             obj.horizontal_position_provider = [
+0009                 rdi.ProjectedCoordinatesFromViseaExtern;
+0010                 LatLonToUTM([ <span class="keyword">...</span>
+0011                     rdi.LatLonVisea; <span class="keyword">...</span>
+0012                     rdi.LatLonNfilesGGA; <span class="keyword">...</span>
+0013                     rdi.LatLonTfiles; <span class="keyword">...</span>
+0014                     rdi.LatLonNMEAGGA; <span class="keyword">...</span>
+0015                     rdi.LatLonGGA])
+0016                 ];
+0017         <span class="keyword">end</span>
+0018     <span class="keyword">end</span>
+0019     methods(Access = protected)
+0020         <a name="_sub1" href="#_subfunctions" class="code">function r=get_bt_vertical_range(obj)</a>
+0021             r=shiftdim(double(obj.raw.btrange)/100,-1);
+0022             r(r==0)=nan;
+0023             f_streampro = obj.type == rdi.ADCP_Type.STREAMPRO_31;
+0024             <span class="keyword">if</span> ~any(f_streampro)
+0025                 <span class="keyword">return</span>
+0026             <span class="keyword">end</span>
+0027             r(1,f_streampro,:) = r(1,f_streampro,:) + <span class="keyword">...</span>
+0028                 shiftdim(double(obj.raw.sp_btrange_fract(f_streampro,:))/100/256,-1);
+0029         <span class="keyword">end</span>
+0030         <a name="_sub2" href="#_subfunctions" class="code">function btvel=get_btvel(obj,dst)</a>
+0031             <span class="keyword">if</span> nargin &lt; 2
+0032                 dst=obj.coordinate_system;
+0033             <span class="keyword">end</span>
+0034             btvel=shiftdim(obj.int16_to_double(obj.raw.btvel)/1000,-1);
+0035              <span class="keyword">if</span> nargin &gt; 1 &amp;&amp; ~all(dst == obj.coordinate_system)
+0036                 tm=obj.xform(dst);
+0037                 btvel=helpers.matmult(tm, btvel);
+0038             <span class="keyword">end</span>
+0039         <span class="keyword">end</span>
+0040     <span class="keyword">end</span>
+0041 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Mon 16-Nov-2026 15:02:01 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

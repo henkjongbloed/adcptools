@@ -1,0 +1,294 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of readNMEAADCP</title>
+  <meta name="keywords" content="readNMEAADCP">
+  <meta name="description" content="READADCPNMEA reads data from files of the NMEA format and outputs">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../index.html">Home</a> &gt;  <a href="index.html">+rdi</a> &gt; readNMEAADCP.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../index.html"><img alt="<" border="0" src="../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for +rdi&nbsp;<img alt=">" border="0" src="../right.png"></a></td></tr></table>-->
+
+<h1>readNMEAADCP
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong>READADCPNMEA reads data from files of the NMEA format and outputs</strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong>function adcpnmea = readNMEAADCP(inadcp,nmeafilename) </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre class="comment"> READADCPNMEA reads data from files of the NMEA format and outputs
+              structures for each NMEA message type and its data order for
+              each ensemble. If multiple values are available for the same
+              ensemble these values are averaged.
+      
+              adcpnmea=readNMEAADCP(adcp,nmeafiles) reads data from the
+              files specified in the character array or cell of strings
+              NMEAFILES. The function matches data in the NMEA files with
+              using the ensemble numbers. If multiple ensembles are
+              present with the same number (This happens if you stopped
+              pinging and started again in the same data set) it assumes
+              files are given in chronological order.
+              When files contain overlapping messages, data is stored from
+              the last given file</pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../matlabicon.gif)">
+</ul>
+This function is called by:
+<ul style="list-style-image:url(../matlabicon.gif)">
+</ul>
+<!-- crossreference -->
+
+
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre>0001 <a name="_sub0" href="#_subfunctions" class="code">function adcpnmea = readNMEAADCP(inadcp,nmeafilename)</a>
+0002 <span class="comment">% READADCPNMEA reads data from files of the NMEA format and outputs</span>
+0003 <span class="comment">%              structures for each NMEA message type and its data order for</span>
+0004 <span class="comment">%              each ensemble. If multiple values are available for the same</span>
+0005 <span class="comment">%              ensemble these values are averaged.</span>
+0006 <span class="comment">%</span>
+0007 <span class="comment">%              adcpnmea=readNMEAADCP(adcp,nmeafiles) reads data from the</span>
+0008 <span class="comment">%              files specified in the character array or cell of strings</span>
+0009 <span class="comment">%              NMEAFILES. The function matches data in the NMEA files with</span>
+0010 <span class="comment">%              using the ensemble numbers. If multiple ensembles are</span>
+0011 <span class="comment">%              present with the same number (This happens if you stopped</span>
+0012 <span class="comment">%              pinging and started again in the same data set) it assumes</span>
+0013 <span class="comment">%              files are given in chronological order.</span>
+0014 <span class="comment">%              When files contain overlapping messages, data is stored from</span>
+0015 <span class="comment">%              the last given file</span>
+0016 <span class="comment">%</span>
+0017 
+0018 inp=inputParser;                                                           <span class="comment">% Create an object of the InputParser class</span>
+0019 inp.addRequired(<span class="string">'inadcp'</span>,@isstruct);                                       <span class="comment">% Add required input inadcp</span>
+0020 inp.addRequired(<span class="string">'nmeafilename'</span>,@(x) (isstring(x) | iscellstr(x) | ischar(x)));           <span class="comment">% Add the required variable 'mmeafilename' and check for right format</span>
+0021 inp.parse(inadcp,nmeafilename);                                            <span class="comment">% Parse input</span>
+0022 <span class="keyword">if</span> ischar(nmeafilename)
+0023     nmeafilename=cellstr(nmeafilename);                                    <span class="comment">% Change character array to cell</span>
+0024 <span class="keyword">end</span>
+0025 clear inp
+0026 
+0027 adcpnmea=struct;                                                           <span class="comment">% Initialize adcpnmea as a structure</span>
+0028 innmea=rdi.readNMEA(nmeafilename);                                             <span class="comment">% Read the data from the NMEA files</span>
+0029 
+0030 <span class="keyword">if</span> ~isfield(innmea,<span class="string">'RDENS'</span>)                                                <span class="comment">% If no RDENS information is found</span>
+0031     error(<span class="string">'readNMEAADCP:noRDENS'</span>,<span class="string">'Cannot find Ensemble information'</span>)                 <span class="comment">% generate an error</span>
+0032 <span class="keyword">end</span>
+0033 nmeamsgs=fieldnames(innmea);                                               <span class="comment">% Get the names of the available messages</span>
+0034 
+0035 <span class="comment">%% Find time and date corresponding to lineids</span>
+0036 
+0037 <span class="comment">% Store times and dates and corresponding line ids</span>
+0038 posTime=cell(size(innmea));                                               
+0039 UTCtimes=cell(size(innmea));
+0040 char_pos=cell(size(innmea));
+0041 hastime=false(size(innmea));
+0042 <span class="keyword">for</span> cntmsg=1:length(nmeamsgs)                                              <span class="comment">% Loop for all messages</span>
+0043     curmsg=nmeamsgs{cntmsg};                                               <span class="comment">% store name of current message</span>
+0044     <span class="keyword">for</span> cntfile=1:length(innmea)                                          <span class="comment">% Loop for all files</span>
+0045         <span class="keyword">if</span> isempty(innmea(cntfile).(curmsg))                               <span class="comment">% If current message is empty in this file</span>
+0046             <span class="keyword">continue</span>                                                       <span class="comment">% Continue to next file</span>
+0047         <span class="keyword">end</span>
+0048         char_pos{cntfile}=[char_pos{cntfile};innmea(cntfile).(curmsg).char_pos];   <span class="comment">% Append to lines{current file} the lineids of this message</span>
+0049         <span class="keyword">if</span> isfield(innmea(cntfile).(curmsg),<span class="string">'utc'</span>)                         <span class="comment">% If this message contains UTC time</span>
+0050             hastime(cntfile)=true;                                         <span class="comment">% set flag for this file indicating this file contains time</span>
+0051             posTime{cntfile}=[posTime{cntfile};innmea(cntfile).(curmsg).char_pos]; <span class="comment">% Store the ids of the lines containing time for each file</span>
+0052             UTCtimes{cntfile}=[UTCtimes{cntfile};innmea(cntfile).(curmsg).utc]; <span class="comment">% Store the time corresponding to the stored lineids</span>
+0053         <span class="keyword">end</span>
+0054     <span class="keyword">end</span>
+0055 <span class="keyword">end</span>
+0056 clear curmsg cntmsg cntfile
+0057 <span class="comment">% sort time and lines according to lines</span>
+0058 <span class="keyword">for</span> cntfile=1:length(innmea)
+0059     [posTime{cntfile},idx]=unique(posTime{cntfile});
+0060     UTCtimes{cntfile}=UTCtimes{cntfile}(idx,:);
+0061     char_pos{cntfile}=unique(char_pos{cntfile});
+0062 <span class="keyword">end</span>
+0063 
+0064 
+0065 <span class="keyword">if</span> any(hastime)
+0066     <span class="comment">%% Find time and date for all lineids</span>
+0067     nens = size(inadcp.timeV,1);
+0068     ens_no_time = true(nens,1); <span class="comment">% stores ensembles that have not time stamp</span>
+0069     pos_time=cell(size(innmea)); <span class="comment">% time for each position in file</span>
+0070     fhastime=find(hastime==1);
+0071     cur_day_offset=days(0);
+0072     <span class="keyword">for</span> cfile=1:length(fhastime)                                                       <span class="comment">% Loop for all the files</span>
+0073         cntfile=fhastime(cfile);
+0074         utc_dur = duration(UTCtimes{cntfile}); <span class="comment">% get utc time as duration</span>
+0075         pos = posTime{cntfile};
+0076         dayoffset = cumsum([cur_day_offset;<span class="keyword">...</span>
+0077             days(diff(utc_dur) &lt; hours(-22))]);
+0078         cur_day_offset=dayoffset(end);
+0079         utc_dur = utc_dur + dayoffset;
+0080         fnan=isnan(utc_dur) | isnan(pos);                      <span class="comment">% find the nans</span>
+0081         utc_dur(fnan)=[];                                                     <span class="comment">% remove them</span>
+0082         pos(fnan)=[];                                       <span class="comment">% remove them</span>
+0083         dt = diff(utc_dur);
+0084         assert(~any(dt&lt;0),<span class="string">'time is going backward in nmea data'</span>);
+0085 
+0086         <span class="comment">% make sure times in lines are unique</span>
+0087         <span class="keyword">while</span> any(dt==0)
+0088             f_zero_jump = [false; dt == 0];
+0089             utc_dur(f_zero_jump) = utc_dur(f_zero_jump) + milliseconds(1);
+0090             dt = diff(utc_dur);
+0091         <span class="keyword">end</span>
+0092         pos_time{cntfile}=interp1(pos, utc_dur,<span class="keyword">...</span>
+0093                                char_pos{cntfile},<span class="string">'linear'</span>);                  <span class="comment">% interpolating time for lines without a time stamp</span>
+0094         lineswtime=find(~isnan(pos_time{cntfile}));                    <span class="comment">% Removing lines with no time</span>
+0095         
+0096         <span class="comment">%% Find correspondence between time of ADCP and UTCtime</span>
+0097         fadcpfile=find(inadcp.FileNumber==cntfile);
+0098         <span class="keyword">if</span> isempty(innmea(cntfile).RDENS)
+0099             hastime(cntfile)=0;
+0100             <span class="keyword">continue</span>
+0101         <span class="keyword">end</span>
+0102             
+0103         fline=(innmea(cntfile).RDENS.char_pos &gt;= char_pos{cntfile}(lineswtime(1)) &amp; <span class="keyword">...</span>
+0104             innmea(cntfile).RDENS.char_pos &lt;= char_pos{cntfile}(lineswtime(end)));         <span class="comment">% search for RDENS lines with a timestamp</span>
+0105         [commens,idxnmea,idxadcp]=intersect(innmea(cntfile).RDENS.ensnum(fline),<span class="keyword">...</span>
+0106                                             double(inadcp.ensnum(fadcpfile))); <span class="comment">% find all adcp ensemble with a corresponding RDENS with timestamp</span>
+0107         <span class="keyword">if</span> isempty(commens)
+0108             warning(<span class="string">'readNMEAADCP2:noCorrespondance'</span>,[<span class="string">'No RDENS within utc time fields in file: '</span>,nmeafilename{cntfile}])
+0109             hastime(cntfile)=0;
+0110             <span class="keyword">continue</span>
+0111         <span class="keyword">elseif</span> numel(commens)==1
+0112             dt=datetime(inadcp.timeV(fadcpfile(idxadcp),:))-pos_time(char_pos{cntfile}==innmea(cntfile).RDENS.char_pos(idxnmea));
+0113         <span class="keyword">else</span>
+0114             dtstart=datetime(double(inadcp.timeV(fadcpfile(idxadcp(1)),:)))-pos_time{cntfile}(char_pos{cntfile}==innmea(cntfile).RDENS.char_pos(idxnmea(1)));
+0115             dtend=datetime(double(inadcp.timeV(fadcpfile(idxadcp(end)),:)))-pos_time{cntfile}(char_pos{cntfile}==innmea(cntfile).RDENS.char_pos(idxnmea(end)));
+0116             <span class="keyword">if</span> abs(dtstart-dtend) &gt; seconds(5)
+0117                 warning(<span class="string">'readNMEAADCP2:highDT'</span>,<span class="string">'Time difference between adcp clock and UTCtime is changing too much, something might be wrong'</span>) 
+0118             <span class="keyword">end</span>
+0119             dt=mean([dtstart,dtend],<span class="string">'omitnan'</span>);
+0120         <span class="keyword">end</span>
+0121        pos_time{cntfile}=pos_time{cntfile}+dt;
+0122        ens_no_time(fadcpfile(idxadcp)) = false;
+0123     <span class="keyword">end</span>
+0124 
+0125     <span class="comment">%% Find correspondance between data and timeV</span>
+0126     nmeamsgs(strcmpi(nmeamsgs,<span class="string">'rdens'</span>))=[];   <span class="comment">% Remove RDENS</span>
+0127     tmpdata=struct;
+0128     fhastime=find(hastime==1);
+0129     <span class="keyword">for</span> cntmsg = 1:length(nmeamsgs)                                            <span class="comment">% Loop for all the available messages</span>
+0130         <span class="comment">% Populate structure to contain all nmea data and corresponding</span>
+0131         <span class="comment">% time of adcp</span>
+0132         actmsg=nmeamsgs{cntmsg};
+0133         tmpdata.(actmsg)=struct;
+0134         msgdata=fieldnames(innmea(find(cellfun(@isstruct,{innmea(:).(actmsg)}),1,<span class="string">'first'</span>)).(actmsg));                                <span class="comment">% Get the available data for each message</span>
+0135         msgdata(strcmp(msgdata,<span class="string">'char_pos'</span>))=[];<span class="comment">% Remove lineid from list of data availabe in the message</span>
+0136         tmpdata.(actmsg).timeV=[];
+0137         <span class="keyword">for</span> cntdat=1:length(msgdata)                                           <span class="comment">% Loop for all the available data in a message</span>
+0138             actdt=msgdata{cntdat};
+0139             tmpdata.(actmsg).(actdt)=[];
+0140         <span class="keyword">end</span>
+0141         
+0142         <span class="keyword">for</span> cfile=1:length(fhastime)                                                       <span class="comment">% Loop for all the files</span>
+0143             cntfile=fhastime(cfile);
+0144             <span class="keyword">if</span> isempty(innmea(cntfile).(actmsg))
+0145                 <span class="keyword">continue</span>
+0146             <span class="keyword">end</span>
+0147             [~,idxa, idxb]=intersect(char_pos{cntfile},innmea(cntfile).(actmsg).char_pos);
+0148             tmpdata.(actmsg).timeV=[tmpdata.(actmsg).timeV;pos_time{cntfile}(idxa)]; <span class="comment">%interpolate time for each line from UTCtime</span>
+0149             <span class="keyword">for</span> cntdat=1:length(msgdata)                                           <span class="comment">% Loop for all the available data in a message</span>
+0150                 actdt=msgdata{cntdat};
+0151                 <span class="keyword">if</span> isempty(innmea(cntfile).(actmsg).(actdt))
+0152                     <span class="keyword">continue</span>
+0153                 <span class="keyword">end</span>
+0154                 fempty = idxb &gt; size(innmea(cntfile).(actmsg).(actdt),1);
+0155                 <span class="keyword">if</span> isa(innmea(cntfile).(actmsg).(actdt),<span class="string">'datetime'</span>)
+0156                     dat_in = NaT(size(idxb,1),size(innmea(cntfile).(actmsg).(actdt),2));
+0157                     dat_in.TimeZone = innmea(cntfile).(actmsg).(actdt).TimeZone;
+0158                 <span class="keyword">else</span>
+0159                     dat_in = nan(size(idxb,1),size(innmea(cntfile).(actmsg).(actdt),2));
+0160                 <span class="keyword">end</span>
+0161                 dat_in(~fempty ,:) = innmea(cntfile).(actmsg).(actdt)(idxb(~fempty),:);
+0162                 tmpdata.(actmsg).(actdt)=[tmpdata.(actmsg).(actdt);dat_in];
+0163             <span class="keyword">end</span>
+0164         <span class="keyword">end</span>
+0165     <span class="keyword">end</span>
+0166 
+0167     <span class="comment">%% Find data corresponding to ensembles</span>
+0168     <span class="keyword">for</span> cntmsg = 1:length(nmeamsgs)
+0169         actmsg=nmeamsgs{cntmsg};
+0170         msgdata=fieldnames(tmpdata.(actmsg));                                  <span class="comment">% Get the available data for each message</span>
+0171         msgdata(strcmp(msgdata,<span class="string">'timeV'</span>))=[];
+0172         [xint,idx]=unique(tmpdata.(actmsg).timeV);
+0173         nnat=~isnat(xint);
+0174         xint=xint(nnat);
+0175         idx=idx(nnat);
+0176 
+0177         <span class="keyword">for</span> cntdat = 1:length(msgdata)
+0178             actdt=msgdata{cntdat};
+0179             <span class="keyword">if</span> isempty(tmpdata.(actmsg).(actdt))
+0180                 <span class="keyword">continue</span>
+0181             <span class="keyword">end</span>
+0182             warning(<span class="string">'off'</span>,<span class="string">'MATLAB:interp1:NaNinY'</span>);
+0183             <span class="keyword">if</span> any(strcmp(actdt,{<span class="string">'heading'</span>,<span class="string">'pitch'</span>,<span class="string">'roll'</span>}))
+0184                 adcpnmea.(actmsg).(actdt)=atan2d(<span class="keyword">...</span>
+0185                     interp1(xint,sind(double(tmpdata.(actmsg).(actdt)(idx,:))),datetime(inadcp.timeV),<span class="string">'linear'</span>),<span class="keyword">...</span>
+0186                     interp1(xint,cosd(double(tmpdata.(actmsg).(actdt)(idx,:))),datetime(inadcp.timeV),<span class="string">'linear'</span>));            
+0187             <span class="keyword">else</span>
+0188                 adcpnmea.(actmsg).(actdt)=interp1(xint,tmpdata.(actmsg).(actdt)(idx,:),datetime(inadcp.timeV),<span class="string">'linear'</span>);
+0189             <span class="keyword">end</span>
+0190             <span class="keyword">if</span> isa(adcpnmea.(actmsg).(actdt),&quot;datetime&quot;)
+0191                 adcpnmea.(actmsg).(actdt)(ens_no_time) = NaT;
+0192             <span class="keyword">else</span>
+0193                 adcpnmea.(actmsg).(actdt)(ens_no_time) = nan;
+0194             <span class="keyword">end</span>
+0195             warning(<span class="string">'on'</span>,<span class="string">'MATLAB:interp1:NaNinY'</span>);
+0196         <span class="keyword">end</span> <span class="comment">%%%%%% REMOVE DATA BETWEEN FILES USING IDX_ADCP_STORE!!</span>
+0197     <span class="keyword">end</span>
+0198 <span class="keyword">else</span>                                                           <span class="comment">% If there is no time information use the old method</span>
+0199     warning(<span class="string">'readNMEAADCP2:noTimeFound'</span>,<span class="string">'Could not find time, using old method...'</span>)
+0200     nmeamsgs(cat(1,cellfun(@(x) ~isempty(x),regexpi(nmeamsgs,<span class="string">'rdens'</span>))))=[];   <span class="comment">% Remove RDENS</span>
+0201     fnothastime=find(hastime==0);
+0202     <span class="keyword">for</span> cfiles = 1: length(fnothastime)                                 <span class="comment">% Loop for all nmea files</span>
+0203         cntfiles=fnothastime(cfiles);
+0204         <span class="keyword">for</span> cntmsg = 1:length(nmeamsgs)                                            <span class="comment">% Loop for all the available messages</span>
+0205             actmsg=nmeamsgs{cntmsg};
+0206             <span class="keyword">if</span> isempty(innmea(cntfiles).(actmsg))                          <span class="comment">% If the message is empty in this file</span>
+0207                 <span class="keyword">continue</span>                                                   <span class="comment">% Continue to next file</span>
+0208             <span class="keyword">end</span>
+0209             msgdata=fieldnames(innmea(cntfiles).(actmsg));                         <span class="comment">% Get the available data for each message</span>
+0210             msgdata(cat(1,cellfun(@(x) ~isempty(x),regexpi(msgdata,<span class="string">'char_pos'</span>))))=[];<span class="comment">% Remove lineid from list of data availabe in the message</span>
+0211             <span class="keyword">for</span> cntdat=1:length(msgdata)                                           <span class="comment">% Loop for all the available data in a message</span>
+0212                 actdt=msgdata{cntdat};
+0213                 ensids=inadcp.ensnum(inadcp.FileNumber==cntfiles);                                                <span class="comment">% Sort all available ensemble numbers</span>
+0214                 <span class="keyword">for</span> ensid = ensids                                             <span class="comment">% Loop for each ensemble number in current adcp file</span>
+0215                     matchEnsADCP=inadcp.ensnum==ensid;                   <span class="comment">% Find Ensemble numbers in ADCP file that match the given ensemble number</span>
+0216                     rdenstmp=[0;innmea(cntfiles).RDENS.char_pos];                     <span class="comment">% Add a zero to the rd ensemble line id's</span>
+0217                     frdens=find(innmea(cntfiles).RDENS.ensnum==ensid);
+0218                     <span class="keyword">if</span> isempty(frdens)                                          <span class="comment">% If no RDENS string is available for the given ensemble number</span>
+0219                        <span class="keyword">continue</span>                                                <span class="comment">% Continue to the next ensemble</span>
+0220                     <span class="keyword">end</span>
+0221                     IsInEns=innmea(cntfiles).(actmsg).char_pos&gt;rdenstmp(frdens) &amp; innmea(cntfiles).(actmsg).char_pos&lt;rdenstmp(frdens+1);               <span class="comment">% Search which values are generated between this ensemble and the previous one</span>
+0222                     <span class="keyword">if</span> any(strcmp(actdt,{<span class="string">'heading'</span>,<span class="string">'pitch'</span>,<span class="string">'roll'</span>}))
+0223                         adcpnmea.(actmsg).(actdt)(matchEnsADCP,:)=atan2d(<span class="keyword">...</span>
+0224                         sind(mean(innmea(cntfiles).(actmsg).(actdt)(IsInEns,:),1,<span class="string">'omitnan'</span>)),<span class="keyword">...</span>
+0225                         cosd(mean(innmea(cntfiles).(actmsg).(actdt)(IsInEns,:),1,<span class="string">'omitnan'</span>)));<span class="comment">% average all the data for this ensemble</span>
+0226                     <span class="keyword">else</span>
+0227                         adcpnmea.(actmsg).(actdt)(matchEnsADCP,:)=<span class="keyword">...</span>
+0228                         mean(innmea(cntfiles).(actmsg).(actdt)(IsInEns,:),1,<span class="string">'omitnan'</span>);<span class="comment">% average all the data for this ensemble</span>
+0229                     <span class="keyword">end</span>
+0230                 <span class="keyword">end</span>    
+0231             <span class="keyword">end</span>
+0232         <span class="keyword">end</span>
+0233     <span class="keyword">end</span>
+0234 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Mon 16-Nov-2026 15:02:01 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

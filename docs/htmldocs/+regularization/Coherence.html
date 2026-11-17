@@ -1,0 +1,162 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of Coherence</title>
+  <meta name="keywords" content="Coherence">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../index.html">Home</a> &gt;  <a href="index.html">+regularization</a> &gt; Coherence.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../index.html"><img alt="<" border="0" src="../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for +regularization&nbsp;<img alt=">" border="0" src="../right.png"></a></td></tr></table>-->
+
+<h1>Coherence
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../matlabicon.gif)">
+<li><a href="Coherence.html" class="code" title="">Coherence</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../matlabicon.gif)">
+<li><a href="Coherence.html" class="code" title="">Coherence</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<ul style="list-style-image:url(../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function assemble_matrix_private(obj)</a></li><li><a href="#_sub2" class="code">function W = assemble_weights(obj)</a></li><li><a href="#_sub3" class="code">function val = assemble_subweights(obj)</a></li><li><a href="#_sub4" class="code">function val = get_min_order(obj)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="Coherence.html" class="code" title="">Coherence</a> &lt; regularization.Regularization &amp;<span class="keyword">...</span>
+0002         regularization.TaylorBased
+0003 <span class="comment">% Impose spatial coherence between neighboring cells</span>
+0004 <span class="comment">%</span>
+0005 <span class="comment">%   This regularization imposes spatial coherence of model parameters</span>
+0006 <span class="comment">%   between the cells. A larger weight will impose a larger spatial</span>
+0007 <span class="comment">%   coherence resulting in a smoother solution in space.</span>
+0008 <span class="comment">%</span>
+0009 <span class="comment">%   see also: VelocityCoherence, Regularization</span>
+0010     methods(Access = protected)
+0011         <a name="_sub0" href="#_subfunctions" class="code">function assemble_matrix_private(obj)</a>
+0012             Np = sum(obj.model.npars);
+0013             ncells = obj.mesh.ncells;
+0014             
+0015             <span class="comment">% index of four neighbors for each cell. If no neighbor is</span>
+0016             <span class="comment">% present nb holds a NaN</span>
+0017             nb = obj.neighbors'; 
+0018 
+0019             <span class="comment">% number of neighbors for each cell</span>
+0020 <span class="comment">%             num_neighbors = sum(isfinite(nb),1);</span>
+0021 
+0022             <span class="comment">% if there is no neighbor, make a face cell (at ncells+1) be</span>
+0023             <span class="comment">% the neighbor, we'll remove these later, but needed to</span>
+0024             <span class="comment">% vectorize computation</span>
+0025             nb(isnan(nb)) = ncells+1;
+0026             
+0027             <span class="comment">% matrix holding the parameter numbers in the final parameter</span>
+0028             <span class="comment">% vector for each cell. The matrix is Np x ncells + 1, which</span>
+0029             <span class="comment">% includes the fake cell</span>
+0030             fpars = reshape(1:Np*(ncells+1), Np, ncells+1);
+0031 
+0032             <span class="comment">% we make a vector that contains for each parameter, the index</span>
+0033             <span class="comment">% of the four neighboring paramaters.</span>
+0034             col = cat(3,<span class="keyword">...</span>
+0035                 fpars(:,nb(1,:)),<span class="keyword">...</span>
+0036                 fpars(:,nb(2,:)),<span class="keyword">...</span>
+0037                 fpars(:,nb(3,:)),<span class="keyword">...</span>
+0038                 fpars(:,nb(4,:)));
+0039 
+0040             <span class="comment">% vector containing the index of the parameter for which we are</span>
+0041             <span class="comment">% constructing the equation, so in 3rd dimension it is repeated</span>
+0042             row = repmat(fpars(:,1:end-1), [1 1 4]);
+0043 
+0044             <span class="comment">% value is 1/number_neighbors. This is the real number of</span>
+0045             <span class="comment">% neighbors, excluding the fake cell</span>
+0046             <span class="comment">%val = ones(size(row))./num_neighbors;</span>
+0047             
+0048             relw = [obj.options.lat_weight_factor, 1, obj.options.lat_weight_factor, 1];
+0049             val = bsxfun(@times, ones(size(row)), permute(relw, [1, 3, 2]));
+0050             <span class="comment">%sval = sum(val, 3);</span>
+0051             <span class="comment">%val = val./repmat(sval, [1,1,size(val, 3)]);</span>
+0052             
+0053             <span class="comment">% we now remove the coefficients when the index refers to the</span>
+0054             <span class="comment">% fake cell</span>
+0055             fbad = col &gt; Np*ncells; <span class="comment">% bad coefficients</span>
+0056             col = col(~fbad); 
+0057             row = row(~fbad);
+0058             val = val(~fbad);
+0059 
+0060             <span class="comment">% construct the matrix</span>
+0061             Cd = speye(Np*ncells); <span class="comment">% identity matrix</span>
+0062                             
+0063             Co0 = sparse(row, col, val, ncells*Np, ncells*Np);
+0064             Co = spdiags(1./(Co0*ones([Np*ncells,1])), 0, ncells*Np, ncells*Np)*Co0;
+0065 
+0066             <span class="comment">%test = ;</span>
+0067             <span class="comment">%plot(Co*ones([Np*ncells,1]))</span>
+0068             C = Cd - Co;
+0069             W = obj.assemble_weights();
+0070 
+0071             obj.C = W*C;
+0072 
+0073             obj.rhs = sparse([],[],[],ncells*Np,1,0);
+0074 
+0075         <span class="keyword">end</span>
+0076 
+0077         <a name="_sub1" href="#_subfunctions" class="code">function W = assemble_weights(obj)</a>
+0078             <span class="comment">% scaling factors based on characteristic scales</span>
+0079 
+0080             npars = sum(obj.model.npars)*obj.mesh.ncells;
+0081             w = ones([npars,1]);
+0082 
+0083             <span class="keyword">if</span> ~isa(obj.model,<span class="string">'TaylorModel'</span>)
+0084                 W = spdiags(w, 0, npars, npars);
+0085                 <span class="keyword">return</span>
+0086             <span class="keyword">end</span>
+0087 
+0088             <span class="comment">% Apply enhanced regularization for small variables using</span>
+0089             <span class="comment">% characteristic spatial scales</span>
+0090 
+0091             horscale = max(obj.mesh.n_patch, [], <span class="string">'all'</span>) - min(obj.mesh.n_patch, [], <span class="string">'all'</span>); <span class="comment">%Typical scales</span>
+0092 
+0093             <span class="comment">% Automatically assign weights to smoothness of different parameters</span>
+0094             <span class="comment">% Important due to orientation of main flow</span>
+0095             f_horz_der = obj.find_par(order = 1, variable = {<span class="string">'n'</span>,<span class="string">'s'</span>});
+0096 
+0097             w(f_horz_der) = w(f_horz_der)*horscale;
+0098             W = spdiags(w, 0, npars, npars);
+0099         <span class="keyword">end</span>
+0100 
+0101         <a name="_sub2" href="#_subfunctions" class="code">function val = assemble_subweights(obj)</a>
+0102         <span class="keyword">end</span>
+0103     <span class="keyword">end</span>
+0104     methods(Access = protected)
+0105         <a name="_sub3" href="#_subfunctions" class="code">function val = get_min_order(obj)</a>
+0106             nc = obj.model.ncomponents;
+0107             val = zeros(5,nc);
+0108         <span class="keyword">end</span>
+0109     <span class="keyword">end</span>
+0110 <span class="keyword">end</span>
+0111 
+0112 
+0113</pre></div>
+<hr><address>Generated on Mon 16-Nov-2026 15:02:01 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

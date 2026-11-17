@@ -1,0 +1,147 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of quebec</title>
+  <meta name="keywords" content="quebec">
+  <meta name="description" content="Script to play for Ariane">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../index.html">Home</a> &gt;  <a href="index.html">examples</a> &gt; quebec.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../index.html"><img alt="<" border="0" src="../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for examples&nbsp;<img alt=">" border="0" src="../right.png"></a></td></tr></table>-->
+
+<h1>quebec
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong>Script to play for Ariane</strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre class="comment"> Script to play for Ariane</pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../matlabicon.gif)">
+</ul>
+This function is called by:
+<ul style="list-style-image:url(../matlabicon.gif)">
+</ul>
+<!-- crossreference -->
+
+
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre>0001 <span class="comment">% Script to play for Ariane</span>
+0002 
+0003 <span class="comment">%% Path management</span>
+0004 RF = <span class="string">'C:\Users\jongb013\Documents\PHD\2-Programming\'</span>; <span class="comment">%RootFolder</span>
+0005 <span class="comment">%addpath(genpath(strcat(RF,'Tools\adcptools'))); %path to ADCPTools</span>
+0006 <span class="comment">% addpath(genpath(strcat(RF,'Tools\adcptools'))); %possible other folders</span>
+0007 
+0008 <span class="comment">%% Quick documentation walkthrough - comment out</span>
+0009 
+0010 open_adcptools_documentation()
+0011 
+0012 <span class="comment">%% Loading in the data</span>
+0013 
+0014 DP = <span class="string">'C:\Users\jongb013\Documents\PHD\5-Projects\Ariane\data\quebec'</span>; <span class="comment">%path to data</span>
+0015 dat = rdi.readDeployment(<span class="string">'Quebec_0_0'</span>, DP);
+0016 
+0017 <span class="comment">%% Load water level datA</span>
+0018 
+0019 load(<span class="string">'C:\Users\jongb013\Documents\PHD\5-Projects\Ariane\data\Donnees_validation\Donnees_validation\2009\marégraphes_h_2009_HNE_NMM_3min\marégraphes_h_2009_HNE_NMM_3min\3250Lauzon2009_HNE_NMM_3min.mat'</span>)
+0020 
+0021 <span class="comment">%% Temporal interpolation: Tidal Constituents</span>
+0022 
+0023 constituents = {<span class="string">'M2'</span>, <span class="string">'M4'</span>};
+0024 
+0025 <span class="comment">%% waterlevel</span>
+0026 
+0027 filt = ~isnan(h);
+0028 water_level = VaryingWaterLevel(datetime(t(filt), <span class="string">'ConvertFrom'</span>, <span class="string">'datenum'</span>), h(filt));
+0029 water_level.model = TidalScalarModel(constituents = constituents);
+0030 water_level.model.scalar_name = <span class="string">'eta'</span>; <span class="comment">% Scalar</span>
+0031 water_level.get_parameters();
+0032 
+0033 
+0034 <span class="comment">%% Modify the following code to analyze the data</span>
+0035 
+0036 V = rdi.VMADCP(dat);
+0037 V.horizontal_position_provider = HorizontalPositionFromBottomTracking; <span class="comment">% possibly modify</span>
+0038 
+0039 V.water_level_object = water_level;
+0040 
+0041 B = BathymetryScatteredPoints(V);
+0042 
+0043 <span class="comment">%Bfilt = find(B.known(2,:)&gt;0);</span>
+0044 
+0045 B.interpolator.span = .001;
+0046 figure;
+0047 B.plot
+0048 
+0049 V.filters = Filter;
+0050 <span class="comment">%V.shipvel_provider = ShipVelocityFromBT; % possibly modify</span>
+0051 
+0052 
+0053 <span class="comment">%figure;</span>
+0054 <span class="comment">%hold on</span>
+0055 <span class="comment">%V.plot_all</span>
+0056 
+0057 [ef, xs] = cross_section_selector(V);
+0058 
+0059 <span class="comment">%% Mesh for plotting</span>
+0060 
+0061 mesh_maker = SigmaZetaMeshFromVMADCP(ef, xs, B, <span class="string">'NoExpand'</span>, V);
+0062 
+0063 mesh = mesh_maker.get_mesh(resn = 50, resz = 15);
+0064 
+0065 <span class="comment">%% Model</span>
+0066 
+0067 opts = SolverOptions(extrapolate_vert = 0, lat_weight_factor = 10); <span class="comment">% possibly modify</span>
+0068 <span class="comment">%opts.force_zero = [1 1 1 1 1];</span>
+0069 
+0070 <span class="comment">% Empirical model: VelocityModel;</span>
+0071 flow_model = TaylorTidalVelocityModel; <span class="comment">% possibly modify to enter desired empirical model formulation</span>
+0072 flow_model.constituents = constituents;
+0073 
+0074 <span class="comment">%or TaylorVelocityModel</span>
+0075 flow_model.n_order = [1 1 1];
+0076 flow_model.s_order = [1 1 1];
+0077 flow_model.sigma_order = [1 1 1];
+0078 
+0079 
+0080 <span class="comment">%Solver options and regularization</span>
+0081 flow_regs = regularization.Velocity.get_all_regs(mesh, B, xs, flow_model, opts, <span class="string">'NoExpand'</span>, V);
+0082 
+0083 
+0084 <span class="comment">% Bulk regularization parameter % possibly modify</span>
+0085 lc = 1000.0;
+0086 flow_regs(1).weight =  lc;
+0087 flow_regs(2).weight =  lc;
+0088 flow_regs(3).weight =  lc;
+0089 flow_regs(4).weight =  lc;
+0090 flow_regs(5).weight =  lc;
+0091 
+0092 
+0093 <span class="comment">% Solve for the flow</span>
+0094 flow_solv = LocationBasedVelocitySolver(mesh, B, xs, ef, flow_model, opts, <span class="string">'NoExpand'</span>, V, flow_regs); 
+0095 flow_solv.rotation = xs.angle;
+0096 flow = flow_solv.get_solution(); <span class="comment">% possibly modify</span>
+0097 <span class="comment">%figure</span>
+0098 <span class="comment">%spy(flow.M)</span>
+0099 <span class="comment">% Plot the state vector</span>
+0100 flow.plot_solution()</pre></div>
+<hr><address>Generated on Mon 16-Nov-2026 15:02:01 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

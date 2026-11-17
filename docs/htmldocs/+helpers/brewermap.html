@@ -1,0 +1,718 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of brewermap</title>
+  <meta name="keywords" content="brewermap">
+  <meta name="description" content="The complete selection of ColorBrewer colorschemes (RGB colormaps).">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../index.html">Home</a> &gt;  <a href="index.html">+helpers</a> &gt; brewermap.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../index.html"><img alt="<" border="0" src="../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for +helpers&nbsp;<img alt=">" border="0" src="../right.png"></a></td></tr></table>-->
+
+<h1>brewermap
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong>The complete selection of ColorBrewer colorschemes (RGB colormaps).</strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong>function [map,num,typ] = brewermap(N,scheme) </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre class="comment"> The complete selection of ColorBrewer colorschemes (RGB colormaps).
+
+ (c) 2014 Stephen Cobeldick
+
+ Returns any RGB colormap from the ColorBrewer colorschemes, especially
+ intended for mapping and plots with attractive, distinguishable colors.
+
+%% Syntax (basic):
+  map = brewermap(N,scheme); % Select colormap length, select any colorscheme.
+  brewermap('plot')          % View a figure showing all ColorBrewer colorschemes.
+  schemes = brewermap('list')% Return a list of all ColorBrewer colorschemes.
+  [map,num,typ] = brewermap(...); % The current colorscheme's number of nodes and type.
+
+%% Syntax (preselect colorscheme):
+  old = brewermap(scheme); % Preselect any colorscheme, return the previous scheme.
+  map = brewermap(N);      % Use preselected scheme, select colormap length.
+  map = brewermap;         % Use preselected scheme, length same as current figure's colormap.
+
+ See also CUBEHELIX RGBPLOT3 RGBPLOT COLORMAP COLORBAR PLOT PLOT3 SURF IMAGE AXES SET JET LBMAP PARULA
+
+% Color Schemes %%
+
+ This product includes color specifications and designs developed by Cynthia Brewer.
+ See the ColorBrewer website for further information about each colorscheme,
+ colour-blind suitability, licensing, and citations: http://colorbrewer.org/
+
+ To reverse the colormap sequence simply prefix the string token with '*'.
+
+ Each colorscheme is defined by a set of hand-picked RGB values (nodes).
+ If &lt;N&gt; is greater than the requested colorscheme's number of nodes then:
+  * Sequential and Diverging schemes are interpolated to give a larger
+    colormap. The interpolation is performed in the Lab colorspace.
+  * Qualitative schemes are repeated to give a larger colormap.
+ Else:
+  * Exact values from the ColorBrewer sequences are returned for all colorschemes.
+
+%% Diverging
+
+ Scheme|'BrBG'|'PRGn'|'PiYG'|'PuOr'|'RdBu'|'RdGy'|'RdYlBu'|'RdYlGn'|'Spectral'|
+ ------|------|------|------|------|------|------|--------|--------|----------|
+ Nodes |  11  |  11  |  11  |  11  |  11  |  11  |   11   |   11   |    11    |
+
+%% Qualitative
+
+ Scheme|'Accent'|'Dark2'|'Paired'|'Pastel1'|'Pastel2'|'Set1'|'Set2'|'Set3'|
+ ------|--------|-------|--------|---------|---------|------|------|------|
+ Nodes |   8    |   8   |   12   |    9    |    8    |   9  |  8   |  12  |
+
+%% Sequential
+
+ Scheme|'Blues'|'BuGn'|'BuPu'|'GnBu'|'Greens'|'Greys'|'OrRd'|'Oranges'|'PuBu'|
+ ------|-------|------|------|------|--------|-------|------|---------|------|
+ Nodes |   9   |  9   |  9   |  9   |   9    |   9   |  9   |    9    |  9   |
+
+ Scheme|'PuBuGn'|'PuRd'|'Purples'|'RdPu'|'Reds'|'YlGn'|'YlGnBu'|'YlOrBr'|'YlOrRd'|
+ ------|--------|------|---------|------|------|------|--------|--------|--------|
+ Nodes |   9    |  9   |    9    |  9   |  9   |  9   |   9    |   9    |   9    |
+
+% Examples %%
+
+%% Plot a scheme's RGB values:
+ rgbplot(brewermap(9,'Blues'))  % standard
+ rgbplot(brewermap(9,'*Blues')) % reversed
+
+%% View information about a colorscheme:
+ [~,num,typ] = brewermap(0,'Paired')
+ num = 12
+ typ = 'Qualitative'
+
+%% Multi-line plot using matrices:
+ N = 6;
+ axes('ColorOrder',brewermap(N,'Pastel2'),'NextPlot','replacechildren')
+ X = linspace(0,pi*3,1000);
+ Y = bsxfun(@(x,n)n*sin(x+2*n*pi/N), X(:), 1:N);
+ plot(X,Y, 'linewidth',4)
+
+%% Multi-line plot in a loop:
+ set(0,'DefaultAxesColorOrder',brewermap(NaN,'Accent'))
+ N = 6;
+ X = linspace(0,pi*3,1000);
+ Y = bsxfun(@(x,n)n*sin(x+2*n*pi/N), X(:), 1:N);
+ for n = 1:N
+     plot(X(:),Y(:,n), 'linewidth',4);
+     hold all
+ end
+
+%% New colors for the COLORMAP example:
+ load spine
+ image(X)
+ colormap(brewermap([],'YlGnBu'))
+
+%% New colors for the SURF example:
+ [X,Y,Z] = peaks(30);
+ surfc(X,Y,Z)
+ colormap(brewermap([],'RdYlGn'))
+ axis([-3,3,-3,3,-10,5])
+
+%% New colors for the CONTOURCMAP example:
+ brewermap('PuOr'); % preselect the colorscheme.
+ load topo
+ load coast
+ figure
+ worldmap(topo, topolegend)
+ contourfm(topo, topolegend);
+ contourcmap('brewermap', 'Colorbar','on', 'Location','horizontal',...
+ 'TitleString','Contour Intervals in Meters');
+ plotm(lat, long, 'k')
+
+% Input and Output Arguments %%
+
+%% Inputs (*=default):
+ N = NumericScalar, N&gt;=0, an integer to specify the colormap length.
+   = *[], same length as the current figure's colormap (see COLORMAP).
+   = NaN, same length as the defining RGB nodes (useful for Line ColorOrder).
+   = CharRowVector, to preselect a ColorBrewer colorscheme for later use.
+   = 'plot', create a figure showing all of the ColorBrewer colorschemes.
+   = 'list', return a cell array of strings listing all ColorBrewer colorschemes.
+ scheme = CharRowVector, a ColorBrewer colorscheme name.
+        = *none, uses the preselected colorscheme (must be set previously!).
+
+%% Outputs:
+ map = NumericMatrix, size Nx3, a colormap of RGB values between 0 and 1.
+ num = NumericScalar, the number of nodes defining the ColorBrewer colorscheme.
+ typ = CharRowVector, the colorscheme type: 'Diverging'/'Qualitative'/'Sequential'.
+ OR
+ schemes = CellOfCharRowVectors, a list of every ColorBrewer colorscheme.
+
+ [map,num,typ] = brewermap(*N,*scheme)
+ OR
+ schemes = brewermap('list')</pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../matlabicon.gif)">
+</ul>
+This function is called by:
+<ul style="list-style-image:url(../matlabicon.gif)">
+<li><a href="brewermap_view.html" class="code" title="function [map,scheme] = brewermap_view(N,scheme)">brewermap_view</a>	An interactive figure for ColorBrewer colormap selection. With demo!</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<ul style="list-style-image:url(../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function idx = bmMatch(str,tmp,raw)</a></li><li><a href="#_sub2" class="code">function [map,num,typ] = bmSample(N,isr,raw)</a></li><li><a href="#_sub3" class="code">function rgb = bmGammaCor(rgb)</a></li><li><a href="#_sub4" class="code">function rgb = bmGammaInv(rgb)</a></li><li><a href="#_sub5" class="code">function lab = bmRGB2Lab(rgb,M,wpt)</a></li><li><a href="#_sub6" class="code">function rgb = bmLab2RGB(lab,M,wpt)</a></li><li><a href="#_sub7" class="code">function bmPlotFig(raw)</a></li><li><a href="#_sub8" class="code">function [idx,itp] = bmIndex(N,num,typ)</a></li><li><a href="#_sub9" class="code">function raw = bmColors()</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre>0001 <a name="_sub0" href="#_subfunctions" class="code">function [map,num,typ] = brewermap(N,scheme)</a>
+0002 <span class="comment">% The complete selection of ColorBrewer colorschemes (RGB colormaps).</span>
+0003 <span class="comment">%</span>
+0004 <span class="comment">% (c) 2014 Stephen Cobeldick</span>
+0005 <span class="comment">%</span>
+0006 <span class="comment">% Returns any RGB colormap from the ColorBrewer colorschemes, especially</span>
+0007 <span class="comment">% intended for mapping and plots with attractive, distinguishable colors.</span>
+0008 <span class="comment">%</span>
+0009 <span class="comment">%%% Syntax (basic):</span>
+0010 <span class="comment">%  map = brewermap(N,scheme); % Select colormap length, select any colorscheme.</span>
+0011 <span class="comment">%  brewermap('plot')          % View a figure showing all ColorBrewer colorschemes.</span>
+0012 <span class="comment">%  schemes = brewermap('list')% Return a list of all ColorBrewer colorschemes.</span>
+0013 <span class="comment">%  [map,num,typ] = brewermap(...); % The current colorscheme's number of nodes and type.</span>
+0014 <span class="comment">%</span>
+0015 <span class="comment">%%% Syntax (preselect colorscheme):</span>
+0016 <span class="comment">%  old = brewermap(scheme); % Preselect any colorscheme, return the previous scheme.</span>
+0017 <span class="comment">%  map = brewermap(N);      % Use preselected scheme, select colormap length.</span>
+0018 <span class="comment">%  map = brewermap;         % Use preselected scheme, length same as current figure's colormap.</span>
+0019 <span class="comment">%</span>
+0020 <span class="comment">% See also CUBEHELIX RGBPLOT3 RGBPLOT COLORMAP COLORBAR PLOT PLOT3 SURF IMAGE AXES SET JET LBMAP PARULA</span>
+0021 <span class="comment">%</span>
+0022 <span class="comment">%% Color Schemes %%</span>
+0023 <span class="comment">%</span>
+0024 <span class="comment">% This product includes color specifications and designs developed by Cynthia Brewer.</span>
+0025 <span class="comment">% See the ColorBrewer website for further information about each colorscheme,</span>
+0026 <span class="comment">% colour-blind suitability, licensing, and citations: http://colorbrewer.org/</span>
+0027 <span class="comment">%</span>
+0028 <span class="comment">% To reverse the colormap sequence simply prefix the string token with '*'.</span>
+0029 <span class="comment">%</span>
+0030 <span class="comment">% Each colorscheme is defined by a set of hand-picked RGB values (nodes).</span>
+0031 <span class="comment">% If &lt;N&gt; is greater than the requested colorscheme's number of nodes then:</span>
+0032 <span class="comment">%  * Sequential and Diverging schemes are interpolated to give a larger</span>
+0033 <span class="comment">%    colormap. The interpolation is performed in the Lab colorspace.</span>
+0034 <span class="comment">%  * Qualitative schemes are repeated to give a larger colormap.</span>
+0035 <span class="comment">% Else:</span>
+0036 <span class="comment">%  * Exact values from the ColorBrewer sequences are returned for all colorschemes.</span>
+0037 <span class="comment">%</span>
+0038 <span class="comment">%%% Diverging</span>
+0039 <span class="comment">%</span>
+0040 <span class="comment">% Scheme|'BrBG'|'PRGn'|'PiYG'|'PuOr'|'RdBu'|'RdGy'|'RdYlBu'|'RdYlGn'|'Spectral'|</span>
+0041 <span class="comment">% ------|------|------|------|------|------|------|--------|--------|----------|</span>
+0042 <span class="comment">% Nodes |  11  |  11  |  11  |  11  |  11  |  11  |   11   |   11   |    11    |</span>
+0043 <span class="comment">%</span>
+0044 <span class="comment">%%% Qualitative</span>
+0045 <span class="comment">%</span>
+0046 <span class="comment">% Scheme|'Accent'|'Dark2'|'Paired'|'Pastel1'|'Pastel2'|'Set1'|'Set2'|'Set3'|</span>
+0047 <span class="comment">% ------|--------|-------|--------|---------|---------|------|------|------|</span>
+0048 <span class="comment">% Nodes |   8    |   8   |   12   |    9    |    8    |   9  |  8   |  12  |</span>
+0049 <span class="comment">%</span>
+0050 <span class="comment">%%% Sequential</span>
+0051 <span class="comment">%</span>
+0052 <span class="comment">% Scheme|'Blues'|'BuGn'|'BuPu'|'GnBu'|'Greens'|'Greys'|'OrRd'|'Oranges'|'PuBu'|</span>
+0053 <span class="comment">% ------|-------|------|------|------|--------|-------|------|---------|------|</span>
+0054 <span class="comment">% Nodes |   9   |  9   |  9   |  9   |   9    |   9   |  9   |    9    |  9   |</span>
+0055 <span class="comment">%</span>
+0056 <span class="comment">% Scheme|'PuBuGn'|'PuRd'|'Purples'|'RdPu'|'Reds'|'YlGn'|'YlGnBu'|'YlOrBr'|'YlOrRd'|</span>
+0057 <span class="comment">% ------|--------|------|---------|------|------|------|--------|--------|--------|</span>
+0058 <span class="comment">% Nodes |   9    |  9   |    9    |  9   |  9   |  9   |   9    |   9    |   9    |</span>
+0059 <span class="comment">%</span>
+0060 <span class="comment">%% Examples %%</span>
+0061 <span class="comment">%</span>
+0062 <span class="comment">%%% Plot a scheme's RGB values:</span>
+0063 <span class="comment">% rgbplot(brewermap(9,'Blues'))  % standard</span>
+0064 <span class="comment">% rgbplot(brewermap(9,'*Blues')) % reversed</span>
+0065 <span class="comment">%</span>
+0066 <span class="comment">%%% View information about a colorscheme:</span>
+0067 <span class="comment">% [~,num,typ] = brewermap(0,'Paired')</span>
+0068 <span class="comment">% num = 12</span>
+0069 <span class="comment">% typ = 'Qualitative'</span>
+0070 <span class="comment">%</span>
+0071 <span class="comment">%%% Multi-line plot using matrices:</span>
+0072 <span class="comment">% N = 6;</span>
+0073 <span class="comment">% axes('ColorOrder',brewermap(N,'Pastel2'),'NextPlot','replacechildren')</span>
+0074 <span class="comment">% X = linspace(0,pi*3,1000);</span>
+0075 <span class="comment">% Y = bsxfun(@(x,n)n*sin(x+2*n*pi/N), X(:), 1:N);</span>
+0076 <span class="comment">% plot(X,Y, 'linewidth',4)</span>
+0077 <span class="comment">%</span>
+0078 <span class="comment">%%% Multi-line plot in a loop:</span>
+0079 <span class="comment">% set(0,'DefaultAxesColorOrder',brewermap(NaN,'Accent'))</span>
+0080 <span class="comment">% N = 6;</span>
+0081 <span class="comment">% X = linspace(0,pi*3,1000);</span>
+0082 <span class="comment">% Y = bsxfun(@(x,n)n*sin(x+2*n*pi/N), X(:), 1:N);</span>
+0083 <span class="comment">% for n = 1:N</span>
+0084 <span class="comment">%     plot(X(:),Y(:,n), 'linewidth',4);</span>
+0085 <span class="comment">%     hold all</span>
+0086 <span class="comment">% end</span>
+0087 <span class="comment">%</span>
+0088 <span class="comment">%%% New colors for the COLORMAP example:</span>
+0089 <span class="comment">% load spine</span>
+0090 <span class="comment">% image(X)</span>
+0091 <span class="comment">% colormap(brewermap([],'YlGnBu'))</span>
+0092 <span class="comment">%</span>
+0093 <span class="comment">%%% New colors for the SURF example:</span>
+0094 <span class="comment">% [X,Y,Z] = peaks(30);</span>
+0095 <span class="comment">% surfc(X,Y,Z)</span>
+0096 <span class="comment">% colormap(brewermap([],'RdYlGn'))</span>
+0097 <span class="comment">% axis([-3,3,-3,3,-10,5])</span>
+0098 <span class="comment">%</span>
+0099 <span class="comment">%%% New colors for the CONTOURCMAP example:</span>
+0100 <span class="comment">% brewermap('PuOr'); % preselect the colorscheme.</span>
+0101 <span class="comment">% load topo</span>
+0102 <span class="comment">% load coast</span>
+0103 <span class="comment">% figure</span>
+0104 <span class="comment">% worldmap(topo, topolegend)</span>
+0105 <span class="comment">% contourfm(topo, topolegend);</span>
+0106 <span class="comment">% contourcmap('brewermap', 'Colorbar','on', 'Location','horizontal',...</span>
+0107 <span class="comment">% 'TitleString','Contour Intervals in Meters');</span>
+0108 <span class="comment">% plotm(lat, long, 'k')</span>
+0109 <span class="comment">%</span>
+0110 <span class="comment">%% Input and Output Arguments %%</span>
+0111 <span class="comment">%</span>
+0112 <span class="comment">%%% Inputs (*=default):</span>
+0113 <span class="comment">% N = NumericScalar, N&gt;=0, an integer to specify the colormap length.</span>
+0114 <span class="comment">%   = *[], same length as the current figure's colormap (see COLORMAP).</span>
+0115 <span class="comment">%   = NaN, same length as the defining RGB nodes (useful for Line ColorOrder).</span>
+0116 <span class="comment">%   = CharRowVector, to preselect a ColorBrewer colorscheme for later use.</span>
+0117 <span class="comment">%   = 'plot', create a figure showing all of the ColorBrewer colorschemes.</span>
+0118 <span class="comment">%   = 'list', return a cell array of strings listing all ColorBrewer colorschemes.</span>
+0119 <span class="comment">% scheme = CharRowVector, a ColorBrewer colorscheme name.</span>
+0120 <span class="comment">%        = *none, uses the preselected colorscheme (must be set previously!).</span>
+0121 <span class="comment">%</span>
+0122 <span class="comment">%%% Outputs:</span>
+0123 <span class="comment">% map = NumericMatrix, size Nx3, a colormap of RGB values between 0 and 1.</span>
+0124 <span class="comment">% num = NumericScalar, the number of nodes defining the ColorBrewer colorscheme.</span>
+0125 <span class="comment">% typ = CharRowVector, the colorscheme type: 'Diverging'/'Qualitative'/'Sequential'.</span>
+0126 <span class="comment">% OR</span>
+0127 <span class="comment">% schemes = CellOfCharRowVectors, a list of every ColorBrewer colorscheme.</span>
+0128 <span class="comment">%</span>
+0129 <span class="comment">% [map,num,typ] = brewermap(*N,*scheme)</span>
+0130 <span class="comment">% OR</span>
+0131 <span class="comment">% schemes = brewermap('list')</span>
+0132 
+0133 <span class="comment">%% Input Wrangling %%</span>
+0134 <span class="comment">%</span>
+0135 <span class="keyword">persistent</span> raw tok isr idp
+0136 <span class="comment">%</span>
+0137 <span class="keyword">if</span> isempty(raw)
+0138     raw = <a href="#_sub9" class="code" title="subfunction raw = bmColors()">bmColors</a>();
+0139 <span class="keyword">end</span>
+0140 <span class="comment">%</span>
+0141 msg = <span class="string">'A colorscheme must be preselected before calling without a colorscheme name.'</span>;
+0142 <span class="comment">%</span>
+0143 <span class="keyword">if</span> nargin==0 <span class="comment">% Current figure's colormap length and the preselected colorscheme.</span>
+0144     assert(~isempty(idp),msg)
+0145     [map,num,typ] = <a href="#_sub2" class="code" title="subfunction [map,num,typ] = bmSample(N,isr,raw)">bmSample</a>([],isr,raw(idp));
+0146 <span class="keyword">elseif</span> nargin==2 <span class="comment">% Input colormap length and colorscheme.</span>
+0147     assert(isnumeric(N),<span class="string">'The first argument must be a scalar numeric, or empty.'</span>)
+0148     assert(ischar(scheme)&amp;&amp;isrow(scheme),<span class="string">'The second argument must be a 1xN char.'</span>)
+0149     tmp = strncmp(<span class="string">'*'</span>,scheme,1);
+0150     [map,num,typ] = <a href="#_sub2" class="code" title="subfunction [map,num,typ] = bmSample(N,isr,raw)">bmSample</a>(N,tmp,raw(<a href="#_sub1" class="code" title="subfunction idx = bmMatch(str,tmp,raw)">bmMatch</a>(scheme,tmp,raw)));
+0151 <span class="keyword">elseif</span> isnumeric(N) <span class="comment">% Input colormap length and the preselected colorscheme.</span>
+0152     assert(~isempty(idp),msg)
+0153     [map,num,typ] = <a href="#_sub2" class="code" title="subfunction [map,num,typ] = bmSample(N,isr,raw)">bmSample</a>(N,isr,raw(idp));
+0154 <span class="keyword">else</span>
+0155     assert(ischar(N)&amp;&amp;isrow(N),<span class="string">'The first argument must be a 1xN char or a scalar numeric.'</span>)
+0156     <span class="keyword">switch</span> lower(N)
+0157         <span class="keyword">case</span> <span class="string">'plot'</span> <span class="comment">% Plot all colorschemes in a figure.</span>
+0158             <a href="#_sub7" class="code" title="subfunction bmPlotFig(raw)">bmPlotFig</a>(raw)
+0159         <span class="keyword">case</span> <span class="string">'list'</span> <span class="comment">% Return a list of all colorschemes.</span>
+0160             map = {raw.str};
+0161             typ = {raw.typ};
+0162             num = [raw.num];
+0163         <span class="keyword">otherwise</span> <span class="comment">% Store the preselected colorscheme token.</span>
+0164             tmp = strncmp(<span class="string">'*'</span>,N,1);
+0165             idp = <a href="#_sub1" class="code" title="subfunction idx = bmMatch(str,tmp,raw)">bmMatch</a>(N,tmp,raw);
+0166             typ = raw(idp).typ;
+0167             num = raw(idp).num;
+0168             <span class="comment">% Only update persistent values if colorscheme name is okay:</span>
+0169             isr = tmp;
+0170             map = tok;
+0171             tok = N;
+0172     <span class="keyword">end</span>
+0173 <span class="keyword">end</span>
+0174 <span class="comment">%</span>
+0175 <span class="keyword">end</span>
+0176 <span class="comment">%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%brewermap</span>
+0177 <a name="_sub1" href="#_subfunctions" class="code">function idx = bmMatch(str,tmp,raw)</a>
+0178 <span class="comment">% Match the requested colorscheme name to names in the raw data structure.</span>
+0179 str = str(1+tmp:end);
+0180 idx = strcmpi({raw.str},str);
+0181 assert(any(idx),<span class="string">'Colorscheme &quot;%s&quot; is not supported. Check the colorscheme list.'</span>,str)
+0182 <span class="keyword">end</span>
+0183 <span class="comment">%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%bmMatch</span>
+0184 <a name="_sub2" href="#_subfunctions" class="code">function [map,num,typ] = bmSample(N,isr,raw)</a>
+0185 <span class="comment">% Pick a colorscheme, downsample/interpolate to the requested colormap length.</span>
+0186 <span class="comment">%</span>
+0187 num = raw.num;
+0188 typ = raw.typ;
+0189 <span class="comment">%</span>
+0190 <span class="keyword">if</span> isempty(N)
+0191     N = size(get(gcf,<span class="string">'colormap'</span>),1);
+0192 <span class="keyword">elseif</span> isscalar(N)&amp;&amp;isnan(N)
+0193     N = num;
+0194 <span class="keyword">else</span>
+0195     assert(isscalar(N),<span class="string">'First argument must be a numeric scalar, or empty.'</span>)
+0196     assert(isreal(N),<span class="string">'Input &lt;N&gt; must be a real numeric: %g+%gi'</span>,N,imag(N))
+0197     assert(fix(N)==N&amp;&amp;N&gt;=0,<span class="string">'Input &lt;N&gt; must be positive integer: %g'</span>,N)
+0198 <span class="keyword">end</span>
+0199 <span class="comment">%</span>
+0200 <span class="keyword">if</span> N==0
+0201     map = nan(0,3);
+0202     <span class="keyword">return</span>
+0203 <span class="keyword">end</span>
+0204 <span class="comment">%</span>
+0205 <span class="comment">% downsample:</span>
+0206 [idx,itp] = <a href="#_sub8" class="code" title="subfunction [idx,itp] = bmIndex(N,num,typ)">bmIndex</a>(N,num,typ);
+0207 map = raw.rgb(idx,:)/255;
+0208 <span class="comment">% interpolate:</span>
+0209 <span class="keyword">if</span> itp
+0210     M = [<span class="keyword">...</span>
+0211         +3.2406255,-1.5372080,-0.4986286;<span class="keyword">...</span>
+0212         -0.9689307,+1.8757561,+0.0415175;<span class="keyword">...</span>
+0213         +0.0557101,-0.2040211,+1.0569959];
+0214     wpt = [0.95047,1,1.08883]; <span class="comment">% D65</span>
+0215     <span class="comment">%</span>
+0216     map = <a href="#_sub5" class="code" title="subfunction lab = bmRGB2Lab(rgb,M,wpt) ">bmRGB2Lab</a>(map,M,wpt); <span class="comment">% optional</span>
+0217     <span class="comment">%</span>
+0218     <span class="comment">% Extrapolate a small amount at both ends:</span>
+0219     <span class="comment">%vec = linspace(0,num+1,N+2);</span>
+0220     <span class="comment">%map = interp1(1:num,map,vec(2:end-1),'linear','extrap');</span>
+0221     <span class="comment">% Interpolation completely within ends:</span>
+0222     map = interp1(1:num,map,linspace(1,num,N),<span class="string">'spline'</span>);
+0223     <span class="comment">%</span>
+0224     map = <a href="#_sub6" class="code" title="subfunction rgb = bmLab2RGB(lab,M,wpt) ">bmLab2RGB</a>(map,M,wpt); <span class="comment">% optional</span>
+0225 <span class="keyword">end</span>
+0226 <span class="comment">% reverse order:</span>
+0227 <span class="keyword">if</span> isr
+0228     map = map(end:-1:1,:);
+0229 <span class="keyword">end</span>
+0230 <span class="comment">%</span>
+0231 <span class="keyword">end</span>
+0232 <span class="comment">%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%bmSample</span>
+0233 <a name="_sub3" href="#_subfunctions" class="code">function rgb = bmGammaCor(rgb)</a>
+0234 <span class="comment">% Gamma correction of sRGB data.</span>
+0235 idx = rgb &lt;= 0.0031308;
+0236 rgb(idx) = 12.92 * rgb(idx);
+0237 rgb(~idx) = real(1.055 * rgb(~idx).^(1/2.4) - 0.055);
+0238 <span class="keyword">end</span>
+0239 <span class="comment">%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%bmGammaCor</span>
+0240 <a name="_sub4" href="#_subfunctions" class="code">function rgb = bmGammaInv(rgb)</a>
+0241 <span class="comment">% Inverse gamma correction of sRGB data.</span>
+0242 idx = rgb &lt;= 0.04045;
+0243 rgb(idx) = rgb(idx) / 12.92;
+0244 rgb(~idx) = real(((rgb(~idx) + 0.055) / 1.055).^2.4);
+0245 <span class="keyword">end</span>
+0246 <span class="comment">%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%bmGammaInv</span>
+0247 <a name="_sub5" href="#_subfunctions" class="code">function lab = bmRGB2Lab(rgb,M,wpt) </a><span class="comment">% Nx3 &lt;- Nx3</span>
+0248 <span class="comment">% Convert a matrix of sRGB values to Lab.</span>
+0249 <span class="comment">%</span>
+0250 <span class="comment">%applycform(rgb,makecform('srgb2lab','AdaptedWhitePoint',wpt))</span>
+0251 <span class="comment">%</span>
+0252 <span class="comment">% RGB2XYZ:</span>
+0253 xyz = <a href="#_sub4" class="code" title="subfunction rgb = bmGammaInv(rgb)">bmGammaInv</a>(rgb) / M.';
+0254 <span class="comment">% Remember to include my license when copying my implementation.</span>
+0255 <span class="comment">% XYZ2Lab:</span>
+0256 xyz = bsxfun(@rdivide,xyz,wpt);
+0257 idx = xyz&gt;(6/29)^3;
+0258 F = idx.*(xyz.^(1/3)) + ~idx.*(xyz*(29/6)^2/3+4/29);
+0259 lab(:,2:3) = bsxfun(@times,[500,200],F(:,1:2)-F(:,2:3));
+0260 lab(:,1) = 116*F(:,2) - 16;
+0261 <span class="comment">%</span>
+0262 <span class="keyword">end</span>
+0263 <span class="comment">%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%bmRGB2Lab</span>
+0264 <a name="_sub6" href="#_subfunctions" class="code">function rgb = bmLab2RGB(lab,M,wpt) </a><span class="comment">% Nx3 &lt;- Nx3</span>
+0265 <span class="comment">% Convert a matrix of Lab values to sRGB.</span>
+0266 <span class="comment">%</span>
+0267 <span class="comment">%applycform(lab,makecform('lab2srgb','AdaptedWhitePoint',wpt))</span>
+0268 <span class="comment">%</span>
+0269 <span class="comment">% Lab2XYZ</span>
+0270 tmp = bsxfun(@rdivide,lab(:,[2,1,3]),[500,Inf,-200]);
+0271 tmp = bsxfun(@plus,tmp,(lab(:,1)+16)/116);
+0272 idx = tmp&gt;(6/29);
+0273 tmp = idx.*(tmp.^3) + ~idx.*(3*(6/29)^2*(tmp-4/29));
+0274 xyz = bsxfun(@times,tmp,wpt);
+0275 <span class="comment">% Remember to include my license when copying my implementation.</span>
+0276 <span class="comment">% XYZ2RGB</span>
+0277 rgb = max(0,min(1, <a href="#_sub3" class="code" title="subfunction rgb = bmGammaCor(rgb)">bmGammaCor</a>(xyz * M.')));
+0278 <span class="comment">%</span>
+0279 <span class="keyword">end</span>
+0280 <span class="comment">%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%cbLab2RGB</span>
+0281 <a name="_sub7" href="#_subfunctions" class="code">function bmPlotFig(raw)</a>
+0282 <span class="comment">% Creates a figure showing all of the ColorBrewer colorschemes.</span>
+0283 <span class="comment">%</span>
+0284 <span class="keyword">persistent</span> cbh axh
+0285 <span class="comment">%</span>
+0286 xmx = max([raw.num]);
+0287 ymx = numel(raw);
+0288 <span class="comment">%</span>
+0289 <span class="keyword">if</span> ishghandle(cbh)
+0290     figure(cbh);
+0291     delete(axh);
+0292 <span class="keyword">else</span>
+0293     cbh = figure(<span class="string">'HandleVisibility'</span>,<span class="string">'callback'</span>, <span class="string">'IntegerHandle'</span>,<span class="string">'off'</span>,<span class="keyword">...</span>
+0294         <span class="string">'NumberTitle'</span>,<span class="string">'off'</span>, <span class="string">'Name'</span>,[mfilename,<span class="string">' Plot'</span>],<span class="string">'Color'</span>,<span class="string">'white'</span>,<span class="keyword">...</span>
+0295         <span class="string">'MenuBar'</span>,<span class="string">'figure'</span>, <span class="string">'Toolbar'</span>,<span class="string">'none'</span>, <span class="string">'Tag'</span>,mfilename);
+0296     set(cbh,<span class="string">'Units'</span>,<span class="string">'pixels'</span>)
+0297     pos = get(cbh,<span class="string">'Position'</span>);
+0298     pos(1:2) = pos(1:2) - 123;
+0299     pos(3:4) = max(pos(3:4),[842,532]);
+0300     set(cbh,<span class="string">'Position'</span>,pos)
+0301 <span class="keyword">end</span>
+0302 <span class="comment">%</span>
+0303 axh = axes(<span class="string">'Parent'</span>,cbh, <span class="string">'Color'</span>,<span class="string">'none'</span>,<span class="keyword">...</span>
+0304     <span class="string">'XTick'</span>,0:xmx, <span class="string">'YTick'</span>,0.5:ymx, <span class="string">'YTickLabel'</span>,{raw.str}, <span class="string">'YDir'</span>,<span class="string">'reverse'</span>);
+0305 title(axh,[<span class="string">'ColorBrewer Color Schemes ('</span>,mfilename,<span class="string">'.m)'</span>], <span class="string">'Interpreter'</span>,<span class="string">'none'</span>)
+0306 xlabel(axh,<span class="string">'Scheme Nodes'</span>)
+0307 ylabel(axh,<span class="string">'Scheme Name'</span>)
+0308 axf = get(axh,<span class="string">'FontName'</span>);
+0309 <span class="comment">%</span>
+0310 <span class="keyword">for</span> y = 1:ymx
+0311     num = raw(y).num;
+0312     typ = raw(y).typ;
+0313     map = raw(y).rgb(<a href="#_sub8" class="code" title="subfunction [idx,itp] = bmIndex(N,num,typ)">bmIndex</a>(num,num,typ),:)/255; <span class="comment">% downsample</span>
+0314     <span class="keyword">for</span> x = 1:num
+0315         patch([x-1,x-1,x,x],[y-1,y,y,y-1],1, <span class="string">'FaceColor'</span>,map(x,:), <span class="string">'Parent'</span>,axh)
+0316     <span class="keyword">end</span>
+0317     text(xmx+0.1,y-0.5,typ, <span class="string">'Parent'</span>,axh, <span class="string">'FontName'</span>,axf)
+0318 <span class="keyword">end</span>
+0319 <span class="comment">%</span>
+0320 drawnow()
+0321 <span class="comment">%</span>
+0322 <span class="keyword">end</span>
+0323 <span class="comment">%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%bmPlotFig</span>
+0324 <a name="_sub8" href="#_subfunctions" class="code">function [idx,itp] = bmIndex(N,num,typ)</a>
+0325 <span class="comment">% Ensure exactly the same colors as the online ColorBrewer colorschemes.</span>
+0326 <span class="comment">%</span>
+0327 itp = N&gt;num;
+0328 <span class="keyword">switch</span> typ
+0329     <span class="keyword">case</span> <span class="string">'Qualitative'</span>
+0330         itp = false;
+0331         idx = 1+mod(0:N-1,num);
+0332     <span class="keyword">case</span> <span class="string">'Diverging'</span>
+0333         <span class="keyword">switch</span> N
+0334             <span class="keyword">case</span> 1 <span class="comment">% extrapolated</span>
+0335                 idx = 8;
+0336             <span class="keyword">case</span> 2 <span class="comment">% extrapolated</span>
+0337                 idx = [4,12];
+0338             <span class="keyword">case</span> 3
+0339                 idx = [5,8,11];
+0340             <span class="keyword">case</span> 4
+0341                 idx = [3,6,10,13];
+0342             <span class="keyword">case</span> 5
+0343                 idx = [3,6,8,10,13];
+0344             <span class="keyword">case</span> 6
+0345                 idx = [2,5,7,9,11,14];
+0346             <span class="keyword">case</span> 7
+0347                 idx = [2,5,7,8,9,11,14];
+0348             <span class="keyword">case</span> 8
+0349                 idx = [2,4,6,7,9,10,12,14];
+0350             <span class="keyword">case</span> 9
+0351                 idx = [2,4,6,7,8,9,10,12,14];
+0352             <span class="keyword">case</span> 10
+0353                 idx = [1,2,4,6,7,9,10,12,14,15];
+0354             <span class="keyword">otherwise</span>
+0355                 idx = [1,2,4,6,7,8,9,10,12,14,15];
+0356         <span class="keyword">end</span>
+0357     <span class="keyword">case</span> <span class="string">'Sequential'</span>
+0358         <span class="keyword">switch</span> N
+0359             <span class="keyword">case</span> 1 <span class="comment">% extrapolated</span>
+0360                 idx = 6;
+0361             <span class="keyword">case</span> 2 <span class="comment">% extrapolated</span>
+0362                 idx = [4,8];
+0363             <span class="keyword">case</span> 3
+0364                 idx = [3,6,9];
+0365             <span class="keyword">case</span> 4
+0366                 idx = [2,5,7,10];
+0367             <span class="keyword">case</span> 5
+0368                 idx = [2,5,7,9,11];
+0369             <span class="keyword">case</span> 6
+0370                 idx = [2,4,6,7,9,11];
+0371             <span class="keyword">case</span> 7
+0372                 idx = [2,4,6,7,8,10,12];
+0373             <span class="keyword">case</span> 8
+0374                 idx = [1,3,4,6,7,8,10,12];
+0375             <span class="keyword">otherwise</span>
+0376                 idx = [1,3,4,6,7,8,10,11,13];
+0377         <span class="keyword">end</span>
+0378     <span class="keyword">otherwise</span>
+0379         error(<span class="string">'The colorscheme type &quot;%s&quot; is not recognized'</span>,typ)
+0380 <span class="keyword">end</span>
+0381 <span class="comment">%</span>
+0382 <span class="keyword">end</span>
+0383 <span class="comment">%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%bmIndex</span>
+0384 <a name="_sub9" href="#_subfunctions" class="code">function raw = bmColors()</a>
+0385 <span class="comment">% Return a structure of all colorschemes: name, scheme type, RGB values, number of nodes.</span>
+0386 <span class="comment">% Order: first sort by &lt;typ&gt;, then case-insensitive sort by &lt;str&gt;:</span>
+0387 raw(35).str = <span class="string">'YlOrRd'</span>;
+0388 raw(35).typ = <span class="string">'Sequential'</span>;
+0389 raw(35).rgb = [255,255,204;255,255,178;255,237,160;254,217,118;254,204,92;254,178,76;253,141,60;252,78,42;240,59,32;227,26,28;189,0,38;177,0,38;128,0,38];
+0390 raw(34).str = <span class="string">'YlOrBr'</span>;
+0391 raw(34).typ = <span class="string">'Sequential'</span>;
+0392 raw(34).rgb = [255,255,229;255,255,212;255,247,188;254,227,145;254,217,142;254,196,79;254,153,41;236,112,20;217,95,14;204,76,2;153,52,4;140,45,4;102,37,6];
+0393 raw(33).str = <span class="string">'YlGnBu'</span>;
+0394 raw(33).typ = <span class="string">'Sequential'</span>;
+0395 raw(33).rgb = [255,255,217;255,255,204;237,248,177;199,233,180;161,218,180;127,205,187;65,182,196;29,145,192;44,127,184;34,94,168;37,52,148;12,44,132;8,29,88];
+0396 raw(32).str = <span class="string">'YlGn'</span>;
+0397 raw(32).typ = <span class="string">'Sequential'</span>;
+0398 raw(32).rgb = [255,255,229;255,255,204;247,252,185;217,240,163;194,230,153;173,221,142;120,198,121;65,171,93;49,163,84;35,132,67;0,104,55;0,90,50;0,69,41];
+0399 raw(31).str = <span class="string">'Reds'</span>;
+0400 raw(31).typ = <span class="string">'Sequential'</span>;
+0401 raw(31).rgb = [255,245,240;254,229,217;254,224,210;252,187,161;252,174,145;252,146,114;251,106,74;239,59,44;222,45,38;203,24,29;165,15,21;153,0,13;103,0,13];
+0402 raw(30).str = <span class="string">'RdPu'</span>;
+0403 raw(30).typ = <span class="string">'Sequential'</span>;
+0404 raw(30).rgb = [255,247,243;254,235,226;253,224,221;252,197,192;251,180,185;250,159,181;247,104,161;221,52,151;197,27,138;174,1,126;122,1,119;122,1,119;73,0,106];
+0405 raw(29).str = <span class="string">'Purples'</span>;
+0406 raw(29).typ = <span class="string">'Sequential'</span>;
+0407 raw(29).rgb = [252,251,253;242,240,247;239,237,245;218,218,235;203,201,226;188,189,220;158,154,200;128,125,186;117,107,177;106,81,163;84,39,143;74,20,134;63,0,125];
+0408 raw(28).str = <span class="string">'PuRd'</span>;
+0409 raw(28).typ = <span class="string">'Sequential'</span>;
+0410 raw(28).rgb = [247,244,249;241,238,246;231,225,239;212,185,218;215,181,216;201,148,199;223,101,176;231,41,138;221,28,119;206,18,86;152,0,67;145,0,63;103,0,31];
+0411 raw(27).str = <span class="string">'PuBuGn'</span>;
+0412 raw(27).typ = <span class="string">'Sequential'</span>;
+0413 raw(27).rgb = [255,247,251;246,239,247;236,226,240;208,209,230;189,201,225;166,189,219;103,169,207;54,144,192;28,144,153;2,129,138;1,108,89;1,100,80;1,70,54];
+0414 raw(26).str = <span class="string">'PuBu'</span>;
+0415 raw(26).typ = <span class="string">'Sequential'</span>;
+0416 raw(26).rgb = [255,247,251;241,238,246;236,231,242;208,209,230;189,201,225;166,189,219;116,169,207;54,144,192;43,140,190;5,112,176;4,90,141;3,78,123;2,56,88];
+0417 raw(25).str = <span class="string">'Oranges'</span>;
+0418 raw(25).typ = <span class="string">'Sequential'</span>;
+0419 raw(25).rgb = [255,245,235;254,237,222;254,230,206;253,208,162;253,190,133;253,174,107;253,141,60;241,105,19;230,85,13;217,72,1;166,54,3;140,45,4;127,39,4];
+0420 raw(24).str = <span class="string">'OrRd'</span>;
+0421 raw(24).typ = <span class="string">'Sequential'</span>;
+0422 raw(24).rgb = [255,247,236;254,240,217;254,232,200;253,212,158;253,204,138;253,187,132;252,141,89;239,101,72;227,74,51;215,48,31;179,0,0;153,0,0;127,0,0];
+0423 raw(23).str = <span class="string">'Greys'</span>;
+0424 raw(23).typ = <span class="string">'Sequential'</span>;
+0425 raw(23).rgb = [255,255,255;247,247,247;240,240,240;217,217,217;204,204,204;189,189,189;150,150,150;115,115,115;99,99,99;82,82,82;37,37,37;37,37,37;0,0,0];
+0426 raw(22).str = <span class="string">'Greens'</span>;
+0427 raw(22).typ = <span class="string">'Sequential'</span>;
+0428 raw(22).rgb = [247,252,245;237,248,233;229,245,224;199,233,192;186,228,179;161,217,155;116,196,118;65,171,93;49,163,84;35,139,69;0,109,44;0,90,50;0,68,27];
+0429 raw(21).str = <span class="string">'GnBu'</span>;
+0430 raw(21).typ = <span class="string">'Sequential'</span>;
+0431 raw(21).rgb = [247,252,240;240,249,232;224,243,219;204,235,197;186,228,188;168,221,181;123,204,196;78,179,211;67,162,202;43,140,190;8,104,172;8,88,158;8,64,129];
+0432 raw(20).str = <span class="string">'BuPu'</span>;
+0433 raw(20).typ = <span class="string">'Sequential'</span>;
+0434 raw(20).rgb = [247,252,253;237,248,251;224,236,244;191,211,230;179,205,227;158,188,218;140,150,198;140,107,177;136,86,167;136,65,157;129,15,124;110,1,107;77,0,75];
+0435 raw(19).str = <span class="string">'BuGn'</span>;
+0436 raw(19).typ = <span class="string">'Sequential'</span>;
+0437 raw(19).rgb = [247,252,253;237,248,251;229,245,249;204,236,230;178,226,226;153,216,201;102,194,164;65,174,118;44,162,95;35,139,69;0,109,44;0,88,36;0,68,27];
+0438 raw(18).str = <span class="string">'Blues'</span>;
+0439 raw(18).typ = <span class="string">'Sequential'</span>;
+0440 raw(18).rgb = [247,251,255;239,243,255;222,235,247;198,219,239;189,215,231;158,202,225;107,174,214;66,146,198;49,130,189;33,113,181;8,81,156;8,69,148;8,48,107];
+0441 raw(17).str = <span class="string">'Set3'</span>;
+0442 raw(17).typ = <span class="string">'Qualitative'</span>;
+0443 raw(17).rgb = [141,211,199;255,255,179;190,186,218;251,128,114;128,177,211;253,180,98;179,222,105;252,205,229;217,217,217;188,128,189;204,235,197;255,237,111];
+0444 raw(16).str = <span class="string">'Set2'</span>;
+0445 raw(16).typ = <span class="string">'Qualitative'</span>;
+0446 raw(16).rgb = [102,194,165;252,141,98;141,160,203;231,138,195;166,216,84;255,217,47;229,196,148;179,179,179];
+0447 raw(15).str = <span class="string">'Set1'</span>;
+0448 raw(15).typ = <span class="string">'Qualitative'</span>;
+0449 raw(15).rgb = [228,26,28;55,126,184;77,175,74;152,78,163;255,127,0;255,255,51;166,86,40;247,129,191;153,153,153];
+0450 raw(14).str = <span class="string">'Pastel2'</span>;
+0451 raw(14).typ = <span class="string">'Qualitative'</span>;
+0452 raw(14).rgb = [179,226,205;253,205,172;203,213,232;244,202,228;230,245,201;255,242,174;241,226,204;204,204,204];
+0453 raw(13).str = <span class="string">'Pastel1'</span>;
+0454 raw(13).typ = <span class="string">'Qualitative'</span>;
+0455 raw(13).rgb = [251,180,174;179,205,227;204,235,197;222,203,228;254,217,166;255,255,204;229,216,189;253,218,236;242,242,242];
+0456 raw(12).str = <span class="string">'Paired'</span>;
+0457 raw(12).typ = <span class="string">'Qualitative'</span>;
+0458 raw(12).rgb = [166,206,227;31,120,180;178,223,138;51,160,44;251,154,153;227,26,28;253,191,111;255,127,0;202,178,214;106,61,154;255,255,153;177,89,40];
+0459 raw(11).str = <span class="string">'Dark2'</span>;
+0460 raw(11).typ = <span class="string">'Qualitative'</span>;
+0461 raw(11).rgb = [27,158,119;217,95,2;117,112,179;231,41,138;102,166,30;230,171,2;166,118,29;102,102,102];
+0462 raw(10).str = <span class="string">'Accent'</span>;
+0463 raw(10).typ = <span class="string">'Qualitative'</span>;
+0464 raw(10).rgb = [127,201,127;190,174,212;253,192,134;255,255,153;56,108,176;240,2,127;191,91,23;102,102,102];
+0465 raw(09).str = <span class="string">'Spectral'</span>;
+0466 raw(09).typ = <span class="string">'Diverging'</span>;
+0467 raw(09).rgb = [158,1,66;213,62,79;215,25,28;244,109,67;252,141,89;253,174,97;254,224,139;255,255,191;230,245,152;171,221,164;153,213,148;102,194,165;43,131,186;50,136,189;94,79,162];
+0468 raw(08).str = <span class="string">'RdYlGn'</span>;
+0469 raw(08).typ = <span class="string">'Diverging'</span>;
+0470 raw(08).rgb = [165,0,38;215,48,39;215,25,28;244,109,67;252,141,89;253,174,97;254,224,139;255,255,191;217,239,139;166,217,106;145,207,96;102,189,99;26,150,65;26,152,80;0,104,55];
+0471 raw(07).str = <span class="string">'RdYlBu'</span>;
+0472 raw(07).typ = <span class="string">'Diverging'</span>;
+0473 raw(07).rgb = [165,0,38;215,48,39;215,25,28;244,109,67;252,141,89;253,174,97;254,224,144;255,255,191;224,243,248;171,217,233;145,191,219;116,173,209;44,123,182;69,117,180;49,54,149];
+0474 raw(06).str = <span class="string">'RdGy'</span>;
+0475 raw(06).typ = <span class="string">'Diverging'</span>;
+0476 raw(06).rgb = [103,0,31;178,24,43;202,0,32;214,96,77;239,138,98;244,165,130;253,219,199;255,255,255;224,224,224;186,186,186;153,153,153;135,135,135;64,64,64;77,77,77;26,26,26];
+0477 raw(05).str = <span class="string">'RdBu'</span>;
+0478 raw(05).typ = <span class="string">'Diverging'</span>;
+0479 raw(05).rgb = [103,0,31;178,24,43;202,0,32;214,96,77;239,138,98;244,165,130;253,219,199;247,247,247;209,229,240;146,197,222;103,169,207;67,147,195;5,113,176;33,102,172;5,48,97];
+0480 raw(04).str = <span class="string">'PuOr'</span>;
+0481 raw(04).typ = <span class="string">'Diverging'</span>;
+0482 raw(04).rgb = [127,59,8;179,88,6;230,97,1;224,130,20;241,163,64;253,184,99;254,224,182;247,247,247;216,218,235;178,171,210;153,142,195;128,115,172;94,60,153;84,39,136;45,0,75];
+0483 raw(03).str = <span class="string">'PRGn'</span>;
+0484 raw(03).typ = <span class="string">'Diverging'</span>;
+0485 raw(03).rgb = [64,0,75;118,42,131;123,50,148;153,112,171;175,141,195;194,165,207;231,212,232;247,247,247;217,240,211;166,219,160;127,191,123;90,174,97;0,136,55;27,120,55;0,68,27];
+0486 raw(02).str = <span class="string">'PiYG'</span>;
+0487 raw(02).typ = <span class="string">'Diverging'</span>;
+0488 raw(02).rgb = [142,1,82;197,27,125;208,28,139;222,119,174;233,163,201;241,182,218;253,224,239;247,247,247;230,245,208;184,225,134;161,215,106;127,188,65;77,172,38;77,146,33;39,100,25];
+0489 raw(01).str = <span class="string">'BrBG'</span>;
+0490 raw(01).typ = <span class="string">'Diverging'</span>;
+0491 raw(01).rgb = [84,48,5;140,81,10;166,97,26;191,129,45;216,179,101;223,194,125;246,232,195;245,245,245;199,234,229;128,205,193;90,180,172;53,151,143;1,133,113;1,102,94;0,60,48];
+0492 <span class="comment">% number of nodes:</span>
+0493 <span class="keyword">for</span> k = 1:numel(raw)
+0494     <span class="keyword">switch</span> raw(k).typ
+0495         <span class="keyword">case</span> <span class="string">'Diverging'</span>
+0496             raw(k).num = 11;
+0497         <span class="keyword">case</span> <span class="string">'Qualitative'</span>
+0498             raw(k).num = size(raw(k).rgb,1);
+0499         <span class="keyword">case</span> <span class="string">'Sequential'</span>
+0500             raw(k).num = 9;
+0501     <span class="keyword">end</span>
+0502 <span class="keyword">end</span>
+0503 <span class="comment">%</span>
+0504 <span class="keyword">end</span>
+0505 <span class="comment">%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%bmColors</span>
+0506 <span class="comment">% Code and Implementation:</span>
+0507 <span class="comment">% Copyright (c) 2014 Stephen Cobeldick</span>
+0508 <span class="comment">% Color Values Only:</span>
+0509 <span class="comment">% Copyright (c) 2002 Cynthia Brewer, Mark Harrower, and The Pennsylvania State University.</span>
+0510 <span class="comment">%</span>
+0511 <span class="comment">% Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span>
+0512 <span class="comment">% you may not use this file except in compliance with the License.</span>
+0513 <span class="comment">% You may obtain a copy of the License at</span>
+0514 <span class="comment">%</span>
+0515 <span class="comment">% http://www.apache.org/licenses/LICENSE-2.0</span>
+0516 <span class="comment">%</span>
+0517 <span class="comment">% Unless required by applicable law or agreed to in writing, software</span>
+0518 <span class="comment">% distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span>
+0519 <span class="comment">% WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span>
+0520 <span class="comment">% See the License for the specific language governing permissions and limitations under the License.</span>
+0521 <span class="comment">%</span>
+0522 <span class="comment">% Redistribution and use in source and binary forms, with or without</span>
+0523 <span class="comment">% modification, are permitted provided that the following conditions are met:</span>
+0524 <span class="comment">%</span>
+0525 <span class="comment">% 1. Redistributions as source code must retain the above copyright notice, this</span>
+0526 <span class="comment">% list of conditions and the following disclaimer.</span>
+0527 <span class="comment">%</span>
+0528 <span class="comment">% 2. The end-user documentation included with the redistribution, if any, must</span>
+0529 <span class="comment">% include the following acknowledgment: &quot;This product includes color</span>
+0530 <span class="comment">% specifications and designs developed by Cynthia Brewer</span>
+0531 <span class="comment">% (http://colorbrewer.org/).&quot; Alternately, this acknowledgment may appear in the</span>
+0532 <span class="comment">% software itself, if and wherever such third-party acknowledgments normally appear.</span>
+0533 <span class="comment">%</span>
+0534 <span class="comment">% 4. The name &quot;ColorBrewer&quot; must not be used to endorse or promote products</span>
+0535 <span class="comment">% derived from this software without prior written permission. For written</span>
+0536 <span class="comment">% permission, please contact Cynthia Brewer at cbrewer@psu.edu.</span>
+0537 <span class="comment">%</span>
+0538 <span class="comment">% 5. Products derived from this software may not be called &quot;ColorBrewer&quot;, nor</span>
+0539 <span class="comment">% may &quot;ColorBrewer&quot; appear in their name, without prior written permission of Cynthia Brewer.</span>
+0540 <span class="comment">%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%license</span></pre></div>
+<hr><address>Generated on Mon 16-Nov-2026 15:02:01 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

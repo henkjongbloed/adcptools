@@ -1,0 +1,176 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of horizontal_positioning</title>
+  <meta name="keywords" content="horizontal_positioning">
+  <meta name="description" content="% Horizontal positioning">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../index.html">Home</a> &gt;  <a href="index.html">tutorial</a> &gt; horizontal_positioning.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../index.html"><img alt="<" border="0" src="../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for tutorial&nbsp;<img alt=">" border="0" src="../right.png"></a></td></tr></table>-->
+
+<h1>horizontal_positioning
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong>% Horizontal positioning</strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre class="comment">% Horizontal positioning
+ The horizontal position of the ADCP can be either fixed for moored
+ deployments or change as in vessel mounted deployments.</pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../matlabicon.gif)">
+</ul>
+This function is called by:
+<ul style="list-style-image:url(../matlabicon.gif)">
+<li><a href="publish_all_doc.html" class="code" title="function publish_all_doc(varargin)">publish_all_doc</a>	publishes all adcptools documentation</li></ul>
+<!-- crossreference -->
+
+
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre>0001 <span class="comment">%% Horizontal positioning</span>
+0002 <span class="comment">% The horizontal position of the ADCP can be either fixed for moored</span>
+0003 <span class="comment">% deployments or change as in vessel mounted deployments.</span>
+0004 
+0005 <span class="comment">%% Moored deployment</span>
+0006 
+0007 <span class="comment">%% Vessel mounted GPS positioning</span>
+0008 <span class="comment">% The horizontal position of the ADCP can be controlled by setting the</span>
+0009 <span class="comment">% &lt;matlab:doc('ADCP.horizontal_position_provider') horizontal_position_provider&gt;</span>
+0010 <span class="comment">% property in the &lt;matlab:doc('ADCP') ADCP&gt; object.</span>
+0011 
+0012 <span class="comment">%%</span>
+0013 mmbend.horizontal_position_provider
+0014 
+0015 <span class="comment">%%</span>
+0016 <span class="comment">% This property always contains objects of class</span>
+0017 <span class="comment">% &lt;matlab:doc('ADCPHorizontalPosition') ADCPHorizontalPosition&gt;. These</span>
+0018 <span class="comment">% objects specify the geographic location of the ADCP.</span>
+0019 <span class="comment">% In this case two horizontal position providers are given:</span>
+0020 <span class="comment">%</span>
+0021 <span class="comment">% # &lt;matlab:doc('rdi.ProjectedCoordinatesFromViseaExtern') rdi.ProjectedCoordinatesFromViseaExtern&gt;</span>
+0022 <span class="comment">% # &lt;matlab:doc('LatLonToUTM') LatLonToUTM&gt;</span>
+0023 <span class="comment">%</span>
+0024 <span class="comment">% The first one is rdi specific and directly reads projected coordinates</span>
+0025 <span class="comment">% (i.e. in x,y coordinates in m) from the Visea extern files.</span>
+0026 <span class="comment">% The second one transforms latitude,longitude coordinates to UTM</span>
+0027 <span class="comment">% geographic coordinates.</span>
+0028 <span class="comment">% The order of the objects in the property sets the priority for where the</span>
+0029 <span class="comment">% positioning data will come from. In this case, the projected coordinates</span>
+0030 <span class="comment">% from Visea files will be prioritized over  projected coordinates computed</span>
+0031 <span class="comment">% from lat,lon coordinates. To check which ones are being used we can used</span>
+0032 <span class="comment">% the</span>
+0033 <span class="comment">% &lt;matlab:doc('ADCPHorizontalPosition.has_data') has_data&gt; method:</span>
+0034 
+0035 <span class="comment">%%</span>
+0036 mmbend.horizontal_position_provider.has_data(mmbend)
+0037 
+0038 <span class="comment">%%</span>
+0039 <span class="comment">% The first object returns false, the second true. This means that there</span>
+0040 <span class="comment">% are no coordinates available from the Visea extern files, so the</span>
+0041 <span class="comment">% projected coordinates are computed from lat,lon coordinates.</span>
+0042 <span class="comment">% Let's take a closer look at the</span>
+0043 <span class="comment">% &lt;matlab:doc('LatLonToUTM') LatLonToUTM&gt; object:</span>
+0044 
+0045 <span class="comment">%%</span>
+0046 mmbend.horizontal_position_provider(2)
+0047 
+0048 <span class="comment">%%</span>
+0049 <span class="comment">% Particularly interesting is the</span>
+0050 <span class="comment">%  &lt;matlab:doc('LatLonToUTM.ll_provider') ll_provider property:&gt;</span>
+0051 
+0052 <span class="comment">%%</span>
+0053 mmbend.horizontal_position_provider(2).ll_provider
+0054 
+0055 <span class="comment">%%</span>
+0056 <span class="comment">% This property is an array of</span>
+0057 <span class="comment">% &lt;matlab:doc('LatLonProvider') LatLonProvider&gt; objects that provide the</span>
+0058 <span class="comment">% geographical coordinates from different sources. We can again use the</span>
+0059 <span class="comment">% &lt;matlab:doc('LatLonProvider.has_data') has_data&gt; method to check which</span>
+0060 <span class="comment">% &lt;matlab:doc('LatLonProvider') LatLonProvider&gt; object is providing the</span>
+0061 <span class="comment">% coordinates:</span>
+0062 
+0063 <span class="comment">%%</span>
+0064 mmbend.horizontal_position_provider(2).ll_provider.has_data(mmbend)
+0065 
+0066 <span class="comment">%%</span>
+0067 <span class="comment">% Two objects can provide geographical data, the second and the fifth.</span>
+0068 <span class="comment">% Since the order of the object is again indicating priority, the second</span>
+0069 <span class="comment">% object will used to provide the geographic coordinates. If we want to use</span>
+0070 <span class="comment">% the fifth, we can change the order of the objects in the</span>
+0071 <span class="comment">% &lt;matlab:doc('LatLonToUTM.ll_provider') ll_provider&gt; property.</span>
+0072 <span class="comment">% Let's look at the second &lt;matlab:doc('LatLonProvider') LatLonProvider&gt;</span>
+0073 <span class="comment">% object:</span>
+0074 
+0075 <span class="comment">%%</span>
+0076 mmbend.horizontal_position_provider(2).ll_provider(2)
+0077 
+0078 <span class="comment">%%</span>
+0079 <span class="comment">% This is a &lt;matlab:doc('rdi.LatLonNfilesGGA') rdi.LatLonNfilesGGA&gt; object that</span>
+0080 <span class="comment">% retrieves the coordinates from the NMEA GGA strings in the navigation</span>
+0081 <span class="comment">% files (n.000 or .GPS files). Let's plot the track of the ADCP:</span>
+0082 
+0083 <span class="comment">%%</span>
+0084 figure
+0085 mmbend.plot_track(<span class="string">'.-'</span>)
+0086 set(gca,<span class="string">'xlim'</span>, 1.0e+05 *[4.2847    4.2859]) <span class="comment">% zoom-in to part of the track</span>
+0087 
+0088 <span class="comment">%% Changing the source of geographic coordinates</span>
+0089 <span class="comment">% The geographic coordinates provided by the</span>
+0090 <span class="comment">% &lt;matlab:doc('rdi.LatLonNfilesGGA') rdi.LatLonNfilesGGA&gt; object are converted to</span>
+0091 <span class="comment">% UTM coordinates by the</span>
+0092 <span class="comment">% &lt;matlab:doc('LatLonToUTM') LatLonToUTM&gt; object.</span>
+0093 <span class="comment">% Suppose we want to change the source of the geopgraphic coordinates we</span>
+0094 <span class="comment">% can do so by changing the</span>
+0095 <span class="comment">% &lt;matlab:doc('LatLonToUTM.ll_provider') ll_provider&gt; property</span>
+0096 <span class="comment">% of the &lt;matlab:doc('LatLonToUTM') LatLonToUTM&gt; object:</span>
+0097 
+0098 <span class="comment">%%</span>
+0099 mmbend.horizontal_position_provider(2).ll_provider = rdi.LatLonGGA;
+0100 mmbend.horizontal_position_provider(2).ll_provider
+0101 
+0102 <span class="comment">%%</span>
+0103 <span class="comment">% We now set the</span>
+0104 <span class="comment">% &lt;matlab:doc('LatLonToUTM.ll_provider') ll_provider&gt;  property</span>
+0105 <span class="comment">% to a &lt;matlab:doc('rdi.LatLonGGA') rdi.LatLonGGA&gt; object. This reads the</span>
+0106 <span class="comment">% coordinates from the NMEA GGA strings stored in the PD0 binary files.</span>
+0107 <span class="comment">% Let's plot again the track to see the difference</span>
+0108 hold on
+0109 mmbend.plot_track(<span class="string">'x-'</span>)
+0110 set(gca,<span class="string">'xlim'</span>, 1.0e+05 *[4.2847    4.2859]) <span class="comment">% zoom-in to part of the track</span>
+0111 legend(<span class="string">'N-files'</span>,<span class="string">'PD0 file'</span>)
+0112 
+0113 <span class="comment">%%</span>
+0114 <span class="comment">% We can clearly see that the coordinates are different for the two</span>
+0115 <span class="comment">% sources. The PD0 stored coordinates have a problem (jumps in coordinates)</span>
+0116 <span class="comment">% related to a buffering problem in an old version of the WinRiver</span>
+0117 <span class="comment">% software. This problem is not present in the N-files based coordinates so</span>
+0118 <span class="comment">% we will set it back to N-files as the source:</span>
+0119 
+0120 <span class="comment">%%</span>
+0121 mmbend.horizontal_position_provider(2).ll_provider = rdi.LatLonNfilesGGA;
+0122 mmbend.horizontal_position_provider(2).ll_provider
+0123 
+0124 <span class="comment">%% Changing projection</span>
+0125 
+0126 
+0127 <span class="comment">%% Customizing horizontal positioning</span></pre></div>
+<hr><address>Generated on Mon 16-Nov-2026 15:02:01 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

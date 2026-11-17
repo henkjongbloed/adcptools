@@ -1,0 +1,331 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of readTfiles</title>
+  <meta name="keywords" content="readTfiles">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../index.html">Home</a> &gt;  <a href="index.html">+rdi</a> &gt; readTfiles.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../index.html"><img alt="<" border="0" src="../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for +rdi&nbsp;<img alt=">" border="0" src="../right.png"></a></td></tr></table>-->
+
+<h1>readTfiles
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong>function out = readTfiles(adcp,filenames) </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../matlabicon.gif)">
+</ul>
+This function is called by:
+<ul style="list-style-image:url(../matlabicon.gif)">
+</ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<ul style="list-style-image:url(../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function out=initvars(out,init_sect,nrows)</a></li><li><a href="#_sub2" class="code">function out=trimvars(out,lastens)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre>0001 <a name="_sub0" href="#_subfunctions" class="code">function out = readTfiles(adcp,filenames)</a>
+0002 <span class="comment">%</span>
+0003 <span class="comment">%</span>
+0004 
+0005 <span class="comment">%    Copyright 2013 Bart Vermeulen</span>
+0006 <span class="comment">%</span>
+0007 <span class="comment">%    This file is part of ADCPTools.</span>
+0008 <span class="comment">%</span>
+0009 <span class="comment">%    ADCPTools is free software: you can redistribute it and/or modify</span>
+0010 <span class="comment">%    it under the terms of the GNU General Public License as published by</span>
+0011 <span class="comment">%    the Free Software Foundation, either version 3 of the License, or</span>
+0012 <span class="comment">%    (at your option) any later version.</span>
+0013 <span class="comment">%</span>
+0014 <span class="comment">%    ADCPTools is distributed in the hope that it will be useful,</span>
+0015 <span class="comment">%    but WITHOUT ANY WARRANTY; without even the implied warranty of</span>
+0016 <span class="comment">%    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the</span>
+0017 <span class="comment">%    GNU General Public License for more details.</span>
+0018 <span class="comment">%</span>
+0019 <span class="comment">%    You should have received a copy of the GNU General Public License</span>
+0020 <span class="comment">%    along with ADCPTools.  If not, see &lt;http://www.gnu.org/licenses/&gt;.</span>
+0021 
+0022 
+0023 
+0024 
+0025 <span class="comment">%% parse input</span>
+0026 inp=inputParser;     <span class="comment">% Create an object of the InputParser class</span>
+0027 inp.addRequired(<span class="string">'adcp'</span>,@isstruct);                                       <span class="comment">% Add required input inadcp</span>
+0028 inp.addRequired(<span class="string">'filenames'</span>,@(x) (iscellstr(x) | ischar(x)));           <span class="comment">% Add the required variable 'mmeafilename' and check for right format</span>
+0029 inp.parse(adcp,filenames);                                            <span class="comment">% Parse input</span>
+0030 <span class="keyword">if</span> ischar(filenames)
+0031     filenames=cellstr(filenames);                                    <span class="comment">% Change character array to cell</span>
+0032 <span class="keyword">end</span>
+0033 
+0034 
+0035 
+0036 clear inp
+0037 
+0038 <span class="comment">%% read data</span>
+0039 <span class="comment">% Initialize some variables</span>
+0040 nFiles=numel(filenames);
+0041 out=struct();
+0042 
+0043 <span class="comment">% File header</span>
+0044 out.note1=cell(1,nFiles);
+0045 out.note2=cell(1,nFiles);
+0046 out.depthCellLength=nan(1,nFiles);
+0047 out.blanking=nan(1,nFiles);
+0048 out.adcpDepth=nan(1,nFiles);
+0049 out.nbins=nan(1,nFiles);
+0050 out.pingsperens=nan(1,nFiles);
+0051 out.timeperens=nan(1,nFiles);
+0052 out.profilingMode=nan(1,nFiles);
+0053 
+0054 
+0055 out = <a href="#_sub1" class="code" title="subfunction out=initvars(out,init_sect,nrows)">initvars</a>(out, 100);
+0056 
+0057 
+0058 csect=1;
+0059 lastens=csect;
+0060 <span class="keyword">for</span> cf=1:numel(filenames)
+0061     fid=fopen(filenames{cf});
+0062     assert(fid~=-1);
+0063     out.note1{cf}=fgetl(fid);
+0064     out.note2{cf}=fgetl(fid);
+0065     [dat,cnt]=fscanf(fid,<span class="string">'%d'</span>,7);
+0066     <span class="keyword">if</span> (7 == cnt)
+0067         out.depthCellLength(cf)=dat(1);
+0068         out.blanking(cf)=dat(2);
+0069         out.adcpDepth(cf)=dat(3);
+0070         out.nbins(cf)=dat(4);
+0071         out.pingsperens(cf)=dat(5);
+0072         out.timeperens(cf)=dat(6);
+0073         out.profilingMode(cf)=dat(7);
+0074         <span class="keyword">while</span> ~(feof(fid))
+0075             <span class="keyword">if</span> csect &gt; numel(out.pitch)
+0076                 out = <a href="#_sub1" class="code" title="subfunction out=initvars(out,init_sect,nrows)">initvars</a>(out, csect * 2,nrows);
+0077             <span class="keyword">end</span>
+0078             dat=fscanf(fid,<span class="string">'%d'</span>,9);
+0079             <span class="keyword">if</span> feof(fid), <span class="keyword">break</span>, <span class="keyword">end</span>
+0080             out.timeV(csect,:)=dat(1:6);
+0081             out.timeV(csect,6)=out.timeV(csect,6)+dat(7)/100;
+0082             out.segNum(csect)=dat(8);
+0083             out.ensInSeg(csect)=dat(9);
+0084             dat=fscanf(fid,<span class="string">'%f'</span>,4);
+0085             out.pitch(csect)=dat(1);
+0086             out.roll(csect)=dat(2);
+0087             out.corrHead(csect)=dat(3);
+0088             out.adcpTemp(csect)=dat(4);
+0089             dat=fscanf(fid,<span class="string">'%f'</span>,12);
+0090             out.btvel(:,csect)=dat(1:4)';
+0091             out.gpsvel(:,csect)=dat(5:8)';
+0092             out.depth(:,csect)=dat(9:12)';
+0093             dat=fscanf(fid,<span class="string">'%f'</span>,5);
+0094             out.elapsDist(csect)=dat(1);
+0095             out.elapsTime(csect)=dat(2);
+0096             out.distNorth(csect)=dat(3);
+0097             out.distEast(csect)=dat(4);
+0098             out.distGood(csect)=dat(5);
+0099             dat=fscanf(fid,<span class="string">'%f'</span>,5);
+0100             out.lat(csect)=dat(1);
+0101             out.long(csect)=dat(2);
+0102             dat=fscanf(fid,<span class="string">'%f'</span>,9);
+0103             out.qmid(csect)=dat(1);
+0104             out.qtop(csect)=dat(2);
+0105             out.qbot(csect)=dat(3);
+0106             out.qstart(csect)=dat(4);
+0107             out.distStart(csect)=dat(5);
+0108             out.qend(csect)=dat(6);
+0109             out.distEnd(csect)=dat(7);
+0110             out.startDepthMid(csect)=dat(8);
+0111             out.endDepthMid(csect)=dat(9);
+0112             dat=textscan(fid,<span class="string">'%d %s %s %s %f %f'</span>,1);
+0113             nrows=dat{1};
+0114             out.lengthUnit(csect)=dat{2};
+0115             out.velRef(csect)=dat(3);
+0116             out.intensityUnit(csect)=dat(4);
+0117             out.intensityScFact(csect)=dat{5};
+0118             out.soundAbsorbtion(csect)=dat{6};
+0119             dat=textscan(fid,<span class="string">'%f %f %f %f %f %f %f %f %f %f %f %f %f'</span>,nrows);
+0120             <span class="keyword">if</span> isfield(out,<span class="string">'veldepth'</span>) &amp;&amp; nrows &gt; size(out.veldepth,1)
+0121                 pad=nan(nrows-size(out.veldepth,1),size(out.veldepth,2));
+0122                 out.veldepth=cat(1,out.veldepth,pad);
+0123                 out.velmag=cat(1,out.velmag,pad);
+0124                 out.veldir=cat(1,out.veldir,pad);
+0125                 out.pgood=cat(1,out.pgood,pad);
+0126                 out.Q=cat(1,out.Q,pad);
+0127                 pad=nan([size(pad) 4]);
+0128                 out.vel=cat(1,out.vel,pad);
+0129                 out.echo=cat(1,out.echo,pad);
+0130             <span class="keyword">end</span> <span class="comment">% isfield out</span>
+0131             out.veldepth(1:nrows,csect)=dat{1};
+0132             out.velmag(1:nrows,csect)=dat{2};
+0133             out.veldir(1:nrows,csect)=dat{3};
+0134             out.vel(1:nrows,csect,:)=cat(3,dat{4},dat{5},dat{6},dat{7});
+0135             out.echo(1:nrows,csect,:)=cat(3,dat{8},dat{9},dat{10},dat{11});
+0136             out.pgood(1:nrows,csect)=dat{12};
+0137             out.Q(1:nrows,csect)=dat{13};
+0138             csect=csect+1;
+0139         <span class="keyword">end</span> <span class="comment">% while ~feof</span>
+0140     <span class="keyword">end</span> <span class="comment">% if cnt == 7</span>
+0141     fclose(fid);
+0142     out.filenumber(lastens:csect-1)=cf;
+0143     lastens=csect;
+0144 <span class="keyword">end</span>
+0145 
+0146 out = <a href="#_sub2" class="code" title="subfunction out=trimvars(out,lastens)">trimvars</a>(out, lastens);
+0147 
+0148 <span class="comment">%% Try to align data if number of ensembles don't match based on time vector</span>
+0149 <span class="keyword">if</span> (isfield(out,<span class="string">'ensInSeg'</span>))
+0150     nens=numel(adcp.ensnum);
+0151     <span class="keyword">if</span> csect-1~=nens &amp;&amp; all(out.ensInSeg==1)
+0152         time1=datenum(adcp.timeV);
+0153         timeV=out.timeV;
+0154         <span class="keyword">if</span> timeV(1,1)&lt;50
+0155             timeV(:,1)=timeV(:,1)+2000; 
+0156         <span class="keyword">else</span> 
+0157             timeV(:,1)=timeV(:,1)+1900; 
+0158         <span class="keyword">end</span>
+0159         time2=datenum(timeV);
+0160         [~, i1, i2]=intersect(time1,time2);
+0161         <span class="keyword">if</span> isempty(i1)
+0162             warning(<span class="string">'readTfiles:noTimeOverlap'</span>,<span class="string">'Could not find time overlap between transect file and raw ADCP file'</span>)
+0163             <span class="keyword">return</span>;
+0164         <span class="keyword">end</span>
+0165         out2=out;
+0166         out.timeV=nan(nens,6);
+0167         out.timeV(i1,:)=out2.timeV(i2,:);
+0168         allfields=fields(out);
+0169         dim1flds=[11:16 20:35 39 40 48];
+0170         <span class="keyword">for</span> cfld=dim1flds
+0171             out.(allfields{cfld})=nan(1,nens);
+0172             out.(allfields{cfld})(i1)=out2.(allfields{cfld})(i2);
+0173         <span class="keyword">end</span>
+0174         cell1fld=36:38;
+0175         <span class="keyword">for</span> cfld=cell1fld
+0176             out.(allfields{cfld})=cell(1,nens);
+0177             out.(allfields{cfld})(i1)=out2.(allfields{cfld})(i2);
+0178         <span class="keyword">end</span>
+0179         dim2flds=[17:19 41:43 46 47];
+0180         <span class="keyword">for</span> cfld=dim2flds
+0181             out.(allfields{cfld})=nan(size(out2.(allfields{cfld}),1),nens);
+0182             out.(allfields{cfld})(:,i1)=out2.(allfields{cfld})(:,i2);
+0183         <span class="keyword">end</span>
+0184         dim3flds=[44 45];
+0185         <span class="keyword">for</span> cfld=dim3flds
+0186             out.(allfields{cfld})=nan(size(out2.(allfields{cfld}),1),nens,size(out2.(allfields{cfld}),3));
+0187             out.(allfields{cfld})(:,i1,:)=out2.(allfields{cfld})(:,i2,:);
+0188         <span class="keyword">end</span>
+0189     <span class="keyword">end</span>
+0190 <span class="keyword">end</span> <span class="comment">% if ~ isemty out.ensInSeg</span>
+0191 <span class="keyword">end</span>
+0192 
+0193 <a name="_sub1" href="#_subfunctions" class="code">function out=initvars(out,init_sect,nrows)</a>
+0194 
+0195 <span class="keyword">if</span> nargin &lt; 3
+0196     nrows = 1;
+0197 <span class="keyword">end</span>
+0198 <span class="comment">% initialize variables</span>
+0199 out.timeV(init_sect,6)=nan;
+0200 out.segNum(init_sect)=nan;
+0201 out.ensInSeg(init_sect)=nan;
+0202 out.pitch(init_sect)=nan;
+0203 out.roll(init_sect)=nan;
+0204 out.corrHead(init_sect)=nan;
+0205 out.adcpTemp(init_sect)=nan;
+0206 out.btvel(4,init_sect)=nan;
+0207 out.gpsvel(4,init_sect)=nan;
+0208 out.depth(4,init_sect)=nan;
+0209 out.elapsDist(init_sect)=nan;
+0210 out.elapsTime(init_sect)=nan;
+0211 out.distNorth(init_sect)=nan;
+0212 out.distEast(init_sect)=nan;
+0213 out.distGood(init_sect)=nan;
+0214 out.lat(init_sect)=nan;
+0215 out.long(init_sect)=nan;
+0216 out.qmid(init_sect)=nan;
+0217 out.qtop(init_sect)=nan;
+0218 out.qbot(init_sect)=nan;
+0219 out.qstart(init_sect)=nan;
+0220 out.distStart(init_sect)=nan;
+0221 out.qend(init_sect)=nan;
+0222 out.distEnd(init_sect)=nan;
+0223 out.startDepthMid(init_sect)=nan;
+0224 out.endDepthMid(init_sect)=nan;
+0225 out.lengthUnit(init_sect)={[]};
+0226 out.velRef(init_sect)={[]};
+0227 out.intensityUnit(init_sect)={[]};
+0228 out.intensityScFact(init_sect)=nan;
+0229 out.soundAbsorbtion(init_sect)=nan;
+0230 
+0231 out.veldepth(nrows,init_sect)=nan;
+0232 out.velmag(nrows,init_sect)=nan;
+0233 out.veldir(nrows,init_sect)=nan;
+0234 out.vel(nrows,init_sect,4)=nan;
+0235 out.echo(nrows,init_sect,4)=nan;
+0236 out.pgood(nrows,init_sect)=nan;
+0237 out.Q(nrows,init_sect)=nan;
+0238 <span class="keyword">end</span>
+0239 
+0240 <a name="_sub2" href="#_subfunctions" class="code">function out=trimvars(out,lastens)</a>
+0241 
+0242 <span class="comment">% initialize variables</span>
+0243 out.timeV(lastens:<span class="keyword">end</span>,:)=[];
+0244 out.segNum(lastens:end)=[];
+0245 out.ensInSeg(lastens:end)=[];
+0246 out.pitch(lastens:end)=[];
+0247 out.roll(lastens:end)=[];
+0248 out.corrHead(lastens:end)=[];
+0249 out.adcpTemp(lastens:end)=[];
+0250 out.btvel(:,lastens:end)=[];
+0251 out.gpsvel(:,lastens:end)=[];
+0252 out.depth(:,lastens:end)=[];
+0253 out.elapsDist(lastens:end)=[];
+0254 out.elapsTime(lastens:end)=[];
+0255 out.distNorth(lastens:end)=[];
+0256 out.distEast(lastens:end)=[];
+0257 out.distGood(lastens:end)=[];
+0258 out.lat(lastens:end)=[];
+0259 out.long(lastens:end)=[];
+0260 out.qmid(lastens:end)=[];
+0261 out.qtop(lastens:end)=[];
+0262 out.qbot(lastens:end)=[];
+0263 out.qstart(lastens:end)=[];
+0264 out.distStart(lastens:end)=[];
+0265 out.qend(lastens:end)=[];
+0266 out.distEnd(lastens:end)=[];
+0267 out.startDepthMid(lastens:end)=[];
+0268 out.endDepthMid(lastens:end)=[];
+0269 out.lengthUnit(lastens:end)=[];
+0270 out.velRef(lastens:end)=[];
+0271 out.intensityUnit(lastens:end)=[];
+0272 out.intensityScFact(lastens:end)=[];
+0273 out.soundAbsorbtion(lastens:end)=[];
+0274 
+0275 out.veldepth(:,lastens:end)=[];
+0276 out.velmag(:,lastens:end)=[];
+0277 out.veldir(:,lastens:end)=[];
+0278 out.vel(:,lastens:<span class="keyword">end</span>,:)=[];
+0279 out.echo(:,lastens:<span class="keyword">end</span>,:)=[];
+0280 out.pgood(:,lastens:end)=[];
+0281 out.Q(:,lastens:end)=[];
+0282 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Mon 16-Nov-2026 15:02:01 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

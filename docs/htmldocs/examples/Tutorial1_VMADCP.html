@@ -1,0 +1,93 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of Tutorial1_VMADCP</title>
+  <meta name="keywords" content="Tutorial1_VMADCP">
+  <meta name="description" content="% ADCPtools Tutorial 1: Construct and inspect a VMADCP object">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../index.html">Home</a> &gt;  <a href="index.html">examples</a> &gt; Tutorial1_VMADCP.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../index.html"><img alt="<" border="0" src="../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for examples&nbsp;<img alt=">" border="0" src="../right.png"></a></td></tr></table>-->
+
+<h1>Tutorial1_VMADCP
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong>% ADCPtools Tutorial 1: Construct and inspect a VMADCP object</strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre class="comment">% ADCPtools Tutorial 1: Construct and inspect a VMADCP object</pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../matlabicon.gif)">
+</ul>
+This function is called by:
+<ul style="list-style-image:url(../matlabicon.gif)">
+</ul>
+<!-- crossreference -->
+
+
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre>0001 <span class="comment">%% ADCPtools Tutorial 1: Construct and inspect a VMADCP object</span>
+0002 
+0003 <span class="comment">%% Path</span>
+0004 <span class="comment">% First, we set up the path structure. Set your current working folder to</span>
+0005 <span class="comment">% path_to_acptools/doc/tutorial.</span>
+0006 
+0007 toolboxRoot = &quot;path_to_adcptools&quot;; <span class="comment">%provide this path yourself.</span>
+0008 toolboxRoot = &quot;C:\Users\jongb013\Documents\PHD\2-Programming\Tools\adcptools&quot;;
+0009 
+0010 <span class="comment">% For this tutorial, we will use data obtained on the river Mahakam, close</span>
+0011 <span class="comment">% to the village of Muaramuntai on Borneo, Indonesia.</span>
+0012 sampleDataDirectory = fullfile(toolboxRoot, <span class="string">'doc'</span>, <span class="string">'sample_data'</span>, <span class="keyword">...</span>
+0013     <span class="string">'rdi_muara_muntai_bend'</span>);
+0014 
+0015 assert(isfolder(sampleDataDirectory), <span class="keyword">...</span>
+0016     &quot;ADCPtools:ExampleDataMissing&quot;, <span class="keyword">...</span>
+0017     &quot;The bundled sample data folder was not found: <span class="comment">%s&quot;, sampleDataDirectory)</span>
+0018 
+0019 <span class="comment">% Make the toolbox available for this MATLAB session. Do not use genpath:</span>
+0020 <span class="comment">% external dependencies are loaded by ADCPtools only when they are required.</span>
+0021 addpath(toolboxRoot)
+0022 
+0023 <span class="comment">%% 1. Read raw RDI/WinRiver files</span>
+0024 <span class="comment">% The deployment prefix 'trans' selects all matching raw and navigation files.</span>
+0025 rawDeployment = rdi.readDeployment(<span class="string">'trans'</span>, sampleDataDirectory);
+0026 
+0027 <span class="comment">%% 2. Create the vessel-mounted ADCP object</span>
+0028 adcp = rdi.VMADCP(rawDeployment);
+0029 
+0030 fprintf(&quot;Loaded <span class="comment">%d ensembles \n&quot;, adcp.nensembles)</span>
+0031 
+0032 <span class="comment">%% 3. Perform an initial quality inspection</span>
+0033 <span class="comment">% Review these plots before continuing with positioning, filtering, or solving.</span>
+0034 figure(<span class="string">'Name'</span>, <span class="string">'ADCP orientation'</span>)
+0035 adcp.plot_orientations
+0036 
+0037 figure(<span class="string">'Name'</span>, <span class="string">'Ship track'</span>)
+0038 adcp.plot_track
+0039 
+0040 figure(<span class="string">'Name'</span>, <span class="string">'Depth-averaged velocity (zoom in to view quivers)'</span>)
+0041 adcp.plot_track_velocity
+0042 
+0043 figure(<span class="string">'Name'</span>, <span class="string">'Velocity profiles'</span>)
+0044 adcp.plot_velocity
+0045 
+0046 <span class="comment">% Next: open the longer MATLAB tutorials with open_adcptools_documentation.</span></pre></div>
+<hr><address>Generated on Mon 16-Nov-2026 15:02:01 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

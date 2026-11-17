@@ -1,0 +1,109 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of transect_mesh_construction</title>
+  <meta name="keywords" content="transect_mesh_construction">
+  <meta name="description" content="% Mesh creation for repeat transect data processing">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../index.html">Home</a> &gt;  <a href="index.html">tutorial</a> &gt; transect_mesh_construction.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../index.html"><img alt="<" border="0" src="../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for tutorial&nbsp;<img alt=">" border="0" src="../right.png"></a></td></tr></table>-->
+
+<h1>transect_mesh_construction
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong>% Mesh creation for repeat transect data processing</strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre class="comment">% Mesh creation for repeat transect data processing</pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../matlabicon.gif)">
+</ul>
+This function is called by:
+<ul style="list-style-image:url(../matlabicon.gif)">
+<li><a href="publish_all_doc.html" class="code" title="function publish_all_doc(varargin)">publish_all_doc</a>	publishes all adcptools documentation</li></ul>
+<!-- crossreference -->
+
+
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre>0001 <span class="comment">%% Mesh creation for repeat transect data processing</span>
+0002 
+0003 <span class="comment">%%</span>
+0004 <span class="comment">% The next step in the processing of ADCP data is the creation of a mesh on</span>
+0005 <span class="comment">% which we will eventually solve the velocity. The mesh that we will create</span>
+0006 <span class="comment">% is a so-called sigma-zeta mesh. It is a kind of hybrid between a zeta</span>
+0007 <span class="comment">% mesh, in which vertical cells all have equal size and a sigma mesh where</span>
+0008 <span class="comment">% the number of cells is everywhere the same. The mesh is implementend in</span>
+0009 <span class="comment">% the &lt;matlab:doc('SigmaZetaMesh') SigmaZetaMesh&gt; class, which can be</span>
+0010 <span class="comment">% constructed with a</span>
+0011 <span class="comment">% &lt;matlab:doc('SigmaZetaMeshGenerator') SigmaZetaMeshGenerator&gt;. In this</span>
+0012 <span class="comment">% case we will use the</span>
+0013 <span class="comment">% &lt;matlab:doc('SigmaZetaMeshFromVMADCP') SigmaZetaMeshFromVMADCP&gt; class.</span>
+0014 <span class="comment">% The class needs objects of the following classes</span>
+0015 <span class="comment">%%</span>
+0016 <span class="comment">%</span>
+0017 <span class="comment">% * &lt;matlab:doc('VMADCP') VMADCP&gt;: to provide details about the flow</span>
+0018 <span class="comment">% measurements</span>
+0019 <span class="comment">% * &lt;matlab:doc('Bathymetry') Bathymetry&gt;: to know the bed position</span>
+0020 <span class="comment">% * &lt;matlab:doc('EnsembleFilter') EnsembleFilter&gt;: to know which data to</span>
+0021 <span class="comment">% include</span>
+0022 <span class="comment">% * &lt;matlab:doc('XSection') Xsection&gt;: for the definition of a cross</span>
+0023 <span class="comment">% section.</span>
+0024 
+0025 <span class="comment">%% Mesh constructor creation</span>
+0026 <span class="comment">% We first construct the mesh generator object:</span>
+0027 mesh_gen = SigmaZetaMeshFromVMADCP(mmbend, ef, xs, B)
+0028 
+0029 <span class="comment">%%</span>
+0030 <span class="comment">% We get one generator for each cross-section. Some properties of the mesh</span>
+0031 <span class="comment">% generator are useful to consider:</span>
+0032 <span class="comment">%%</span>
+0033 <span class="comment">%</span>
+0034 <span class="comment">% * _deltan_: lateral resolution of the mesh</span>
+0035 <span class="comment">% * _deltaz_: vertical resolution of the mesh</span>
+0036 <span class="comment">% * _water_level_: defines water level</span>
+0037 <span class="comment">% * _time_: time for which mesh is to be generated</span>
+0038 <span class="comment">%</span>
+0039 <span class="comment">%%</span>
+0040 <span class="comment">% The first two properties are quite straightforward, but the last two</span>
+0041 <span class="comment">% might need some explanation. The water_level property is important</span>
+0042 <span class="comment">% particularly when dealing with situations in which water level variations</span>
+0043 <span class="comment">% are significant during the measurements. In this case, also the time for</span>
+0044 <span class="comment">% which the mesh should be generated is important, since it sets the water</span>
+0045 <span class="comment">% level for which it will be generated.</span>
+0046 
+0047 <span class="comment">%% Generate the meshes</span>
+0048 <span class="comment">% We can now generat the mesh</span>
+0049 mesh = mesh_gen.get_mesh();
+0050 
+0051 <span class="comment">%%</span>
+0052 <span class="comment">% Seven meshes were generated, one for each cross-section. We can visualize</span>
+0053 <span class="comment">% the meshes.</span>
+0054 figure
+0055 mesh.plot
+0056 
+0057 <span class="comment">%%</span>
+0058 <span class="comment">% we can also visualize the meshes in 3D:</span>
+0059 figure
+0060 B.plot
+0061 hold on
+0062 mesh.plot3</pre></div>
+<hr><address>Generated on Mon 16-Nov-2026 15:02:01 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

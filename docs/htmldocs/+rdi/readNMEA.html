@@ -1,0 +1,156 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of readNMEA</title>
+  <meta name="keywords" content="readNMEA">
+  <meta name="description" content="readNMEA(filenames) Reads in data from nmea text files">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../index.html">Home</a> &gt;  <a href="index.html">+rdi</a> &gt; readNMEA.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../index.html"><img alt="<" border="0" src="../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for +rdi&nbsp;<img alt=">" border="0" src="../right.png"></a></td></tr></table>-->
+
+<h1>readNMEA
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong>readNMEA(filenames) Reads in data from nmea text files</strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong>function NMEA=readNMEA(infiles) </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre class="comment">readNMEA(filenames) Reads in data from nmea text files
+   
+   NMEAstruct=readNMEA(filenames)Reads NMEA data from files given in the
+       charachter array or cell of strings filenames and returns a 
+       Nfiles x 1 data structure containing one structure for each NMEA 
+       message encountered. For description of the several NMEA messages 
+       refer to the corresponding reading functions (i.e. for a $_GGA 
+       message refer to the help of readGGA.
+
+   readNMEA supports the following messages:
+       $RDENS    : RDI proprietary message containing ensemble number and 
+                   pc-time. Read by readRDENS
+       $PSAT,GBS : CSI proprietary message containing error estimates of
+       $PSAT,HPR : CSI proprietary message containing heading pitch and
+                   roll. Read by readHPR
+       $__GGA    : Position information. Read by readGGA
+                   GPS position. Read by readGBS
+       $__GLL    : Position information. Read by readGLL
+       $__GSA    : Dilution of Precision (DOP) and active satellite
+                   information. Read by readGSA
+       $__DBT    : Depth below transducer. Read by readDBT
+       $__DBS    : Depth below surface. Read by readDBS
+       $__ZDA    : Date and time information. Read by readZDA
+       $__RMC    : Recommended minimum specific GPS data. Read by readRMC
+       $__HDT    : Heading. Read by readHDT
+
+   Author: Bart Vermeulen
+   Last edit: 21-12-2009</pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../matlabicon.gif)">
+</ul>
+This function is called by:
+<ul style="list-style-image:url(../matlabicon.gif)">
+</ul>
+<!-- crossreference -->
+
+
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre>0001 <a name="_sub0" href="#_subfunctions" class="code">function NMEA=readNMEA(infiles)</a>
+0002 <span class="comment">%readNMEA(filenames) Reads in data from nmea text files</span>
+0003 <span class="comment">%</span>
+0004 <span class="comment">%   NMEAstruct=readNMEA(filenames)Reads NMEA data from files given in the</span>
+0005 <span class="comment">%       charachter array or cell of strings filenames and returns a</span>
+0006 <span class="comment">%       Nfiles x 1 data structure containing one structure for each NMEA</span>
+0007 <span class="comment">%       message encountered. For description of the several NMEA messages</span>
+0008 <span class="comment">%       refer to the corresponding reading functions (i.e. for a $_GGA</span>
+0009 <span class="comment">%       message refer to the help of readGGA.</span>
+0010 <span class="comment">%</span>
+0011 <span class="comment">%   readNMEA supports the following messages:</span>
+0012 <span class="comment">%       $RDENS    : RDI proprietary message containing ensemble number and</span>
+0013 <span class="comment">%                   pc-time. Read by readRDENS</span>
+0014 <span class="comment">%       $PSAT,GBS : CSI proprietary message containing error estimates of</span>
+0015 <span class="comment">%       $PSAT,HPR : CSI proprietary message containing heading pitch and</span>
+0016 <span class="comment">%                   roll. Read by readHPR</span>
+0017 <span class="comment">%       $__GGA    : Position information. Read by readGGA</span>
+0018 <span class="comment">%                   GPS position. Read by readGBS</span>
+0019 <span class="comment">%       $__GLL    : Position information. Read by readGLL</span>
+0020 <span class="comment">%       $__GSA    : Dilution of Precision (DOP) and active satellite</span>
+0021 <span class="comment">%                   information. Read by readGSA</span>
+0022 <span class="comment">%       $__DBT    : Depth below transducer. Read by readDBT</span>
+0023 <span class="comment">%       $__DBS    : Depth below surface. Read by readDBS</span>
+0024 <span class="comment">%       $__ZDA    : Date and time information. Read by readZDA</span>
+0025 <span class="comment">%       $__RMC    : Recommended minimum specific GPS data. Read by readRMC</span>
+0026 <span class="comment">%       $__HDT    : Heading. Read by readHDT</span>
+0027 <span class="comment">%</span>
+0028 <span class="comment">%   Author: Bart Vermeulen</span>
+0029 <span class="comment">%   Last edit: 21-12-2009</span>
+0030 
+0031 <span class="comment">%    Copyright 2009 Bart Vermeulen</span>
+0032 <span class="comment">%</span>
+0033 <span class="comment">%    This file is part of ADCPTools.</span>
+0034 <span class="comment">%</span>
+0035 <span class="comment">%    ADCPTools is free software: you can redistribute it and/or modify</span>
+0036 <span class="comment">%    it under the terms of the GNU General Public License as published by</span>
+0037 <span class="comment">%    the Free Software Foundation, either version 3 of the License, or</span>
+0038 <span class="comment">%    (at your option) any later version.</span>
+0039 <span class="comment">%</span>
+0040 <span class="comment">%    ADCPTools is distributed in the hope that it will be useful,</span>
+0041 <span class="comment">%    but WITHOUT ANY WARRANTY; without even the implied warranty of</span>
+0042 <span class="comment">%    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the</span>
+0043 <span class="comment">%    GNU General Public License for more details.</span>
+0044 <span class="comment">%</span>
+0045 <span class="comment">%    You should have received a copy of the GNU General Public License</span>
+0046 <span class="comment">%    along with ADCPTools.  If not, see &lt;http://www.gnu.org/licenses/&gt;.</span>
+0047 
+0048 <span class="comment">%% Handle input</span>
+0049 P=inputParser;
+0050 P.addRequired(<span class="string">'infiles'</span>,@(x) iscellstr(x) || isstring(x) || ischar(x));
+0051 P.parse(infiles);
+0052 infiles=P.Results.infiles;
+0053 
+0054 <span class="keyword">if</span> ischar(infiles)
+0055     infiles=cellstr(infiles);
+0056 <span class="keyword">end</span>
+0057 
+0058 <span class="comment">% check if input files exist</span>
+0059 <span class="keyword">for</span> cf=length(infiles)
+0060     assert(exist(infiles{cf},<span class="string">'file'</span>)==2,[<span class="string">'Couldn''t find file: '</span>, infiles{cf}]);
+0061 <span class="keyword">end</span>
+0062 
+0063 <span class="comment">%% Parse files</span>
+0064 nfiles=length(infiles);   <span class="comment">%find number of files</span>
+0065 <span class="keyword">if</span> ~helpers.load_nmea_package
+0066     warning(<span class="string">'rdi.readNMEA:NoNMEAToolbox'</span>,<span class="keyword">...</span>
+0067         <span class="string">'No NMEA toolbox available, not reading external NMEA files.'</span>)
+0068     NMEA(1:nfiles)=struct();  <span class="comment">%initialize an arrray of structures</span>
+0069     <span class="keyword">return</span>
+0070 <span class="keyword">end</span>
+0071 <span class="keyword">for</span> cntfile=1:nfiles
+0072     fid=fopen(infiles{cntfile},<span class="string">'r'</span>);   <span class="comment">%Open file</span>
+0073     <span class="keyword">if</span> (fid &lt; 0)
+0074         error(<span class="string">'readNMEA:CouldNotOpenFile'</span>,<span class="string">'unable to open file for reading'</span>);
+0075     <span class="keyword">end</span>
+0076     rawdat=fread(fid,<span class="string">'*char'</span>)'; <span class="comment">%Read entire file</span>
+0077     fclose(fid);                       <span class="comment">% Close the file</span>
+0078    
+0079     NMEA(cntfile) = nmea.Message.parse_all(rawdat);
+0080     
+0081 <span class="keyword">end</span> <span class="comment">% for cntfile</span>
+0082</pre></div>
+<hr><address>Generated on Mon 16-Nov-2026 15:02:01 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

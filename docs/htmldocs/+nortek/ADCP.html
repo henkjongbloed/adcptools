@@ -1,0 +1,1126 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of ADCP</title>
+  <meta name="keywords" content="ADCP">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../index.html">Home</a> &gt;  <a href="index.html">+nortek</a> &gt; ADCP.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../index.html"><img alt="<" border="0" src="../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for +nortek&nbsp;<img alt=">" border="0" src="../right.png"></a></td></tr></table>-->
+
+<h1>ADCP
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../matlabicon.gif)">
+<li><a href="ADCP.html" class="code" title="">ADCP</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../matlabicon.gif)">
+<li><a href="ADCP.html" class="code" title="">ADCP</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<ul style="list-style-image:url(../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function obj = ADCP(varargin)</a></li><li><a href="#_sub2" class="code">function val = get.available_data(obj)</a></li><li><a href="#_sub3" class="code">function val = get.available_configurations(obj)</a></li><li><a href="#_sub4" class="code">function val = get.available_echo_sounder(obj)</a></li><li><a href="#_sub5" class="code">function val = get.nbytes(obj)</a></li><li><a href="#_sub6" class="code">function val = get.burst_version(obj)</a></li><li><a href="#_sub7" class="code">function val = get.has_heading_internal(obj)</a></li><li><a href="#_sub8" class="code">function val = get.heading_internal(obj)</a></li><li><a href="#_sub9" class="code">function val=get.has_tilts_internal(obj)</a></li><li><a href="#_sub10" class="code">function val = get.pitch_internal(obj)</a></li><li><a href="#_sub11" class="code">function val = get.roll_internal(obj)</a></li><li><a href="#_sub12" class="code">function val = get.head_tilt(obj)</a></li><li><a href="#_sub13" class="code">function val = get.blanking(obj)</a></li><li><a href="#_sub14" class="code">function val = get.blanking_scale(obj)</a></li><li><a href="#_sub15" class="code">function val = get.velocity_scale(obj)</a></li><li><a href="#_sub16" class="code">function val = get.number_altimeter_samples(obj)</a></li><li><a href="#_sub17" class="code">function val = get.correlation(obj)</a></li><li><a href="#_sub18" class="code">function val=get.configuration_string(obj)</a></li><li><a href="#_sub19" class="code">function val = get.physical_beams_used(obj)</a></li><li><a href="#_sub20" class="code">function val = get.beam_azimuth(obj)</a></li><li><a href="#_sub21" class="code">function val = get.ahrs_matrix(obj)</a></li><li><a href="#_sub22" class="code">function val = get.sounder_time(obj)</a></li><li><a href="#_sub23" class="code">function val = get.sounder_nensembles(obj)</a></li><li><a href="#_sub24" class="code">function val = get_sounder_nensembles(obj, filt)</a></li><li><a href="#_sub25" class="code">function val = get.sounder_cellsize(obj)</a></li><li><a href="#_sub26" class="code">function val = get.sounder_ncells(obj)</a></li><li><a href="#_sub27" class="code">function val = get.sounder_echo(obj)</a></li><li><a href="#_sub28" class="code">function val = get.sounder_nbeams(obj)</a></li><li><a href="#_sub29" class="code">function val = get.altimeter_distance(obj)</a></li><li><a href="#_sub30" class="code">function val = get.active_configuration(obj)</a></li><li><a href="#_sub31" class="code">function val = get.echo_sounder_index(obj)</a></li><li><a href="#_sub32" class="code">function read_ad2cp(obj, file_name)</a></li><li><a href="#_sub33" class="code">function val = burst_has_data(obj, bit, filt)</a></li><li><a href="#_sub34" class="code">function tm = get_xform(obj,dst,src,varargin)</a></li><li><a href="#_sub35" class="code">function vel = get_velocity(obj,dst,filter,filt)</a></li><li><a href="#_sub36" class="code">function val = get_blanking(obj,filt)</a></li><li><a href="#_sub37" class="code">function val = get_blanking_scaling(obj, filt)</a></li><li><a href="#_sub38" class="code">function val = get_velocity_scale(obj, filt)</a></li><li><a href="#_sub39" class="code">function val = get_number_altimeter_samples(obj,filt)</a></li><li><a href="#_sub40" class="code">function val = get_physical_beams_used(obj, filt)</a></li><li><a href="#_sub41" class="code">function val = get_beam_azimuth(obj,filt)</a></li><li><a href="#_sub42" class="code">function val = get_ahrs_matrix(obj, filt)</a></li><li><a href="#_sub43" class="code">function val=get_sounder_time(obj, filt)</a></li><li><a href="#_sub44" class="code">function val = get_sounder_cellsize(obj,filt)</a></li><li><a href="#_sub45" class="code">function val = get_sounder_ncells(obj,filt)</a></li><li><a href="#_sub46" class="code">function val = get_sounder_echo(obj,filt)</a></li><li><a href="#_sub47" class="code">function val = get_heading_internal(obj, filt)</a></li><li><a href="#_sub48" class="code">function val = get_has_heading_internal(obj,filt)</a></li><li><a href="#_sub49" class="code">function val = get_pitch_internal(obj, filt)</a></li><li><a href="#_sub50" class="code">function val = get_has_tilts_internal(obj,filt)</a></li><li><a href="#_sub51" class="code">function val = get_roll_internal(obj, filt)</a></li><li><a href="#_sub52" class="code">function val = get_burst_version(obj,filt)</a></li><li><a href="#_sub53" class="code">function val = get_altimeter_distance(obj,filt)</a></li><li><a href="#_sub54" class="code">function val = get_correlation(obj,filt)</a></li><li><a href="#_sub55" class="code">function val = get_nbeams(obj, filt)</a></li><li><a href="#_sub56" class="code">function val = get_nensembles(obj, filt)</a></li><li><a href="#_sub57" class="code">function val = get_ncells(obj, filt)</a></li><li><a href="#_sub58" class="code">function val = get_coordinate_system(obj, filt)</a></li><li><a href="#_sub59" class="code">function val = get_beam_angle(obj,filt)</a></li><li><a href="#_sub60" class="code">function val = get_cellsize(obj,filt)</a></li><li><a href="#_sub61" class="code">function val = get_time(obj,filt)</a></li><li><a href="#_sub62" class="code">function val = get_distmidfirstcell(obj, filt)</a></li><li><a href="#_sub63" class="code">function val = get_temperature(obj, filt)</a></li><li><a href="#_sub64" class="code">function val = get_salinity(obj)</a></li><li><a href="#_sub65" class="code">function val = get_pressure(obj, filt)</a></li><li><a href="#_sub66" class="code">function val = get_echo(obj, filt)</a></li><li><a href="#_sub67" class="code">function val = get_backscatter(obj)</a></li><li><a href="#_sub68" class="code">function val = get_transducer(obj)</a></li><li><a href="#_sub69" class="code">function dat = read_file(obj, file_name)</a></li><li><a href="#_sub70" class="code">function offs = burst_data_offset(obj, bit, filt)</a></li><li><a href="#_sub71" class="code">function find_headers(obj)</a></li><li><a href="#_sub72" class="code">function csum = compute_checksum(obj, start, size)</a></li><li><a href="#_sub73" class="code">function off = get_data_offset(obj, filt)</a></li><li><a href="#_sub74" class="code">function filt = get_sounder_filt(obj, conf_id, sounder_id)</a></li><li><a href="#_sub75" class="code">function filt = get_data_filt(obj, data_id, conf_id)</a></li><li><a href="#_sub76" class="code">function val = get_scalar(obj, offset, data_type, filt)</a></li><li><a href="#_sub77" class="code">function val = get_field(obj, offset, data_type, filt)</a></li><li><a href="#_sub78" class="code">function val = get_bit(dat, start_idx, end_idx)</a></li><li><a href="#_sub79" class="code">function nb=sizeof(type)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="ADCP.html" class="code" title="">ADCP</a> &lt; <a href="ADCP.html" class="code" title="">ADCP</a>
+0002 <span class="comment">% Nortek ADCP dataset</span>
+0003 <span class="comment">%</span>
+0004 <span class="comment">%   nortek.ADCP is an ADCP class that represents Nortek ADCP data.</span>
+0005 <span class="comment">%</span>
+0006 <span class="comment">%   A = nortek.ADCP('search string') opens ad2cp files found with the</span>
+0007 <span class="comment">%   search string passed to the object</span>
+0008 <span class="comment">%</span>
+0009 <span class="comment">%   nortek.ADCP properties (configuration):</span>
+0010 <span class="comment">%   data_selector - select data type(s) to be used</span>
+0011 <span class="comment">%   configuration_selector - select configuration(s) to be used</span>
+0012 <span class="comment">%   echo_sounder_selector - select sounder configuration(s) to be used</span>
+0013 <span class="comment">%</span>
+0014 <span class="comment">%   ADCP properties (configuration, inherited):</span>
+0015 <span class="comment">%   filters - filters to exclude data from profiles</span>
+0016 <span class="comment">%   timezone - specifies the timezone used</span>
+0017 <span class="comment">%   horizontal_position_provider - provides horizontal positioning</span>
+0018 <span class="comment">%   vertical_position_provider - provides vertical positioning</span>
+0019 <span class="comment">%   tilts_provider - provides pitch and roll angles</span>
+0020 <span class="comment">%   heading_provider - provides heading angle</span>
+0021 <span class="comment">%   instrument_matrix_provider - provides instrument to beam matrix</span>
+0022 <span class="comment">%   transducer - transducer acoustic properties</span>
+0023 <span class="comment">%   water - water acoustic properties</span>
+0024 <span class="comment">%</span>
+0025 <span class="comment">%   nortek.ADCP properties (read only):</span>
+0026 <span class="comment">%   available_data - types of data available in the file</span>
+0027 <span class="comment">%   available_configurations - configurations available in the file</span>
+0028 <span class="comment">%   available_echo_sounder - echo sounder configurations available</span>
+0029 <span class="comment">%   nbytes - number of bytes in raw data</span>
+0030 <span class="comment">%   has_heading_internal - whether internal heading is available</span>
+0031 <span class="comment">%   heading_internal - internally recorder instrument heading</span>
+0032 <span class="comment">%   has_tilts_internal - whether internal pitch and roll are available</span>
+0033 <span class="comment">%   pitch_internal - internally recorder pitch angle</span>
+0034 <span class="comment">%   roll_internal - internally recorder roll angle</span>
+0035 <span class="comment">%   blanking - blanking distance (m)</span>
+0036 <span class="comment">%   number_altimeter_samples - number of altimeter samples</span>
+0037 <span class="comment">%   configuration_string - configuration during data collection</span>
+0038 <span class="comment">%   ahrs_matrix - ahrs orientation matrix</span>
+0039 <span class="comment">%   sounder_ncells - number of cells used by the echo sounder</span>
+0040 <span class="comment">%   sounder_nensembles - number of ensembles used by echo sounder</span>
+0041 <span class="comment">%   sounder_time - time of echo sounder ensembles</span>
+0042 <span class="comment">%   sounder_cellsize - cell size of echo sounder cells (m)</span>
+0043 <span class="comment">%   sounder_nbeams - number of beams used by echo sounder</span>
+0044 <span class="comment">%   sounder_echo - received echo strength of echo sounder (dB)</span>
+0045 <span class="comment">%</span>
+0046 <span class="comment">%   ADCP data properties (read only, inherited):</span>
+0047 <span class="comment">%   nbeams - number of acoustic beams</span>
+0048 <span class="comment">%   nensembles - number of ensembles</span>
+0049 <span class="comment">%   ncells - number of depth cells</span>
+0050 <span class="comment">%   coordinate_system - coordinate system of velocity data</span>
+0051 <span class="comment">%   beam_angle - angle of acoustic beams with vertical (degrees)</span>
+0052 <span class="comment">%   pitch - pitch angle (degrees)</span>
+0053 <span class="comment">%   roll - roll angle (degrees)</span>
+0054 <span class="comment">%   heading - heading angle (degrees)</span>
+0055 <span class="comment">%   cellsize - depth cell size (m)</span>
+0056 <span class="comment">%   time - time and date of ensembles</span>
+0057 <span class="comment">%   distmidfirstcell - distance to center of first depth cell (m)</span>
+0058 <span class="comment">%   depth_cell_slant_range - distance along ac. beam to depth cells (m)</span>
+0059 <span class="comment">%   temperature - instrument temperature (Celsius)</span>
+0060 <span class="comment">%   salinity - salinity of water (psu)</span>
+0061 <span class="comment">%   pressure - pressure of water (Pa)</span>
+0062 <span class="comment">%   echo - received echo intensity (dB)</span>
+0063 <span class="comment">%   backscatter - volume backscatter strength (dB)</span>
+0064 <span class="comment">%   horizontal_position - horizontal position of the instrument (m)</span>
+0065 <span class="comment">%   vertical_position - vertical position of the instrument (m)</span>
+0066 <span class="comment">%   beam_2_instrument_matrix - beam to instrument transformation matrix</span>
+0067 <span class="comment">%   instrument_2_beam_matrix - instrument to beam transformation matrix</span>
+0068 <span class="comment">%</span>
+0069 <span class="comment">%   nortek.ADCP methods:</span>
+0070 <span class="comment">%   read_file - read content of an ad2cp file</span>
+0071 <span class="comment">%</span>
+0072 <span class="comment">%   ADCP methods (inherited):</span>
+0073 <span class="comment">%   bad - return a mask with ones for data marked as being bad</span>
+0074 <span class="comment">%   plot_orientations - plots pitch, roll and heading of the ADCP</span>
+0075 <span class="comment">%   plot_velocity - plot the velocity in Earth coordinates</span>
+0076 <span class="comment">%   plot_backscatter - plot the volume backscatter strength</span>
+0077 <span class="comment">%   plot_all - plot all available plots</span>
+0078 <span class="comment">%   depth_cell_offset - get east,north,up offset of depth cells from ADCP</span>
+0079 <span class="comment">%   depth_cell_position - get east,north,up position of depth cells</span>
+0080 <span class="comment">%   xform - get transformation matrices</span>
+0081 <span class="comment">%   velocity - get velocity</span>
+0082 <span class="comment">%</span>
+0083 <span class="comment">%   see also: ADCP, rdi.ADCP</span>
+0084 
+0085     properties
+0086         <span class="comment">% Select data to be included. This can be a column vector with</span>
+0087         <span class="comment">% different values to include different types of data. Values must</span>
+0088         <span class="comment">% be convertible to nortek.DataHeader type.</span>
+0089         <span class="comment">%</span>
+0090         <span class="comment">%  see also: nortek.ADCP, available_data, nortek.DataHeader</span>
+0091         data_selector (:,1) nortek.DataHeader = nortek.DataHeader.Burst
+0092 
+0093         <span class="comment">% Select configuration to be used. This can be a column vector with</span>
+0094         <span class="comment">% different configurations to be used.</span>
+0095         <span class="comment">%</span>
+0096         <span class="comment">%  see also: nortek.ADCP, available_configurations</span>
+0097         configuration_selector (:,1) double = 0
+0098 
+0099         <span class="comment">% Select the echo sounder configuration to use. This can be a</span>
+0100         <span class="comment">% column vector with different values to combine different echo</span>
+0101         <span class="comment">% sounder configurations</span>
+0102         <span class="comment">%</span>
+0103         <span class="comment">%  see also: nortek.ADCP, available_echo_sounder</span>
+0104         echo_sounder_selector (:,1) double = 0
+0105     <span class="keyword">end</span>
+0106     properties(Dependent, SetAccess = private)
+0107         <span class="comment">% Available data types in ad2cp file. Column vector of type:</span>
+0108         <span class="comment">% nortek.DataHeader</span>
+0109         <span class="comment">%</span>
+0110         <span class="comment">%   see also: nortek.ADCP, data_selector</span>
+0111         available_data (:,1) nortek.DataHeader
+0112 
+0113         <span class="comment">% Available configurations in the ad2cp file. This is usefull when</span>
+0114         <span class="comment">% different configurations are used in the ad2cp file.</span>
+0115         <span class="comment">%</span>
+0116         <span class="comment">%   see also: nortek.ADCP, configuration_selector</span>
+0117         available_configurations (:,1) double
+0118 
+0119         <span class="comment">% Available echo sounder settings. Echo sounder can be used with</span>
+0120         <span class="comment">% different settings. This returns the available conifguragions</span>
+0121         <span class="comment">% used.</span>
+0122         <span class="comment">%</span>
+0123         <span class="comment">%   see also: nortek.ADCP, echo_sounder_selector</span>
+0124         available_echo_sounder (:,1) double
+0125 
+0126         <span class="comment">% Number of bytes in raw data.</span>
+0127         <span class="comment">%</span>
+0128         <span class="comment">%   see also: nortek.ADCP</span>
+0129         nbytes
+0130 
+0131         <span class="comment">% Whether internally measured heading is available</span>
+0132         <span class="comment">%</span>
+0133         <span class="comment">%   see also: nortek.ADCP, heading_internal, heading</span>
+0134         has_heading_internal
+0135 
+0136         <span class="comment">% Azimuth angle in degrees of the instrument heading</span>
+0137         <span class="comment">%</span>
+0138         <span class="comment">% see also: nortek.ADCP, has_heading_internal</span>
+0139         heading_internal
+0140 
+0141         <span class="comment">% Whether internally measured pitch and roll are available.</span>
+0142         <span class="comment">%</span>
+0143         <span class="comment">% see also: nortek.ADCP, roll_intenal, pitch_internal</span>
+0144         has_tilts_internal
+0145 
+0146         <span class="comment">% Internally measured pitch angle in degrees.</span>
+0147         <span class="comment">%</span>
+0148         <span class="comment">%   see also: nortek.ADCP, has_tilts_internal</span>
+0149         pitch_internal
+0150 
+0151         <span class="comment">% Internally measured roll angle in degrees.</span>
+0152         <span class="comment">%</span>
+0153         <span class="comment">%   see also: nortek.ADCP, has_tilts_internal</span>
+0154         roll_internal
+0155 
+0156         
+0157         head_tilt
+0158 
+0159 
+0160         <span class="comment">% Blanking distance (m).</span>
+0161         <span class="comment">%</span>
+0162         <span class="comment">%   see also: nortek.ADCP, blanking_scaling</span>
+0163         blanking
+0164 
+0165         <span class="comment">% Number of altimeter samples.</span>
+0166         <span class="comment">%</span>
+0167         <span class="comment">%   see also: nortek.ADCP</span>
+0168         number_altimeter_samples
+0169 
+0170         <span class="comment">% Configuration string holding all settings of the instrument</span>
+0171         <span class="comment">% during data collection</span>
+0172         <span class="comment">%</span>
+0173         <span class="comment">%   see also: nortek.ADCP</span>
+0174         configuration_string
+0175 
+0176         physical_beams_used
+0177 
+0178         beam_azimuth
+0179 
+0180         <span class="comment">% Rotation matrix based on the AHRS sensor.</span>
+0181         <span class="comment">%</span>
+0182         <span class="comment">%   see also: nortek.ADCP</span>
+0183         ahrs_matrix
+0184 
+0185         <span class="comment">% Number of cells used by the echo sounder.</span>
+0186         <span class="comment">%</span>
+0187         <span class="comment">%   see also: nortek.ADCP, sounder_echo</span>
+0188         sounder_ncells
+0189 
+0190         <span class="comment">% Number of echo sounder ensembles</span>
+0191         <span class="comment">%</span>
+0192         <span class="comment">%   see also: nortek.ADCP, sounder_echo</span>
+0193         sounder_nensembles
+0194 
+0195         <span class="comment">% Time of echo_sounder ensembles</span>
+0196         <span class="comment">%</span>
+0197         <span class="comment">%   see also: nortek.ADCP, sounder_echo</span>
+0198         sounder_time
+0199 
+0200         <span class="comment">% Cell size of echo sounder (m)</span>
+0201         <span class="comment">%</span>
+0202         <span class="comment">%   see also: nortek.ADCP, sounder_echo</span>
+0203         sounder_cellsize
+0204 
+0205         <span class="comment">% Number of beams used by sounder</span>
+0206         <span class="comment">%</span>
+0207         <span class="comment">%   see also: nortek.ADCP, sounder_echo</span>
+0208         sounder_nbeams
+0209 
+0210         <span class="comment">% Received echo strength of echo sounder (dB)</span>
+0211         <span class="comment">%</span>
+0212         <span class="comment">%   see also: nortek.ADCP</span>
+0213         sounder_echo
+0214 
+0215         altimeter_distance
+0216 
+0217         correlation
+0218     <span class="keyword">end</span>
+0219     properties(Dependent, SetAccess = private, GetAccess = protected)
+0220         active_configuration (:,1) double
+0221         echo_sounder_index (:,1) double
+0222         blanking_scale
+0223         velocity_scale
+0224         burst_version
+0225     <span class="keyword">end</span>
+0226     methods
+0227         <span class="comment">%%% CONSTRUCTOR</span>
+0228         <a name="_sub0" href="#_subfunctions" class="code">function obj = ADCP(varargin)</a>
+0229             obj = obj@<a href="ADCP.html" class="code" title="">ADCP</a>(varargin{:})
+0230             <span class="keyword">for</span> ca = 1 : nargin
+0231                 <span class="keyword">if</span> ischar(varargin{ca}) || isStringScalar(varargin{ca})
+0232                     obj.read_ad2cp(varargin{ca})
+0233                 <span class="keyword">end</span>
+0234             <span class="keyword">end</span>
+0235             obj.instrument_matrix_provider = [<span class="keyword">...</span>
+0236                 nortek.InstrumentMatrixFromConfString;<span class="keyword">...</span>
+0237                 nortek.InstrumentMatrixFromBAngle];
+0238             obj.heading_provider = [
+0239                 nortek.HeadingFromAHRS;<span class="keyword">...</span>
+0240                 nortek.HeadingInternal];
+0241             obj.tilts_provider = [
+0242                 nortek.TiltsFromAHRS;
+0243                 nortek.TiltsInternal];
+0244             obj.timezone=<span class="string">'UTC'</span>;
+0245             obj.description=&quot;Nortek&quot;;
+0246         <span class="keyword">end</span>
+0247 
+0248         <span class="comment">%%% SET AND GET METHODS</span>
+0249         <a name="_sub1" href="#_subfunctions" class="code">function val = get.available_data(obj)</a>
+0250             val = unique(obj.data_header);
+0251         <span class="keyword">end</span>
+0252         <a name="_sub2" href="#_subfunctions" class="code">function val = get.available_configurations(obj)</a>
+0253             val = unique(obj.active_configuration);
+0254             val(isnan(val)) = [];
+0255         <span class="keyword">end</span>
+0256         <a name="_sub3" href="#_subfunctions" class="code">function val = get.available_echo_sounder(obj)</a>
+0257             val = unique(obj.echo_sounder_index);
+0258             val(isnan(val)) = [];
+0259         <span class="keyword">end</span>
+0260         <a name="_sub4" href="#_subfunctions" class="code">function val = get.nbytes(obj)</a>
+0261             val = numel(obj.raw);
+0262         <span class="keyword">end</span>
+0263         <a name="_sub5" href="#_subfunctions" class="code">function val = get.burst_version(obj)</a>
+0264             val = obj.get_burst_version;
+0265         <span class="keyword">end</span>
+0266         <a name="_sub6" href="#_subfunctions" class="code">function val = get.has_heading_internal(obj)</a>
+0267             val = obj.get_has_heading_internal;
+0268         <span class="keyword">end</span>
+0269         <a name="_sub7" href="#_subfunctions" class="code">function val = get.heading_internal(obj)</a>
+0270             val = obj.get_heading_internal;
+0271         <span class="keyword">end</span>
+0272         <a name="_sub8" href="#_subfunctions" class="code">function val=get.has_tilts_internal(obj)</a>
+0273             val = obj.get_has_tilts_internal;
+0274         <span class="keyword">end</span>
+0275         <a name="_sub9" href="#_subfunctions" class="code">function val = get.pitch_internal(obj)</a>
+0276             val = obj.get_pitch_internal;
+0277         <span class="keyword">end</span>
+0278         <a name="_sub10" href="#_subfunctions" class="code">function val = get.roll_internal(obj)</a>
+0279             val = obj.get_roll_internal;
+0280         <span class="keyword">end</span>
+0281         <a name="_sub11" href="#_subfunctions" class="code">function val = get.head_tilt(obj)</a>
+0282             pitch = obj.pitch;
+0283             roll = obj.roll;
+0284             heading = obj.heading-90;
+0285             zr=zeros(size(heading));
+0286             on=ones(size(heading));
+0287             sh = sind(heading);
+0288             ch = cosd(heading);
+0289             sp = sind(pitch);
+0290             cp = cosd(pitch);
+0291             sr = sind(roll);
+0292             cr = cosd(roll);
+0293             th = cat(3,<span class="keyword">...</span>
+0294                 cat(4,  ch,  sh, zr, zr),<span class="keyword">...</span>
+0295                 cat(4, -sh,  ch, zr, zr),<span class="keyword">...</span>
+0296                 cat(4,  zr,  zr, on, zr),<span class="keyword">...</span>
+0297                 cat(4,  zr,  zr, zr, on));
+0298             tp = cat(3,<span class="keyword">...</span>
+0299                 cat(4,  cp,  -sp.*sr, -cr.*sp, zr),<span class="keyword">...</span>
+0300                 cat(4,  zr,       cr,     -sr, zr),<span class="keyword">...</span>
+0301                 cat(4,  sp,   sr.*cp,  cp.*cr, zr),<span class="keyword">...</span>
+0302                 cat(4,  zr,       zr,      zr, on));
+0303             val = helpers.matmult(th,tp);
+0304 
+0305         <span class="keyword">end</span>
+0306         <a name="_sub12" href="#_subfunctions" class="code">function val = get.blanking(obj)</a>
+0307             val = obj.get_blanking;
+0308         <span class="keyword">end</span>
+0309         <a name="_sub13" href="#_subfunctions" class="code">function val = get.blanking_scale(obj)</a>
+0310             val = obj.get_blanking_scaling;
+0311         <span class="keyword">end</span>
+0312 
+0313         <a name="_sub14" href="#_subfunctions" class="code">function val = get.velocity_scale(obj)</a>
+0314             val = obj.get_velocity_scale;
+0315         <span class="keyword">end</span>
+0316 
+0317         <a name="_sub15" href="#_subfunctions" class="code">function val = get.number_altimeter_samples(obj)</a>
+0318             val = obj.get_number_altimeter_samples;
+0319         <span class="keyword">end</span>
+0320         <a name="_sub16" href="#_subfunctions" class="code">function val = get.correlation(obj)</a>
+0321             val = obj.get_correlation;
+0322         <span class="keyword">end</span>
+0323 
+0324         <a name="_sub17" href="#_subfunctions" class="code">function val=get.configuration_string(obj)</a>
+0325             fstring = find(obj.data_header == nortek.DataHeader.String);
+0326             fstring = fstring(obj.raw(obj.data_position(fstring)) == <span class="keyword">...</span>
+0327                 nortek.DataHeader.ConfigurationString);
+0328             <span class="keyword">if</span> isempty(fstring)
+0329                 error(<span class="string">'No configuration available'</span>)
+0330             <span class="keyword">end</span>
+0331             fstring=fstring(1);
+0332             pos = obj.data_position(fstring);
+0333             dat_size = obj.data_size(fstring);
+0334 
+0335             <span class="comment">% exclude 0x10 and ending zero byte</span>
+0336             val = char(obj.raw(pos + 1: pos + dat_size - 2)); 
+0337         <span class="keyword">end</span>
+0338         <a name="_sub18" href="#_subfunctions" class="code">function val = get.physical_beams_used(obj)</a>
+0339             val = obj.get_physical_beams_used;
+0340         <span class="keyword">end</span>
+0341         <a name="_sub19" href="#_subfunctions" class="code">function val = get.beam_azimuth(obj)</a>
+0342             val = obj.get_beam_azimuth;
+0343         <span class="keyword">end</span>
+0344         <a name="_sub20" href="#_subfunctions" class="code">function val = get.ahrs_matrix(obj)</a>
+0345             val = obj.get_ahrs_matrix;
+0346         <span class="keyword">end</span>
+0347 
+0348         <a name="_sub21" href="#_subfunctions" class="code">function val = get.sounder_time(obj)</a>
+0349             val = obj.get_sounder_time;
+0350         <span class="keyword">end</span>
+0351 
+0352         <a name="_sub22" href="#_subfunctions" class="code">function val = get.sounder_nensembles(obj)</a>
+0353             val = obj.get_sounder_nensembles;
+0354         <span class="keyword">end</span>
+0355         <a name="_sub23" href="#_subfunctions" class="code">function val = get_sounder_nensembles(obj, filt)</a>
+0356             <span class="keyword">if</span> nargin &lt; 2
+0357                 filt = obj.get_sounder_filt;
+0358             <span class="keyword">end</span>
+0359             val = obj.get_nensembles(filt);
+0360         <span class="keyword">end</span>
+0361         <a name="_sub24" href="#_subfunctions" class="code">function val = get.sounder_cellsize(obj)</a>
+0362             val = obj.get_sounder_cellsize;
+0363         <span class="keyword">end</span>
+0364 
+0365         <a name="_sub25" href="#_subfunctions" class="code">function val = get.sounder_ncells(obj)</a>
+0366             val = obj.get_sounder_ncells;
+0367         <span class="keyword">end</span>
+0368 
+0369         
+0370         <a name="_sub26" href="#_subfunctions" class="code">function val = get.sounder_echo(obj)</a>
+0371             val = obj.get_sounder_echo;
+0372         <span class="keyword">end</span>
+0373 
+0374         <a name="_sub27" href="#_subfunctions" class="code">function val = get.sounder_nbeams(obj)</a>
+0375             val = ones(1,obj.sounder_nensembles);
+0376         <span class="keyword">end</span>
+0377 
+0378         <a name="_sub28" href="#_subfunctions" class="code">function val = get.altimeter_distance(obj)</a>
+0379             val = obj.get_altimeter_distance;
+0380         <span class="keyword">end</span>
+0381        
+0382         <a name="_sub29" href="#_subfunctions" class="code">function val = get.active_configuration(obj)</a>
+0383             <span class="comment">% only computed for version 3 burst or average data</span>
+0384             val = nan(size(obj.data_header));
+0385             filt = obj.data_header == nortek.DataHeader.Burst |<span class="keyword">...</span>
+0386                    obj.data_header == nortek.DataHeader.Average |<span class="keyword">...</span>
+0387                    obj.data_header == nortek.DataHeader.BottomTracking|<span class="keyword">...</span>
+0388                    obj.data_header == nortek.DataHeader.EchoSounder;
+0389             filt_ver = false(size(filt));
+0390             ver = obj.get_burst_version(filt);
+0391             filt_ver(filt) = ver == 3 | ver == 1 | ver == 9; <span class="comment">% 1 for bottom tracking</span>
+0392             tmp_val = <a href="#_sub76" class="code" title="subfunction val = get_scalar(obj, offset, data_type, filt)">get_scalar</a>(obj, 68, <span class="string">'uint32'</span>, filt_ver);
+0393             val(filt_ver) = double(obj.get_bit(tmp_val, 16));
+0394         <span class="keyword">end</span>
+0395         <a name="_sub30" href="#_subfunctions" class="code">function val = get.echo_sounder_index(obj)</a>
+0396             val = nan(size(obj.data_header));
+0397             filt = obj.data_header == nortek.DataHeader.EchoSounder;
+0398             tmp_val = <a href="#_sub76" class="code" title="subfunction val = get_scalar(obj, offset, data_type, filt)">get_scalar</a>(obj,68, <span class="string">'uint32'</span>, filt);
+0399             val(filt) = double(obj.get_bit(tmp_val, 12, 15));
+0400         <span class="keyword">end</span>
+0401 
+0402         <span class="comment">%%% ORDINARY METHODS</span>
+0403         <a name="_sub31" href="#_subfunctions" class="code">function read_ad2cp(obj, file_name)</a>
+0404             obj.raw = obj.read_file(file_name);
+0405             obj.find_headers();
+0406         <span class="keyword">end</span>
+0407         
+0408         <a name="_sub32" href="#_subfunctions" class="code">function val = burst_has_data(obj, bit, filt)</a>
+0409             <span class="keyword">if</span> nargin &lt; 3
+0410                 filt = obj.get_data_filt;
+0411             <span class="keyword">end</span>
+0412             dat = obj.get_scalar([6 2], <span class="string">'uint16'</span>, filt);
+0413             val = logical(obj.get_bit(dat, bit));
+0414         <span class="keyword">end</span>
+0415     <span class="keyword">end</span>
+0416     methods(Access=protected)
+0417         
+0418         <span class="comment">%%% INHERITED ABSTRACT METHODS</span>
+0419         <a name="_sub33" href="#_subfunctions" class="code">function tm = get_xform(obj,dst,src,varargin)</a>
+0420             <span class="keyword">if</span> nargin &lt; 3
+0421                 src=obj.coordinate_system;
+0422             <span class="keyword">end</span>
+0423             tm = repmat(shiftdim(eye(4),-2),1,obj.nensembles);
+0424             I=CoordinateSystem.Instrument;
+0425             E=CoordinateSystem.Earth;
+0426             B=CoordinateSystem.Beam;
+0427             exp_cfilt=true(1,obj.nensembles); <span class="comment">% dummy filter to expand scalar input</span>
+0428             
+0429             assert(all(dst~=CoordinateSystem.Ship),<span class="string">'Ship coordinate system not supported for nortek ADCPs'</span>)
+0430             assert(all(src~=CoordinateSystem.Ship),<span class="string">'Ship coordinate system not supported for nortek ADCPs'</span>)
+0431 
+0432 <span class="comment">%             assert(all(src &gt;= dst) | all(src&lt;=dst),'It is not possible to combine forward and backward transformations')</span>
+0433 
+0434             <span class="comment">% FORWARD</span>
+0435             <span class="comment">% from lower than instrument to instrument</span>
+0436             cfilt = exp_cfilt &amp; dst &gt;= I &amp; src &lt; I;
+0437             tmptm=obj.beam_2_instrument_matrix(:,cfilt,:,:);
+0438             tm(:,cfilt,:,:)=tmptm(:,cfilt,:,:);
+0439             
+0440             <span class="comment">% from lower than earth to earth</span>
+0441             cfilt = exp_cfilt &amp; dst &gt;= E &amp; src &lt; E;
+0442             tm(:,cfilt,:,:)=helpers.matmult(<span class="keyword">...</span>
+0443                 obj.head_tilt(:,cfilt,:,:),<span class="keyword">...</span>
+0444                 tm(:,cfilt,:,:));
+0445             
+0446             <span class="comment">% INVERSE</span>
+0447             <span class="comment">% from higher than instrument to instrument</span>
+0448             cfilt = exp_cfilt &amp; dst &lt;= I &amp; src &gt; I;               
+0449             tm(1,cfilt,:,:)=helpers.matmult(<span class="keyword">...</span>
+0450                 permute(obj.head_tilt(:,cfilt,:,:),[1,2,4,3]),<span class="keyword">...</span>
+0451                 tm(1,cfilt,:,:));
+0452             
+0453             <span class="comment">% from higher than beam to beam</span>
+0454             cfilt = exp_cfilt &amp; dst == B &amp; src &gt; B;
+0455             tm(:,cfilt,:,:)=helpers.matmult(<span class="keyword">...</span>
+0456                 obj.instrument_2_beam_matrix(:,cfilt,:,:),<span class="keyword">...</span>
+0457                 tm(1,cfilt,:,:));
+0458         <span class="keyword">end</span>
+0459 
+0460         <span class="comment">%%% OVERLOADABLE SET/GET METHODS</span>
+0461         <a name="_sub34" href="#_subfunctions" class="code">function vel = get_velocity(obj,dst,filter,filt)</a>
+0462             <span class="keyword">if</span> nargin &lt; 4
+0463                 filt = obj.get_data_filt;
+0464             <span class="keyword">end</span>
+0465             <span class="keyword">if</span> ~ obj.burst_has_data(nortek.BurstBit.Velocity, filt)
+0466                 error(<span class="string">'No velocity data in burst record'</span>)
+0467             <span class="keyword">end</span>
+0468             offs = obj.burst_data_offset(nortek.BurstBit.Velocity, filt);
+0469             vel = obj.get_field(offs, <span class="string">'int16'</span>, filt);
+0470             sc = obj.get_velocity_scale(filt);
+0471             fbad = vel == int32(10.^(-sc)*-9.9); <span class="comment">% -9.9 is bad</span>
+0472             vel = double(vel) .* 10 .^sc;
+0473             vel(fbad) = nan;
+0474 
+0475             <span class="comment">% coordinate transformation</span>
+0476             src = obj.coordinate_system;
+0477             <span class="keyword">if</span> nargin &gt; 1 &amp;&amp; ~all(dst == src)
+0478                 tm = obj.xform(dst);
+0479                 vel = helpers.matmult(tm, vel);
+0480             <span class="keyword">end</span>
+0481             
+0482             <span class="comment">% filtering</span>
+0483             <span class="keyword">if</span> nargin &gt; 2
+0484                 bad=obj.bad(filter);
+0485             <span class="keyword">else</span>
+0486                 bad=obj.bad();
+0487             <span class="keyword">end</span>
+0488             vel(bad)=nan;
+0489         <span class="keyword">end</span>
+0490 
+0491 
+0492         <a name="_sub35" href="#_subfunctions" class="code">function val = get_blanking(obj,filt)</a>
+0493             <span class="keyword">if</span> nargin &lt; 2
+0494                 filt = obj.get_data_filt;
+0495             <span class="keyword">end</span>
+0496             val = double(obj.get_scalar([38 34], <span class="string">'uint16'</span>, filt));
+0497             val = val .* obj.get_blanking_scaling(filt);
+0498         <span class="keyword">end</span>
+0499         <a name="_sub36" href="#_subfunctions" class="code">function val = get_blanking_scaling(obj, filt)</a>
+0500             <span class="keyword">if</span> nargin &lt; 2
+0501                 filt = obj.get_data_filt;
+0502             <span class="keyword">end</span>
+0503             val = 1e-3 * ones(1,sum(filt));
+0504             stat_bytes = obj.get_scalar([64 68], <span class="string">'uint32'</span>, filt);
+0505             is_cm = logical(obj.get_bit(stat_bytes,1));
+0506             val(obj.get_burst_version == 3 &amp; is_cm) = 1e-2; 
+0507         <span class="keyword">end</span>
+0508         <a name="_sub37" href="#_subfunctions" class="code">function val = get_velocity_scale(obj, filt)</a>
+0509             <span class="keyword">if</span> nargin &lt; 2
+0510                 filt = obj.get_data_filt;
+0511             <span class="keyword">end</span>
+0512             val = double(obj.get_scalar([62 58], <span class="string">'int8'</span>, filt));
+0513         <span class="keyword">end</span>
+0514         <a name="_sub38" href="#_subfunctions" class="code">function val = get_number_altimeter_samples(obj,filt)</a>
+0515             <span class="keyword">if</span> nargin &lt; 2
+0516                 filt = obj.get_data_filt;
+0517             <span class="keyword">end</span>
+0518             val = zeros(1, sum(filt));
+0519             <span class="keyword">if</span> ~obj.burst_has_data(nortek.BurstBit.AltimeterRaw, filt)
+0520                 <span class="keyword">return</span>
+0521             <span class="keyword">end</span>
+0522             <span class="keyword">if</span> any(obj.get_burst_version(filt) == 2)
+0523                 <span class="keyword">return</span>
+0524                 <span class="comment">% maybe here we should get it from outside the burst data</span>
+0525             <span class="keyword">end</span>
+0526             of = obj.burst_data_offset(nortek.BurstBit.AltimeterRaw, filt);
+0527             val = double(obj.get_scalar([of of], <span class="string">'uint16'</span>, filt));
+0528         <span class="keyword">end</span>
+0529         <a name="_sub39" href="#_subfunctions" class="code">function val = get_physical_beams_used(obj, filt)</a>
+0530             <span class="keyword">if</span> nargin &lt; 2
+0531                 filt = obj.get_data_filt;
+0532             <span class="keyword">end</span>
+0533             val = nan(1,obj.get_nensembles(filt), 5);
+0534             dat = <a href="#_sub76" class="code" title="subfunction val = get_scalar(obj, offset, data_type, filt)">get_scalar</a>(obj, [58 54], <span class="string">'uint16'</span>,filt);
+0535             ver = obj.get_burst_version;
+0536             v2 = ver == 2;
+0537             v3 = ver == 3;
+0538             <span class="keyword">for</span> cb = 1:4
+0539                 val(1, v2, cb) = double(obj.get_bit(<span class="keyword">...</span>
+0540                     dat(v2),<span class="keyword">...</span>
+0541                     (cb - 1) * 3,<span class="keyword">...</span>
+0542                     cb * 3 -1 ) );
+0543                 val(1, v3, cb) =double(obj.get_bit(<span class="keyword">...</span>
+0544                     dat(v3),<span class="keyword">...</span>
+0545                     (cb - 1) * 4,<span class="keyword">...</span>
+0546                     cb * 4 -1 ) );
+0547             <span class="keyword">end</span>
+0548             cb = 5;
+0549                 val(1, v2, cb) = double(obj.get_bit(<span class="keyword">...</span>
+0550                     dat(v2),<span class="keyword">...</span>
+0551                     (cb - 1) * 3,<span class="keyword">...</span>
+0552                     cb * 3 -1 ) );
+0553             val(:, :, all(isnan(val) | val == 0, 2)) = [];
+0554         <span class="keyword">end</span>
+0555         <a name="_sub40" href="#_subfunctions" class="code">function val = get_beam_azimuth(obj,filt)</a>
+0556             <span class="keyword">if</span> nargin &lt; 2
+0557                 filt = obj.get_data_filt;
+0558             <span class="keyword">end</span>
+0559             conf = obj.configuration_string;
+0560             lines=strsplit(conf,{<span class="string">'\r'</span>,<span class="string">'\n'</span>});
+0561             f_lines = ~cellfun(@isempty,regexp(lines,<span class="string">'BEAMCFGLIST'</span>));
+0562             lines = lines(f_lines);
+0563             val = regexp(lines,<span class="string">'PHI=(-?\d+\.\d+)'</span>, <span class="string">'tokens'</span>);
+0564             val = [val{:}];
+0565             val = cellfun(@str2double,val);
+0566             beam = regexp(lines,<span class="string">'HWBEAM=(\d)'</span>, <span class="string">'tokens'</span>);
+0567             beam = [beam{:}];
+0568             beam = cellfun(@str2double,beam);
+0569             [~, beam_idx] = sort(beam);
+0570             val = val(beam_idx(obj.get_physical_beams_used(filt)));
+0571         <span class="keyword">end</span>
+0572         <a name="_sub41" href="#_subfunctions" class="code">function val = get_ahrs_matrix(obj, filt)</a>
+0573             <span class="keyword">if</span> nargin &lt; 2
+0574                 filt = obj.get_data_filt;
+0575             <span class="keyword">end</span>
+0576             <span class="keyword">if</span> ~ obj.burst_has_data(nortek.BurstBit.AHRS, filt)
+0577                 error(<span class="string">'No AHRS data are available'</span>)
+0578             <span class="keyword">end</span>
+0579             offs = obj.burst_data_offset(nortek.BurstBit.AHRS, filt);
+0580             offs = offs + reshape(obj.data_position(filt),1,[]);
+0581             offs = offs + (0:9*4-1)';
+0582             offs = offs(:);
+0583             val = typecast(obj.raw(offs), <span class="string">'single'</span>);
+0584             val = reshape(val, 3, 3, obj.nensembles);
+0585             val = permute(val, [4, 3, 2, 1]);
+0586             val = double(val);
+0587         <span class="keyword">end</span>
+0588         <a name="_sub42" href="#_subfunctions" class="code">function val=get_sounder_time(obj, filt)</a>
+0589             <span class="keyword">if</span> nargin &lt; 2
+0590                 filt = obj.get_sounder_filt;
+0591             <span class="keyword">end</span>
+0592             val = obj.get_time(filt);
+0593         <span class="keyword">end</span>
+0594         <a name="_sub43" href="#_subfunctions" class="code">function val = get_sounder_cellsize(obj,filt)</a>
+0595             <span class="keyword">if</span> nargin &lt; 2
+0596                 filt = obj.get_sounder_filt;
+0597             <span class="keyword">end</span>
+0598             val = obj.get_cellsize(filt);
+0599         <span class="keyword">end</span>
+0600         <a name="_sub44" href="#_subfunctions" class="code">function val = get_sounder_ncells(obj,filt)</a>
+0601             <span class="keyword">if</span> nargin &lt; 2
+0602                 filt = obj.get_sounder_filt;
+0603             <span class="keyword">end</span>
+0604             val = obj.get_ncells(filt);
+0605             val(obj.data_header(filt) ~= <span class="keyword">...</span>
+0606                 nortek.DataHeader.EchoSounder) = 0;
+0607         <span class="keyword">end</span>     
+0608         <a name="_sub45" href="#_subfunctions" class="code">function val = get_sounder_echo(obj,filt)</a>
+0609             <span class="keyword">if</span> nargin &lt; 2
+0610                 filt = obj.get_sounder_filt;
+0611             <span class="keyword">end</span>
+0612             <span class="keyword">if</span> ~ obj.burst_has_data(nortek.BurstBit.EchoSounder, filt)
+0613                 error(<span class="string">'Echo sounder data not available'</span>)
+0614             <span class="keyword">end</span>
+0615             offs = obj.burst_data_offset(nortek.BurstBit.EchoSounder, filt);
+0616             val = double(obj.get_field(offs, <span class="string">'uint16'</span>, filt))*0.01;
+0617         <span class="keyword">end</span>
+0618         <a name="_sub46" href="#_subfunctions" class="code">function val = get_heading_internal(obj, filt)</a>
+0619             <span class="keyword">if</span> nargin &lt; 2
+0620                 filt = obj.get_data_filt;
+0621             <span class="keyword">end</span>
+0622             val = double(obj.get_scalar([24 24], <span class="string">'uint16'</span>, filt));
+0623             val = val / 100;
+0624             val(~obj.burst_has_data(nortek.BurstBit.Compass, filt)) = nan;
+0625         <span class="keyword">end</span>
+0626         <a name="_sub47" href="#_subfunctions" class="code">function val = get_has_heading_internal(obj,filt)</a>
+0627             <span class="keyword">if</span> nargin &lt; 2
+0628                 filt = obj.get_data_filt;
+0629             <span class="keyword">end</span>
+0630             val = any(obj.burst_has_data(nortek.BurstBit.Compass,filt));
+0631         <span class="keyword">end</span>
+0632         <a name="_sub48" href="#_subfunctions" class="code">function val = get_pitch_internal(obj, filt)</a>
+0633             <span class="keyword">if</span> nargin &lt; 2
+0634                 filt = obj.get_data_filt;
+0635             <span class="keyword">end</span>
+0636             val = double(obj.get_scalar([26 26], <span class="string">'int16'</span>, filt));
+0637             val = val / 100;
+0638             val(~obj.burst_has_data(nortek.BurstBit.Tilt, filt)) = nan;
+0639         <span class="keyword">end</span>
+0640         <a name="_sub49" href="#_subfunctions" class="code">function val = get_has_tilts_internal(obj,filt)</a>
+0641             <span class="keyword">if</span> nargin &lt; 2
+0642                 filt = obj.get_data_filt;
+0643             <span class="keyword">end</span>
+0644             val = any(obj.burst_has_data(nortek.BurstBit.Tilt,filt));
+0645         <span class="keyword">end</span>
+0646         <a name="_sub50" href="#_subfunctions" class="code">function val = get_roll_internal(obj, filt)</a>
+0647             <span class="keyword">if</span> nargin &lt; 2
+0648                 filt = obj.get_data_filt;
+0649             <span class="keyword">end</span>
+0650             val = double(obj.get_scalar([28 28], <span class="string">'int16'</span>, filt));
+0651             val = val / 100;
+0652             val(~obj.burst_has_data(nortek.BurstBit.Tilt, filt)) = nan;
+0653         <span class="keyword">end</span>
+0654         <a name="_sub51" href="#_subfunctions" class="code">function val = get_burst_version(obj,filt)</a>
+0655             <span class="keyword">if</span> nargin &lt; 2
+0656                 filt = obj.get_data_filt;
+0657             <span class="keyword">end</span>
+0658             data_pos = obj.data_position(filt);
+0659             val = double(obj.raw(data_pos));
+0660         <span class="keyword">end</span>
+0661         <a name="_sub52" href="#_subfunctions" class="code">function val = get_altimeter_distance(obj,filt)</a>
+0662             <span class="keyword">if</span> nargin &lt; 2
+0663                 filt = obj.get_data_filt;
+0664             <span class="keyword">end</span>
+0665             of = obj.burst_data_offset(nortek.BurstBit.Altimeter, filt);
+0666             val = double(<a href="#_sub76" class="code" title="subfunction val = get_scalar(obj, offset, data_type, filt)">get_scalar</a>(obj,of,<span class="string">'single'</span>,filt));
+0667         <span class="keyword">end</span>
+0668         <a name="_sub53" href="#_subfunctions" class="code">function val = get_correlation(obj,filt)</a>
+0669             <span class="keyword">if</span> nargin &lt; 2
+0670                 filt = obj.get_data_filt;
+0671             <span class="keyword">end</span>
+0672             of = obj.burst_data_offset(nortek.BurstBit.Correlation, filt);
+0673             val = double(<a href="#_sub77" class="code" title="subfunction val = get_field(obj, offset, data_type, filt)">get_field</a>(obj, of, <span class="string">'uint8'</span>, filt));
+0674         <span class="keyword">end</span>
+0675         
+0676 
+0677         <span class="comment">%%% INHERITED ABSTRACT GET/SET METHODS</span>
+0678         <a name="_sub54" href="#_subfunctions" class="code">function val = get_nbeams(obj, filt)</a>
+0679             <span class="keyword">if</span> nargin &lt; 2
+0680                 filt = obj.get_data_filt;
+0681             <span class="keyword">end</span>
+0682             val_bytes = obj.get_scalar([34, 30], <span class="string">'uint16'</span>, filt);
+0683             val = double(obj.get_bit(val_bytes, 12, 15));
+0684             
+0685             <span class="comment">% set to 1 for echo sounder data</span>
+0686             val(obj.data_header(filt) == nortek.DataHeader.EchoSounder) = 1;
+0687             
+0688             <span class="comment">% read different bits for V9 bottom track data</span>
+0689             val_v9 = double(obj.get_bit(val_bytes, 5, 7)); <span class="comment">% personal correspondance nortek Jos van Heesen 6-2-2022</span>
+0690             btfilt = reshape(obj.data_header(filt) == nortek.DataHeader.BottomTracking,1,[]) &amp;<span class="keyword">...</span>
+0691                 obj.get_burst_version(filt) == 9;
+0692             val(btfilt) = val_v9(btfilt); 
+0693         <span class="keyword">end</span>
+0694         <a name="_sub55" href="#_subfunctions" class="code">function val = get_nensembles(obj, filt)</a>
+0695             <span class="keyword">if</span> nargin &lt; 2
+0696                 filt = obj.get_data_filt;
+0697             <span class="keyword">end</span>
+0698             val = sum(filt);
+0699         <span class="keyword">end</span>
+0700         <a name="_sub56" href="#_subfunctions" class="code">function val = get_ncells(obj, filt)</a>
+0701             <span class="keyword">if</span> nargin &lt; 2
+0702                 filt = obj.get_data_filt;
+0703             <span class="keyword">end</span>
+0704             tmp_val = obj.get_scalar([34, 30], <span class="string">'uint16'</span>, filt);
+0705             val = nan(1, sum(filt));
+0706             sounder_filt = obj.data_header(filt) == nortek.DataHeader.EchoSounder;
+0707             val(sounder_filt) = double(tmp_val(sounder_filt));
+0708             val(~sounder_filt) = obj.get_bit(tmp_val(~sounder_filt),0, 9);
+0709         <span class="keyword">end</span>
+0710         <a name="_sub57" href="#_subfunctions" class="code">function val = get_coordinate_system(obj, filt)</a>
+0711             <span class="keyword">if</span> nargin &lt; 2
+0712                 filt = obj.get_data_filt;
+0713             <span class="keyword">end</span>
+0714             dat_bytes = obj.get_scalar([34, 30], <span class="string">'uint16'</span>, filt);
+0715             dat = double(obj.get_bit(dat_bytes, 10, 11));
+0716 
+0717             <span class="comment">% read different bits for V9 bottom track data</span>
+0718             val_v9 = double(obj.get_bit(dat_bytes, 3, 4)); <span class="comment">% personal correspondance nortek Jos van Heesen 6-2-2022</span>
+0719             btfilt = reshape(obj.data_header(filt) == nortek.DataHeader.BottomTracking,1,[]) &amp;<span class="keyword">...</span>
+0720                 obj.get_burst_version(filt) == 9;
+0721             dat(btfilt) = val_v9(btfilt); 
+0722 
+0723             val(numel(dat))=CoordinateSystem.Beam;
+0724             val(dat == 0) = CoordinateSystem.Earth;
+0725             val(dat == 1) = CoordinateSystem.Instrument;
+0726             val(dat == 2) = CoordinateSystem.Beam;
+0727         <span class="keyword">end</span>
+0728         <a name="_sub58" href="#_subfunctions" class="code">function val = get_beam_angle(obj,filt)</a>
+0729             <span class="keyword">if</span> nargin &lt; 2
+0730                 filt = obj.get_data_filt;
+0731             <span class="keyword">end</span>
+0732             conf = obj.configuration_string;
+0733             lines=strsplit(conf,{<span class="string">'\r'</span>,<span class="string">'\n'</span>});
+0734             f_lines = ~cellfun(@isempty,regexp(lines,<span class="string">'BEAMCFGLIST'</span>));
+0735             lines = lines(f_lines);
+0736             val = regexp(lines,<span class="string">'THETA=(-?\d+\.\d+)'</span>, <span class="string">'tokens'</span>);
+0737             val = [val{:}];
+0738             val = cellfun(@str2double,val);
+0739             beam = regexp(lines,<span class="string">'HWBEAM=(\d)'</span>, <span class="string">'tokens'</span>);
+0740             beam = [beam{:}];
+0741             beam = cellfun(@str2double,beam);
+0742             [~, beam_idx] = sort(beam);
+0743             val = val(beam_idx(obj.get_physical_beams_used(filt)));
+0744         <span class="keyword">end</span>
+0745 
+0746         <a name="_sub59" href="#_subfunctions" class="code">function val = get_cellsize(obj,filt)</a>
+0747             <span class="keyword">if</span> nargin &lt; 2
+0748                 filt = obj.get_data_filt;
+0749             <span class="keyword">end</span>
+0750             val = double(obj.get_scalar([36 32], <span class="string">'uint16'</span>, filt));
+0751             val = val / 1000;
+0752         <span class="keyword">end</span>
+0753         <a name="_sub60" href="#_subfunctions" class="code">function val = get_time(obj,filt)</a>
+0754             <span class="keyword">if</span> nargin &lt; 2
+0755                 filt = obj.get_data_filt;
+0756             <span class="keyword">end</span>
+0757             year = double(obj.get_scalar(8 * [1 1], <span class="string">'uint8'</span>, filt) );
+0758             year = year + 1900;
+0759             month = double(obj.get_scalar(9 * [1 1], <span class="string">'uint8'</span>, filt) ) + 1;
+0760             day = double(obj.get_scalar(10 * [1 1], <span class="string">'uint8'</span>, filt) );
+0761             hour = double(obj.get_scalar(11 * [1 1], <span class="string">'uint8'</span>, filt) );
+0762             minute = double(obj.get_scalar(12 * [1 1], <span class="string">'uint8'</span>, filt) );
+0763             second = double(obj.get_scalar(13 * [1 1], <span class="string">'uint8'</span>, filt) );
+0764             msec = double(obj.get_scalar(14 * [1 1], <span class="string">'uint16'</span>, filt) );
+0765             msec = msec / 10;
+0766             val = datetime(year, month, day, hour, minute, second, msec,<span class="keyword">...</span>
+0767                 <span class="string">'TimeZone'</span>,obj.timezone);
+0768         <span class="keyword">end</span>
+0769 
+0770         <a name="_sub61" href="#_subfunctions" class="code">function val = get_distmidfirstcell(obj, filt)</a>
+0771             <span class="keyword">if</span> nargin &lt; 2
+0772                 filt = obj.get_data_filt;
+0773             <span class="keyword">end</span>
+0774             val = obj.get_cellsize(filt) + obj.get_blanking(filt);
+0775         <span class="keyword">end</span>
+0776         <a name="_sub62" href="#_subfunctions" class="code">function val = get_temperature(obj, filt)</a>
+0777             <span class="keyword">if</span> nargin &lt; 2
+0778                 filt = obj.get_data_filt;
+0779             <span class="keyword">end</span>
+0780             val = double(obj.get_scalar([18 18], <span class="string">'int16'</span>, filt) );
+0781             val = val / 100;
+0782             val(~obj.burst_has_data(nortek.BurstBit.Temperature)) = nan;
+0783         <span class="keyword">end</span>
+0784         <a name="_sub63" href="#_subfunctions" class="code">function val = get_salinity(obj)</a>
+0785             val = nan(1, obj.nensembles);
+0786         <span class="keyword">end</span>
+0787         <a name="_sub64" href="#_subfunctions" class="code">function val = get_pressure(obj, filt)</a>
+0788             <span class="keyword">if</span> nargin &lt; 2
+0789                 filt = obj.get_data_filt;
+0790             <span class="keyword">end</span>
+0791             val = double(obj.get_scalar([20 20], <span class="string">'uint32'</span>, filt) );
+0792             val = val * 10;
+0793             val(~obj.burst_has_data(nortek.BurstBit.Pressure)) = nan;
+0794         <span class="keyword">end</span>
+0795         <a name="_sub65" href="#_subfunctions" class="code">function val = get_echo(obj, filt)</a>
+0796             <span class="keyword">if</span> nargin &lt; 2
+0797                 filt = obj.get_data_filt;
+0798             <span class="keyword">end</span>
+0799             <span class="keyword">if</span> ~ obj.burst_has_data(nortek.BurstBit.Amplitude, filt)
+0800                 error(<span class="string">'Amplitude data not available in burst record'</span>)
+0801             <span class="keyword">end</span>
+0802             offs = obj.burst_data_offset(nortek.BurstBit.Amplitude, filt);
+0803             val = double(obj.get_field(offs, <span class="string">'uint8'</span>, filt))*.5;
+0804         <span class="keyword">end</span>
+0805         <a name="_sub66" href="#_subfunctions" class="code">function val = get_backscatter(obj)</a>
+0806         <span class="keyword">end</span>
+0807         <a name="_sub67" href="#_subfunctions" class="code">function val = get_transducer(obj)</a>
+0808         <span class="keyword">end</span>
+0809 
+0810         <span class="comment">%%% METHODS AIDING READING OF DATA</span>
+0811         <a name="_sub68" href="#_subfunctions" class="code">function dat = read_file(obj, file_name)</a>
+0812             <span class="keyword">if</span> ischar(file_name)
+0813                 cur_files = dir(file_name);
+0814                 <span class="keyword">if</span> isempty(cur_files)
+0815                     error([<span class="string">'Could not find '</span> ,file_name])
+0816                 <span class="keyword">end</span>
+0817             <span class="keyword">elseif</span> iscellstr(file_name) || isstring(file_name)
+0818                 <span class="keyword">for</span> cf = numel(file_name):-1:1
+0819                     tmp_file = dir(file_name{cf});
+0820                     <span class="keyword">if</span> isempty(tmp_file)
+0821                         error([<span class="string">'Could not find '</span>, file_name{cf}])
+0822                     <span class="keyword">end</span>
+0823                     cur_files(cf) = tmp_file;
+0824                 <span class="keyword">end</span>
+0825             <span class="keyword">end</span>
+0826             cur_files([cur_files.isdir]) = [];
+0827             bytes = [cur_files.bytes];
+0828             tot_bytes = sum(bytes);
+0829             dat = zeros(tot_bytes, 1, <span class="string">'uint8'</span>);
+0830             cur_pos = 1;
+0831             <span class="keyword">for</span> cf = 1 : numel(cur_files)
+0832                 obj.files(cf) = string( <span class="keyword">...</span>
+0833                     fullfile(cur_files(cf).folder, cur_files(cf).name) <span class="keyword">...</span>
+0834                     );
+0835                 fid = fopen(obj.files(cf), <span class="string">'r'</span>);
+0836                 end_pos = cur_pos + bytes(cf) - 1;
+0837                 [dat(cur_pos : end_pos), count] = fread(fid, <span class="string">'*uint8'</span>);
+0838                 fclose(fid);
+0839                 cur_pos = cur_pos + count;
+0840             <span class="keyword">end</span>
+0841             <span class="keyword">if</span> cur_pos &lt; tot_bytes
+0842                 dat(cur_pos : end) = [];
+0843             <span class="keyword">end</span>
+0844         <span class="keyword">end</span>
+0845         <a name="_sub69" href="#_subfunctions" class="code">function offs = burst_data_offset(obj, bit, filt)</a>
+0846             <span class="keyword">if</span> nargin &lt; 3
+0847                 filt = obj.get_data_filt;
+0848             <span class="keyword">end</span>
+0849             offs = obj.get_data_offset(filt);
+0850             nc = obj.get_ncells(filt);
+0851             nc_sounder = obj.get_sounder_ncells(filt);
+0852             nfields = obj.get_nbeams(filt) .* nc;
+0853             check_bit = @(x) bit &gt; x &amp; obj.burst_has_data(x, filt);
+0854             offs = offs + check_bit(nortek.BurstBit.Velocity) .* nfields * 2;
+0855             offs = offs + check_bit(nortek.BurstBit.Amplitude) .* nfields; 
+0856             offs = offs + check_bit(nortek.BurstBit.Correlation) .* nfields;           
+0857             offs = offs + check_bit(nortek.BurstBit.Altimeter) * 8;
+0858             <span class="comment">% for AST and Altimeter raw data, bit order does not match</span>
+0859             <span class="comment">% order in data, so check are a bit more complicated.</span>
+0860             add_ast = (bit &gt; nortek.BurstBit.AST |<span class="keyword">...</span>
+0861                 bit == nortek.BurstBit.AltimeterRaw) &amp;<span class="keyword">...</span><span class="comment"> </span>
+0862                 obj.burst_has_data(nortek.BurstBit.AST, filt);
+0863             offs = offs + add_ast * 20;
+0864             add_alt_raw = bit &gt; nortek.BurstBit.AST &amp; <span class="keyword">...</span>
+0865                 obj.burst_has_data(nortek.BurstBit.AltimeterRaw, filt);
+0866             <span class="keyword">if</span> bit &gt; nortek.BurstBit.AST
+0867                 offs = offs + add_alt_raw .*<span class="keyword">...</span>
+0868                     (4 + 2 * obj.get_number_altimeter_samples(filt));
+0869             <span class="keyword">end</span>
+0870             offs = offs + check_bit(nortek.BurstBit.EchoSounder) .*<span class="keyword">...</span>
+0871                 nc_sounder * 2;
+0872             offs = offs + check_bit(nortek.BurstBit.AHRS) * 16 * 4;
+0873             offs = offs + check_bit(nortek.BurstBit.PercGood) .* nc;
+0874         <span class="keyword">end</span>
+0875 
+0876         <a name="_sub70" href="#_subfunctions" class="code">function find_headers(obj)</a>
+0877             cur_pos = 0;
+0878             c_ens = 1;
+0879             est_size = floor(obj.nbytes / 1000);
+0880             store_pos = nan(est_size, 1);
+0881             store_head = zeros(est_size, 1, <span class="string">'uint8'</span>);
+0882             store_size = nan(est_size, 1);
+0883             tot_bytes = obj.nbytes;
+0884             <span class="keyword">while</span> cur_pos &lt; tot_bytes
+0885                 cur_pos = cur_pos + 1;
+0886                 f_sync = 1;
+0887                 <span class="keyword">if</span> ~obj.raw(cur_pos) == nortek.DataHeader.AD2CP
+0888                     f_sync = find(obj.raw(cur_pos : end) == <span class="keyword">...</span>
+0889                         nortek.DataHeader.AD2CP, 1, <span class="string">'first'</span>);
+0890                 <span class="keyword">end</span>
+0891                 <span class="keyword">if</span> isempty(f_sync)
+0892                     <span class="keyword">break</span>
+0893                 <span class="keyword">end</span>
+0894                 f_sync = f_sync + cur_pos - 1;
+0895                 <span class="keyword">if</span> f_sync + 1 &gt; tot_bytes
+0896                     <span class="keyword">break</span>
+0897                 <span class="keyword">end</span>
+0898                 head_size = double(obj.raw(f_sync + 1));
+0899                 <span class="keyword">if</span> f_sync + head_size &gt; tot_bytes
+0900                     <span class="keyword">continue</span>
+0901                 <span class="keyword">end</span>
+0902                 csum_pos = f_sync + head_size - 2;
+0903                 csum_calc = obj.compute_checksum(f_sync, head_size - 2);
+0904                 csum_read = typecast( <span class="keyword">...</span>
+0905                     obj.raw(csum_pos: csum_pos + 1), <span class="string">'uint16'</span> <span class="keyword">...</span>
+0906                     );
+0907                 <span class="keyword">if</span> csum_calc ~= csum_read
+0908                     <span class="keyword">continue</span>
+0909                 <span class="keyword">end</span>
+0910                 size_data = double(typecast(obj.raw(<span class="keyword">...</span>
+0911                     f_sync + 4 : f_sync + 5), <span class="string">'uint16'</span>));
+0912                 <span class="keyword">if</span> f_sync + head_size + size_data - 1 &gt; tot_bytes
+0913                     <span class="keyword">continue</span>
+0914                 <span class="keyword">end</span>
+0915                 csum_calc = obj.compute_checksum(f_sync + head_size,<span class="keyword">...</span>
+0916                     size_data);
+0917                 csum_read = typecast(obj.raw(f_sync + 6: f_sync + 7),<span class="keyword">...</span>
+0918                     <span class="string">'uint16'</span>);
+0919                 <span class="keyword">if</span> csum_calc~=csum_read
+0920                     <span class="keyword">continue</span>
+0921                 <span class="keyword">end</span>
+0922                 <span class="keyword">if</span> c_ens &gt; est_size
+0923                     est_size = est_size*2;
+0924                     store_pos(est_size) = nan;
+0925                     store_head(est_size) = 0x00;
+0926                     store_size(est_size) = nan;
+0927                 <span class="keyword">end</span>
+0928                 store_pos(c_ens) = f_sync + head_size;
+0929                 store_head(c_ens) = obj.raw(f_sync + 2);
+0930                 store_size(c_ens) = size_data;
+0931                 c_ens = c_ens + 1;
+0932                 cur_pos = f_sync + head_size + size_data - 1;
+0933             <span class="keyword">end</span>
+0934             store_pos(c_ens:end) = [];
+0935             store_head(c_ens:end) = [];
+0936             store_size(c_ens:end) = [];
+0937             obj.data_position = store_pos;
+0938             obj.data_header = store_head;
+0939             obj.data_size =store_size;
+0940         <span class="keyword">end</span>
+0941         <a name="_sub71" href="#_subfunctions" class="code">function csum = compute_checksum(obj, start, size)</a>
+0942             n_shorts = floor(size/2);
+0943             bytes_left = mod(size,2) == 1;
+0944             csum = double(0xb58c) + sum(<span class="keyword">...</span>
+0945                 double(typecast(<span class="keyword">...</span>
+0946                 obj.raw(start : start + n_shorts * 2 - 1), <span class="keyword">...</span>
+0947                 <span class="string">'uint16'</span>)));
+0948             <span class="keyword">if</span> bytes_left
+0949                 csum = csum + double(obj.raw(start + size - 1));
+0950             <span class="keyword">end</span>
+0951             csum = uint16(mod(csum, 65536));
+0952         <span class="keyword">end</span>
+0953         <a name="_sub72" href="#_subfunctions" class="code">function off = get_data_offset(obj, filt)</a>
+0954             <span class="keyword">if</span> nargin &lt; 2
+0955                 filt = obj.get_data_filt;
+0956             <span class="keyword">end</span>
+0957             off = double(obj.get_scalar(1, <span class="string">'uint8'</span>, filt));
+0958 
+0959 
+0960         <span class="keyword">end</span>
+0961         <a name="_sub73" href="#_subfunctions" class="code">function filt = get_sounder_filt(obj, conf_id, sounder_id)</a>
+0962             <span class="keyword">if</span> nargin &lt; 2 || ismepty(conf_id)
+0963                 conf_id = obj.configuration_selector;
+0964             <span class="keyword">end</span>
+0965             filt = obj.get_data_filt(nortek.DataHeader.EchoSounder, conf_id);
+0966             <span class="keyword">if</span> nargin &lt; 3 || isempty(sounder_id)
+0967                 sounder_id = obj.echo_sounder_selector;
+0968             <span class="keyword">end</span>
+0969             sound_filt = false(size(filt));
+0970             sound_idx = reshape(obj.echo_sounder_index,[],1);
+0971             <span class="keyword">for</span> c_id = 1:numel(sounder_id)
+0972                 sound_filt = sound_filt | sound_idx == sounder_id(c_id);
+0973             <span class="keyword">end</span>
+0974             filt = filt &amp; sound_filt;
+0975         <span class="keyword">end</span>
+0976         <a name="_sub74" href="#_subfunctions" class="code">function filt = get_data_filt(obj, data_id, conf_id)</a>
+0977             <span class="keyword">if</span> nargin &lt; 2 || isempty(data_id)
+0978                 data_id = obj.data_selector;
+0979             <span class="keyword">end</span>
+0980             filt = false(numel(obj.data_header),1);
+0981             <span class="keyword">for</span> c_id = 1:numel(data_id)
+0982                 filt = filt | obj.data_header == data_id(c_id);
+0983             <span class="keyword">end</span>
+0984             <span class="keyword">if</span> nargin &lt; 3 || isempty(conf_id)
+0985                 conf_id = obj.configuration_selector;
+0986             <span class="keyword">end</span>
+0987             filt_conf = false(numel(obj.data_header),1);
+0988             act_conf = obj.active_configuration;
+0989             <span class="keyword">for</span> c_id = 1:numel(conf_id)
+0990                 c_filt = act_conf == conf_id(c_id);
+0991                 filt_conf = filt_conf | c_filt;
+0992             <span class="keyword">end</span>
+0993             filt = filt &amp; filt_conf;
+0994         <span class="keyword">end</span>
+0995         <a name="_sub75" href="#_subfunctions" class="code">function val = get_scalar(obj, offset, data_type, filt)</a>
+0996             <span class="keyword">if</span> nargin &lt; 4
+0997                 filt = obj.get_data_filt;
+0998             <span class="keyword">end</span>
+0999             of = obj.data_position(filt);
+1000             of = reshape(of, 1, []);
+1001             ver = obj.get_burst_version(filt);
+1002             <span class="keyword">if</span> numel(offset) == 2
+1003                 ver3 = ver == 3 | ver == 1 | ver == 9; <span class="comment">% 1 is written in BT data</span>
+1004                 ver2 = ver == 2;
+1005                 of(ver2) = of(ver2) + offset(1);
+1006                 of(ver3) = of(ver3) + offset(2);
+1007             <span class="keyword">else</span>
+1008                 <span class="keyword">if</span> any(ver == 2)
+1009                     error(<span class="string">'Version 2 not supported by current data type'</span>)
+1010                 <span class="keyword">end</span>
+1011                 of = of + offset(1);
+1012             <span class="keyword">end</span>
+1013             of = (0 : obj.sizeof(data_type) -1 )' + of;
+1014             of = of(:);
+1015             val = typecast(obj.raw(of), data_type);
+1016         <span class="keyword">end</span>
+1017         <a name="_sub76" href="#_subfunctions" class="code">function val = get_field(obj, offset, data_type, filt)</a>
+1018             <span class="keyword">if</span> nargin &lt; 4
+1019                 filt = obj.get_data_filt;
+1020             <span class="keyword">end</span>
+1021             of = obj.data_position(filt);
+1022             of = reshape(of, 1, []) + offset;
+1023             siz = obj.sizeof(data_type);
+1024             nc = obj.get_ncells(filt);
+1025             nb = obj.get_nbeams(filt);
+1026             nfields = nc .* nb .* siz;
+1027             max_fields = max(nfields);
+1028             nens = obj.get_nensembles(filt);
+1029             of_add = cumsum(ones(max_fields,nens), 1)-1;
+1030             of = of + of_add;
+1031             of = of(of_add &lt; nfields);
+1032             clearvars of_add
+1033             count_beams = cumsum(ones(max(nc), max(nb), nens), 2)-1;
+1034             count_cells = cumsum(ones(max(nc), max(nb), nens), 1)-1;
+1035             fgood_mat = count_beams &lt; shiftdim(nb, -1) &amp; <span class="keyword">...</span>
+1036                         count_cells &lt; shiftdim(nc, -1);
+1037             clearvars count_beams count_cells
+1038             val = nan(max(nc), max(nb), nens);
+1039             val(fgood_mat) = typecast(obj.raw(of), data_type);
+1040             val = permute(val, [1, 3, 2]);
+1041         <span class="keyword">end</span>
+1042 
+1043 
+1044     <span class="keyword">end</span>
+1045     properties (Access = protected)
+1046         raw (1, :) uint8
+1047         data_position(:, 1) double
+1048         data_header(:,1) nortek.DataHeader
+1049         data_size(:,1) double
+1050     <span class="keyword">end</span>
+1051     properties (SetAccess = protected)
+1052         files (:, 1) string
+1053     <span class="keyword">end</span>
+1054     methods(Static)
+1055         <a name="_sub77" href="#_subfunctions" class="code">function val = get_bit(dat, start_idx, end_idx)</a>
+1056             <span class="comment">% 0 based indices!!!</span>
+1057             dat_type = class(dat);
+1058             <span class="keyword">if</span> nargin &lt; 3
+1059                 end_idx = start_idx;
+1060             <span class="keyword">end</span>
+1061             start_idx = double(start_idx);
+1062             end_idx = double(end_idx);
+1063             val = bitand(bitshift(dat, - start_idx,dat_type), <span class="keyword">...</span>
+1064                 cast(2^(end_idx-start_idx+1),dat_type)-1, <span class="keyword">...</span>
+1065                 dat_type);
+1066         <span class="keyword">end</span>
+1067         <a name="_sub78" href="#_subfunctions" class="code">function nb=sizeof(type)</a>
+1068             <span class="keyword">if</span> strcmp(type,<span class="string">'char'</span>)
+1069                 nb=1;
+1070                 <span class="keyword">return</span>
+1071             <span class="keyword">end</span>
+1072             nb=cast(1,type); <span class="comment">%#ok&lt;NASGU&gt;</span>
+1073             nb=whos(<span class="string">'nb'</span>);
+1074             nb=nb.bytes;
+1075         <span class="keyword">end</span>
+1076     <span class="keyword">end</span>
+1077 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Mon 16-Nov-2026 15:02:01 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

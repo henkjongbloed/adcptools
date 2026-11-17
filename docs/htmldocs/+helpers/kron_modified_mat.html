@@ -1,0 +1,63 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of kron_modified_mat</title>
+  <meta name="keywords" content="kron_modified_mat">
+  <meta name="description" content="Places copies of B in th columns of A after multiplying by">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../index.html">Home</a> &gt;  <a href="index.html">+helpers</a> &gt; kron_modified_mat.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../index.html"><img alt="<" border="0" src="../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for +helpers&nbsp;<img alt=">" border="0" src="../right.png"></a></td></tr></table>-->
+
+<h1>kron_modified_mat
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong>Places copies of B in th columns of A after multiplying by</strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong>function C = kron_modified_mat(A, B) </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre class="comment"> Places copies of B in th columns of A after multiplying by
+ those columns, i.e.
+ Can be vectorized but is not the main bottleneck.</pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../matlabicon.gif)">
+</ul>
+This function is called by:
+<ul style="list-style-image:url(../matlabicon.gif)">
+</ul>
+<!-- crossreference -->
+
+
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre>0001 <a name="_sub0" href="#_subfunctions" class="code">function C = kron_modified_mat(A, B)</a>
+0002 <span class="comment">% Places copies of B in th columns of A after multiplying by</span>
+0003 <span class="comment">% those columns, i.e.</span>
+0004 <span class="comment">% Can be vectorized but is not the main bottleneck.</span>
+0005 assert((size(A,1)==size(B,1) &amp;&amp; ismatrix(A) &amp;&amp; ismatrix(B)), <span class="string">'Design matrix sizes should match'</span>)
+0006 
+0007 C = zeros([size(A,1), size(A,2)*size(B,2)]);
+0008 idx = 1;
+0009 <span class="keyword">for</span> i = 1:size(A,2)
+0010     col = idx:(idx+size(B,2)-1);
+0011     C(:,col) = repmat(A(:,i), [1, size(B,2)]).*B;
+0012     idx = max(col)+1;
+0013 <span class="keyword">end</span>
+0014 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Mon 16-Nov-2026 15:02:01 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

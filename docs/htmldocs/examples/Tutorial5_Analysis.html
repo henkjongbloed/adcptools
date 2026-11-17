@@ -1,0 +1,74 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of Tutorial5_Analysis</title>
+  <meta name="keywords" content="Tutorial5_Analysis">
+  <meta name="description" content="% Example 5: select a repeat transect and inspect its bathymetry">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../index.html">Home</a> &gt;  <a href="index.html">examples</a> &gt; Tutorial5_Analysis.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../index.html"><img alt="<" border="0" src="../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for examples&nbsp;<img alt=">" border="0" src="../right.png"></a></td></tr></table>-->
+
+<h1>Tutorial5_Analysis
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong>% Example 5: select a repeat transect and inspect its bathymetry</strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre class="comment">% Example 5: select a repeat transect and inspect its bathymetry
+ This is intentionally interactive: define a polygon around each selected
+ cross-section, verify the positive flow direction, and then inspect the fit.</pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../matlabicon.gif)">
+</ul>
+This function is called by:
+<ul style="list-style-image:url(../matlabicon.gif)">
+</ul>
+<!-- crossreference -->
+
+
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre>0001 <span class="comment">%% Example 5: select a repeat transect and inspect its bathymetry</span>
+0002 <span class="comment">% This is intentionally interactive: define a polygon around each selected</span>
+0003 <span class="comment">% cross-section, verify the positive flow direction, and then inspect the fit.</span>
+0004 
+0005 exampleDirectory = fileparts(mfilename(<span class="string">'fullpath'</span>));
+0006 toolboxRoot = fileparts(exampleDirectory);
+0007 addpath(toolboxRoot)
+0008 dataDirectory = fullfile(toolboxRoot, <span class="string">'doc'</span>, <span class="string">'sample_data'</span>, <span class="keyword">...</span>
+0009     <span class="string">'rdi_muara_muntai_bend'</span>);
+0010 
+0011 rawDeployment = rdi.readDeployment(<span class="string">'trans'</span>, dataDirectory);
+0012 adcp = rdi.VMADCP(rawDeployment);
+0013 
+0014 [ensembleFilter, crossSection] = cross_section_selector(adcp);
+0015 bathymetry = BathymetryScatteredPoints(adcp, ensembleFilter);
+0016 
+0017 <span class="comment">% Start conservatively and inspect residuals before changing this value.</span>
+0018 bathymetry.interpolator.span = 0.01;
+0019 figure(<span class="string">'Name'</span>, <span class="string">'Bathymetry model'</span>)
+0020 bathymetry.plot
+0021 figure(<span class="string">'Name'</span>, <span class="string">'Bathymetry residuals'</span>)
+0022 bathymetry.plot_residuals
+0023 
+0024 <span class="comment">% ensembleFilter and crossSection are the inputs for mesh generation and</span>
+0025 <span class="comment">% velocity solving. Save them in a project-specific results folder if needed.</span></pre></div>
+<hr><address>Generated on Mon 16-Nov-2026 15:02:01 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

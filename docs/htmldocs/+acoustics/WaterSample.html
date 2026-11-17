@@ -1,0 +1,149 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of WaterSample</title>
+  <meta name="keywords" content="WaterSample">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../index.html">Home</a> &gt;  <a href="index.html">+acoustics</a> &gt; WaterSample.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../index.html"><img alt="<" border="0" src="../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for +acoustics&nbsp;<img alt=">" border="0" src="../right.png"></a></td></tr></table>-->
+
+<h1>WaterSample
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../matlabicon.gif)">
+<li><a href="WaterSample.html" class="code" title="">WaterSample</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../matlabicon.gif)">
+<li><a href="WaterSample.html" class="code" title="">WaterSample</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<ul style="list-style-image:url(../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function set.distribution(obj,val)</a></li><li><a href="#_sub2" class="code">function val=get.sediment_density(obj)</a></li><li><a href="#_sub3" class="code">function sv=backscatter_strength(obj,wavenumber)</a></li><li><a href="#_sub4" class="code">function distrib_not_empty(obj,what)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="WaterSample.html" class="code" title="">WaterSample</a> &lt; handle
+0002 <span class="comment">% acoustics.WaterSample water sample for sediment concentration estimates</span>
+0003 <span class="comment">%</span>
+0004 <span class="comment">%   acoustics.WaterSample properties:</span>
+0005 <span class="comment">%   distance - vertical distance from transducer to the water sample</span>
+0006 <span class="comment">%   sediment_density - density of sediment, or particles in water</span>
+0007 <span class="comment">%   time - time the sample was collected</span>
+0008 <span class="comment">%   distribution - grain size distribution of the sample</span>
+0009 <span class="comment">%   volume_concentration - volume concentration of sediment or particles</span>
+0010 <span class="comment">%   mass_concentration - mass concentration of sample</span>
+0011 <span class="comment">%</span>
+0012 <span class="comment">%   acoustics.WaterSample methods:</span>
+0013 <span class="comment">%   backscatter_strength - estimate backscatter strength of sample</span>
+0014 <span class="comment">%</span>
+0015 <span class="comment">%   see also: acoustics.GrainSizeDistribution</span>
+0016     properties
+0017         <span class="comment">% acoustics.WaterSample/distance</span>
+0018         <span class="comment">%</span>
+0019         <span class="comment">% distance to the water sample from the transducer. Default is 0</span>
+0020         <span class="comment">%</span>
+0021         <span class="comment">%  see also:acoustics.WaterSample</span>
+0022         distance(1,1) double {mustBeFinite, mustBeNonnegative} = 0
+0023         
+0024         <span class="comment">% acoustics.WaterSample/mass_concentration</span>
+0025         <span class="comment">%</span>
+0026         <span class="comment">% mass concentration of the water sample. Value must be a scalar,</span>
+0027         <span class="comment">% non-negative double. Default is 0;</span>
+0028         <span class="comment">%</span>
+0029         <span class="comment">% see also: acoustics.WaterSample</span>
+0030         mass_concentration(1,1) double {mustBeFinite, mustBeNonnegative} = 0
+0031 
+0032         <span class="comment">% acoustics.WaterSample/volume_concentration</span>
+0033         <span class="comment">%</span>
+0034         <span class="comment">% volume concentration of the water sample. Value must be a scalar,</span>
+0035         <span class="comment">% non-negative double. Default is 0;</span>
+0036         <span class="comment">%</span>
+0037         <span class="comment">% see also: acoustics.WaterSample</span>
+0038         volume_concentration(1,1) double {mustBeFinite, mustBeNonnegative} = 0
+0039 
+0040         <span class="comment">% acoustics.WaterSample/time</span>
+0041         <span class="comment">%</span>
+0042         <span class="comment">% time the sample was taken. This is a scalar datetime object.</span>
+0043         <span class="comment">%</span>
+0044         <span class="comment">% see also: acoustics.WaterSample, datetime</span>
+0045         time(1,1) datetime = datetime()
+0046         
+0047         <span class="comment">% acoustics.WaterSample/distribution</span>
+0048         <span class="comment">%</span>
+0049         <span class="comment">% grain size distribution of the particles in the sample. This is a</span>
+0050         <span class="comment">% scalar acoustics.GrainSizeDistribution object. Default is an</span>
+0051         <span class="comment">% empty object.</span>
+0052         <span class="comment">%</span>
+0053         <span class="comment">% see also: acoustics.WaterSample, acoustics.GrainSizeDistribution</span>
+0054         distribution(:,1) acoustics.GrainSizeDistribution = acoustics.GrainSizeDistribution.empty
+0055     <span class="keyword">end</span>
+0056     properties(Dependent, SetAccess=private)
+0057         <span class="comment">% acoustics.WaterSample/sediment_density</span>
+0058         <span class="comment">%</span>
+0059         <span class="comment">% density of the (sediment) particles in the sample. This is a</span>
+0060         <span class="comment">% read-only property computed from mass and sediment concentrations</span>
+0061         <span class="comment">%</span>
+0062         <span class="comment">% see also: acoustics.WaterSample, mass_concentration,</span>
+0063         <span class="comment">% volume_concentration</span>
+0064         sediment_density(1,1) double {mustBeFinite, mustBeNonnegative}
+0065     <span class="keyword">end</span>
+0066     methods <span class="comment">% set and get methods</span>
+0067         <a name="_sub0" href="#_subfunctions" class="code">function set.distribution(obj,val)</a>
+0068             assert(isscalar(val),<span class="string">'Property distribution must be scalar'</span>)
+0069             obj.distribution=val;
+0070         <span class="keyword">end</span>
+0071         <a name="_sub1" href="#_subfunctions" class="code">function val=get.sediment_density(obj)</a>
+0072             val=obj.mass_concentration./obj.volume_concentration+1000;
+0073         <span class="keyword">end</span>
+0074     <span class="keyword">end</span>
+0075     methods <span class="comment">% ordinary methods</span>
+0076         <a name="_sub2" href="#_subfunctions" class="code">function sv=backscatter_strength(obj,wavenumber)</a>
+0077         <span class="comment">% Compute the backscatter strength of the water sample</span>
+0078         <span class="comment">%</span>
+0079         <span class="comment">%   sv=backscatter_strength(obj,wavenumber) computes the volume</span>
+0080         <span class="comment">%   backsactter strength of the water sample for the given</span>
+0081         <span class="comment">%   wavenumber. Wavenumber can also be a PistonTransducer object.</span>
+0082         <span class="comment">%   This function requires the distribution property to be</span>
+0083         <span class="comment">%   non-empty.</span>
+0084         <span class="comment">%</span>
+0085         <span class="comment">%   see also: acoustics.WaterSample, distribution</span>
+0086             obj.distrib_not_empty(<span class="string">'compute backscatter strength'</span>);
+0087             sv=10*log10(obj.distribution.ks_squared(wavenumber)*obj.mass_concentration);
+0088         <span class="keyword">end</span>
+0089             
+0090     <span class="keyword">end</span>
+0091     methods(Access=protected)
+0092         <a name="_sub3" href="#_subfunctions" class="code">function distrib_not_empty(obj,what)</a>
+0093         <span class="comment">% generates an error if the distribution property is empty</span>
+0094             <span class="keyword">if</span> nargin &lt; 2
+0095                 what=<span class="string">'complete operation'</span>;
+0096             <span class="keyword">end</span>
+0097             assert(~isempty(obj.distribution),<span class="string">'WaterSample:empty_distribution'</span>,[<span class="string">'''distribution'' property cannot be empty to '</span>, what])
+0098         <span class="keyword">end</span>
+0099     <span class="keyword">end</span>
+0100 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Mon 16-Nov-2026 15:02:01 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

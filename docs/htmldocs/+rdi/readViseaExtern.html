@@ -1,0 +1,160 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of readViseaExtern</title>
+  <meta name="keywords" content="readViseaExtern">
+  <meta name="description" content="READVISEAEXTERN Reads Visea extern files">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../index.html">Home</a> &gt;  <a href="index.html">+rdi</a> &gt; readViseaExtern.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../index.html"><img alt="<" border="0" src="../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for +rdi&nbsp;<img alt=">" border="0" src="../right.png"></a></td></tr></table>-->
+
+<h1>readViseaExtern
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong>READVISEAEXTERN Reads Visea extern files</strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong>function out=readViseaExtern(adcp,filenames,rfiles,varargin) </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre class="comment"> READVISEAEXTERN Reads Visea extern files
+   READVISEAEXTERN(ADCP,FILENAME,RFILES) Reads the visea file given by FILENAME
+       and returns a structure with the data stored in that file. It will
+       match the visea data and the ADCP data based on the ensemble
+       numbers in the file and the ADCP structure
+
+   READVISEAEXTERN(...,'ParamName',ParamValue) Allows to set the
+       following parameters:
+
+       'FieldWidth'
+       A scalar positive integer indicating the field width in the visea
+       files (default is 25)
+
+   See also: <a href="readADCP.html" class="code" title="function [ADCPout]=readADCP(files,varargin)">readADCP</a></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../matlabicon.gif)">
+</ul>
+This function is called by:
+<ul style="list-style-image:url(../matlabicon.gif)">
+</ul>
+<!-- crossreference -->
+
+
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre>0001 <a name="_sub0" href="#_subfunctions" class="code">function out=readViseaExtern(adcp,filenames,rfiles,varargin)</a>
+0002 <span class="comment">% READVISEAEXTERN Reads Visea extern files</span>
+0003 <span class="comment">%   READVISEAEXTERN(ADCP,FILENAME,RFILES) Reads the visea file given by FILENAME</span>
+0004 <span class="comment">%       and returns a structure with the data stored in that file. It will</span>
+0005 <span class="comment">%       match the visea data and the ADCP data based on the ensemble</span>
+0006 <span class="comment">%       numbers in the file and the ADCP structure</span>
+0007 <span class="comment">%</span>
+0008 <span class="comment">%   READVISEAEXTERN(...,'ParamName',ParamValue) Allows to set the</span>
+0009 <span class="comment">%       following parameters:</span>
+0010 <span class="comment">%</span>
+0011 <span class="comment">%       'FieldWidth'</span>
+0012 <span class="comment">%       A scalar positive integer indicating the field width in the visea</span>
+0013 <span class="comment">%       files (default is 25)</span>
+0014 <span class="comment">%</span>
+0015 <span class="comment">%   See also: readADCP</span>
+0016 
+0017 <span class="comment">%    Copyright 2014 Bart Vermeulen</span>
+0018 <span class="comment">%</span>
+0019 <span class="comment">%    This file is part of ADCPTools.</span>
+0020 <span class="comment">%</span>
+0021 <span class="comment">%    ADCPTools is free software: you can redistribute it and/or modify</span>
+0022 <span class="comment">%    it under the terms of the GNU General Public License as published by</span>
+0023 <span class="comment">%    the Free Software Foundation, either version 3 of the License, or</span>
+0024 <span class="comment">%    (at your option) any later version.</span>
+0025 <span class="comment">%</span>
+0026 <span class="comment">%    ADCPTools is distributed in the hope that it will be useful,</span>
+0027 <span class="comment">%    but WITHOUT ANY WARRANTY; without even the implied warranty of</span>
+0028 <span class="comment">%    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the</span>
+0029 <span class="comment">%    GNU General Public License for more details.</span>
+0030 <span class="comment">%</span>
+0031 <span class="comment">%    You should have received a copy of the GNU General Public License</span>
+0032 <span class="comment">%    along with ADCPTools.  If not, see &lt;http://www.gnu.org/licenses/&gt;.</span>
+0033 
+0034 
+0035 <span class="comment">%% parse input</span>
+0036 inp=inputParser;     <span class="comment">% Create an object of the InputParser class</span>
+0037 inp.addRequired(<span class="string">'adcp'</span>,@isstruct);                                       <span class="comment">% Add required input inadcp</span>
+0038 inp.addRequired(<span class="string">'filenames'</span>,@(x) (iscellstr(x)| isstring(x) | ischar(x)));           <span class="comment">% Add the required variable 'mmeafilename' and check for right format</span>
+0039 inp.addParameter(<span class="string">'FieldWidth'</span>,25,@(x) isnumeric(x) &amp;&amp; isscalar(x) &amp;&amp; x&gt;0 &amp;&amp; floor(x)==x);    <span class="comment">% Param value to set the field width in the visea file (it looks always like 25 chars wide)</span>
+0040 inp.parse(adcp,filenames,varargin{:});                                            <span class="comment">% Parse input</span>
+0041 <span class="keyword">if</span> ischar(filenames)
+0042     filenames=cellstr(filenames);                                    <span class="comment">% Change character array to cell</span>
+0043 <span class="keyword">end</span>
+0044 fwidth=inp.Results.FieldWidth;
+0045 clear inp
+0046 
+0047 <span class="comment">%% read data</span>
+0048 <span class="comment">% Initialize some variables</span>
+0049 nFiles=numel(filenames); <span class="comment">% Number of files to be read</span>
+0050 out=struct(); <span class="comment">% Initialize the output structure</span>
+0051 out.timeV=nan(size(adcp.timeV)); <span class="comment">% Add time vector field</span>
+0052 
+0053 <span class="keyword">for</span> cf=1:nFiles
+0054     fid=fopen(filenames{cf},<span class="string">'r'</span>); <span class="comment">% open file</span>
+0055     assert(fid~=-1,<span class="string">'readViseaExtern:FileNotOpen'</span>,[<span class="string">'Could not open file:'</span>,filenames{cf}]); <span class="comment">% check file has opened successfully</span>
+0056     head=fgetl(fid); <span class="comment">% read header line</span>
+0057     <span class="keyword">if</span> head==-1 <span class="comment">% if head could not be read, fail quitly</span>
+0058         fclose(fid);
+0059         <span class="keyword">continue</span>
+0060     <span class="keyword">end</span>
+0061     assert(strcmp(head(1:42),<span class="string">'[YYYY/MM/DD, HH:MM:SS.SSS] ENSEMBLE NUMBER'</span>),<span class="string">'readViseaExtern:BadHead'</span>,[<span class="string">'Could not read Visea exter file: '</span>,filenames{cf}]) <span class="comment">% Check the header looks familiar</span>
+0062     head(1:43)=[]; <span class="comment">% Remove fixed part of header</span>
+0063     head(end)=[]; <span class="comment">% Remove newline character</span>
+0064     nFields=round(numel(head)/fwidth); <span class="comment">% estimate number of fields</span>
+0065     head=mat2cell(reshape(head(1:min(<span class="keyword">end</span>,nFields*fwidth)),[],nFields)',ones(nFields,1),fwidth); <span class="comment">% Get field names from header</span>
+0066     head=cellfun(@(x) x(isstrprop(x,<span class="string">'alphanum'</span>)),head,<span class="string">'UniformOutput'</span>,false); <span class="comment">% Retain only alphanumeric characters of field names (to make them suitable as variable name)</span>
+0067     dat=textscan(fid,[<span class="string">'%*1s%4f/%2f/%2f,%2f:%2f:%6f%*1sENSEMBLE%5f:'</span>,repmat([<span class="string">'%'</span>,num2str(fwidth),<span class="string">'f'</span>],1,nFields)]); <span class="comment">% Read in the data</span>
+0068     fclose(fid); <span class="comment">% close file</span>
+0069 
+0070     <span class="comment">% determine the corresponding ADCP-file</span>
+0071     rid = 0;
+0072     <span class="keyword">for</span> rdx=1:length(rfiles)
+0073         <span class="comment">% compare until the r.000 suffix</span>
+0074         <span class="keyword">if</span> (strncmp(rfiles{rdx},filenames{cf},length(rfiles{rdx})-5))
+0075             rid = rdx;
+0076             <span class="keyword">break</span>;
+0077         <span class="keyword">end</span> <span class="comment">% if strncmp</span>
+0078     <span class="keyword">end</span> <span class="comment">% for rdx</span>
+0079     <span class="keyword">if</span> (rid == 0)
+0080         warning([<span class="string">'Could not match visea-file '</span>, filenames{cf},<span class="string">' with any adcp-file'</span>]);
+0081     <span class="keyword">end</span> <span class="comment">% if rid == 0</span>
+0082 
+0083     <span class="comment">% match ensnum of corresponding adcp file</span>
+0084     ensnum = adcp.ensnum;
+0085     ensnum((adcp.FileNumber ~= rid)) = NaN;
+0086     [~,idx_visea,idx_adcp]=intersect(dat{7},<span class="keyword">...</span>
+0087         mod(ensnum, uint32(intmax(&quot;uint16&quot;)))); <span class="comment">% find matching ensemble numbers (visea files only store the last 16 bits of the ensemble number)</span>
+0088 
+0089     tmptime=[dat{1:6}]; <span class="comment">% Temporarily store time from Visea file</span>
+0090     out.timeV(idx_adcp,:)=tmptime(idx_visea,:); <span class="comment">% Store visea time in output structure</span>
+0091 
+0092     <span class="keyword">for</span> cfld=1:nFields <span class="comment">% loop over all fields</span>
+0093         <span class="keyword">if</span> ~isfield(out,head{cfld}) <span class="comment">% If field is not yet in output structure, add it</span>
+0094             out.(head{cfld})=nan(1,size(out.timeV,1)); <span class="comment">% and initialize it</span>
+0095         <span class="keyword">end</span> <span class="comment">% if</span>
+0096         out.(head{cfld})(idx_adcp)=dat{cfld+7}(idx_visea); <span class="comment">% store visea data in output structure</span>
+0097     <span class="keyword">end</span>
+0098 <span class="keyword">end</span>
+0099 
+0100</pre></div>
+<hr><address>Generated on Mon 16-Nov-2026 15:02:01 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

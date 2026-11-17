@@ -1,0 +1,143 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of Decomposition</title>
+  <meta name="keywords" content="Decomposition">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../index.html">Home</a> &gt;  <a href="index.html">+postprocessing</a> &gt; Decomposition.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../index.html"><img alt="<" border="0" src="../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for +postprocessing&nbsp;<img alt=">" border="0" src="../right.png"></a></td></tr></table>-->
+
+<h1>Decomposition
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../matlabicon.gif)">
+<li><a href="Decomposition.html" class="code" title="">Decomposition</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../matlabicon.gif)">
+<li><a href="Decomposition.html" class="code" title="">Decomposition</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<ul style="list-style-image:url(../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function obj = Decomposition(grid, waterDepth)</a></li><li><a href="#_sub2" class="code">function [components, averages] = decompose(obj, field)</a></li><li><a href="#_sub3" class="code">function value = mean(obj, field)</a></li><li><a href="#_sub4" class="code">function value = timeAverage(obj, value)</a></li><li><a href="#_sub5" class="code">function value = lateralAverage(obj, value)</a></li><li><a href="#_sub6" class="code">function value = depthAverage(obj, value)</a></li><li><a href="#_sub7" class="code">function value = expand(obj, value)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="Decomposition.html" class="code" title="">Decomposition</a>
+0002     <span class="comment">%DECOMPOSITION Thickness-weighted decomposition on a t-n-sigma grid.</span>
+0003     <span class="comment">%   D = postprocessing.Decomposition(GRID, WATERDEPTH) creates an</span>
+0004     <span class="comment">%   analysis object. GRID is produced by Analysis.makeGrid and</span>
+0005     <span class="comment">%   WATERDEPTH is nt-by-nn (or nt-by-nn-by-nsig). Use decompose(F) to</span>
+0006     <span class="comment">%   split F into its eight mutually orthogonal components.</span>
+0007 
+0008     properties(SetAccess=immutable)
+0009         Grid struct
+0010         WaterDepth double
+0011     <span class="keyword">end</span>
+0012 
+0013     methods
+0014         <a name="_sub0" href="#_subfunctions" class="code">function obj = Decomposition(grid, waterDepth)</a>
+0015             arguments
+0016                 grid struct
+0017                 waterDepth double {mustBeNonnegative}
+0018             <span class="keyword">end</span>
+0019             requiredFields = {<span class="string">'t'</span>, <span class="string">'n'</span>, <span class="string">'sig'</span>, <span class="string">'T'</span>};
+0020             assert(all(isfield(grid, requiredFields)), <span class="keyword">...</span>
+0021                 <span class="string">'ADCPtools:PostProcessing:InvalidGrid'</span>, <span class="keyword">...</span>
+0022                 <span class="string">'grid must be created with postprocessing.Analysis.makeGrid.'</span>)
+0023             obj.Grid = grid;
+0024             obj.WaterDepth = obj.expand(waterDepth);
+0025         <span class="keyword">end</span>
+0026 
+0027         <a name="_sub1" href="#_subfunctions" class="code">function [components, averages] = decompose(obj, field)</a>
+0028             <span class="comment">%DECOMPOSE Return orthogonal and cumulative average components.</span>
+0029             <span class="comment">%   Both outputs are 1-by-8 cell arrays. Components are ordered</span>
+0030             <span class="comment">%   as mean, time, lateral, vertical, lateral-vertical,</span>
+0031             <span class="comment">%   time-vertical, time-lateral, and full interaction.</span>
+0032             field = obj.expand(field);
+0033             averages = cell(1, 8);
+0034             averages{8} = field;
+0035             averages{7} = obj.depthAverage(field);
+0036             averages{6} = obj.lateralAverage(field);
+0037             averages{5} = obj.timeAverage(field);
+0038             averages{4} = obj.lateralAverage(averages{5});
+0039             averages{3} = obj.depthAverage(averages{5});
+0040             averages{2} = obj.lateralAverage(averages{7});
+0041             averages{1} = obj.lateralAverage(averages{3});
+0042 
+0043             components = cell(1, 8);
+0044             components{1} = averages{1};
+0045             components{2} = averages{2} - components{1};
+0046             components{3} = averages{3} - components{1};
+0047             components{4} = averages{4} - components{1};
+0048             components{5} = averages{5} - components{1} - components{3} - components{4};
+0049             components{6} = averages{6} - components{1} - components{2} - components{4};
+0050             components{7} = averages{7} - components{1} - components{2} - components{3};
+0051             components{8} = averages{8} - components{1} - components{2} - components{3} - <span class="keyword">...</span>
+0052                 components{4} - components{5} - components{6} - components{7};
+0053         <span class="keyword">end</span>
+0054 
+0055         <a name="_sub2" href="#_subfunctions" class="code">function value = mean(obj, field)</a>
+0056             <span class="comment">%MEAN Return the thickness-weighted mean of a field.</span>
+0057             value = obj.lateralAverage(obj.depthAverage(obj.timeAverage(field)));
+0058             value = value(1);
+0059         <span class="keyword">end</span>
+0060     <span class="keyword">end</span>
+0061 
+0062     methods(Access=private)
+0063         <a name="_sub3" href="#_subfunctions" class="code">function value = timeAverage(obj, value)</a>
+0064             value = obj.expand(value);
+0065             numerator = trapz(obj.Grid.t, obj.WaterDepth .* value, 1);
+0066             denominator = trapz(obj.Grid.t, obj.WaterDepth, 1);
+0067             value = obj.expand(numerator ./ denominator);
+0068         <span class="keyword">end</span>
+0069 
+0070         <a name="_sub4" href="#_subfunctions" class="code">function value = lateralAverage(obj, value)</a>
+0071             value = obj.expand(value);
+0072             numerator = trapz(obj.Grid.n, obj.WaterDepth .* value, 2);
+0073             denominator = trapz(obj.Grid.n, obj.WaterDepth, 2);
+0074             value = obj.expand(numerator ./ denominator);
+0075         <span class="keyword">end</span>
+0076 
+0077         <a name="_sub5" href="#_subfunctions" class="code">function value = depthAverage(obj, value)</a>
+0078             value = obj.expand(value);
+0079             numerator = trapz(obj.Grid.sig, value, 3);
+0080             denominator = obj.Grid.sig(end) - obj.Grid.sig(1);
+0081             value = obj.expand(numerator ./ denominator);
+0082         <span class="keyword">end</span>
+0083 
+0084         <a name="_sub6" href="#_subfunctions" class="code">function value = expand(obj, value)</a>
+0085             targetSize = size(obj.Grid.T);
+0086             inputSize = size(value);
+0087             inputSize(end+1:3) = 1;
+0088             assert(all(inputSize == 1 | inputSize == targetSize), <span class="keyword">...</span>
+0089                 <span class="string">'ADCPtools:PostProcessing:InvalidFieldSize'</span>, <span class="keyword">...</span>
+0090                 <span class="string">'Field dimensions must be singleton or match the evaluation grid.'</span>)
+0091             value = repmat(reshape(value, inputSize), targetSize ./ inputSize);
+0092         <span class="keyword">end</span>
+0093     <span class="keyword">end</span>
+0094 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Mon 16-Nov-2026 15:02:01 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>
