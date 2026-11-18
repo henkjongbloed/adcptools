@@ -1,0 +1,89 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of ADCP_Type</title>
+  <meta name="keywords" content="ADCP_Type">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="../index.html">io</a> &gt; <a href="index.html">+rdi</a> &gt; ADCP_Type.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../../index.html"><img alt="<" border="0" src="../../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\io\+rdi&nbsp;<img alt=">" border="0" src="../../../right.png"></a></td></tr></table>-->
+
+<h1>ADCP_Type
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../../matlabicon.gif)">
+<li><a href="ADCP_Type.html" class="code" title="">ADCP_Type</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../../../matlabicon.gif)">
+<li><a href="ADCP_Type.html" class="code" title="">ADCP_Type</a>	</li></ul>
+<!-- crossreference -->
+
+
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="ADCP_Type.html" class="code" title="">ADCP_Type</a> &lt; uint8
+0002 <span class="comment">% Enumeration defining different ADCP models</span>
+0003 <span class="comment">%</span>
+0004 
+0005 <span class="comment">% This information comes from the PDDecoder software from Teledyne Marine</span>
+0006 <span class="comment">% which used to be on github for a while</span>
+0007     enumeration
+0008         Unknown(0),
+0009         BROADBAND_5(5),                            <span class="comment">% Old broadband systems</span>
+0010         WORKHORSE_8(8),                            <span class="comment">% Old Workhorse</span>
+0011         NAVIGATOR_9(9),                            <span class="comment">% Navigator</span>
+0012         RIO_GRANDE_10(10),                         <span class="comment">% RioGrande</span>
+0013         WH_HORIZONTAL_11(11),                      <span class="comment">% Workhorse horizontal system</span>
+0014         OCEAN_SURVEYOR_14(14),                     <span class="comment">% Ocean Surveyor</span>
+0015         WORKHORSE_16(16),                          <span class="comment">% Workhorse</span>
+0016         NAVIGATOR_19(19),                          <span class="comment">% Navigator</span>
+0017         OCEAN_SURVEYOR_23(23),                      <span class="comment">% Ocean Surveyor</span>
+0018         CHANNELMASTER_28(28),                      <span class="comment">% ChannelMaster</span>
+0019         STREAMPRO_31(31),                          <span class="comment">% StreamPro</span>
+0020         EXPLORER_34(34),                           <span class="comment">% Explorer</span>
+0021         NAVIGATOR_37(37),                          <span class="comment">% Navigator</span>
+0022         DVS_41(41),                                <span class="comment">% DVS</span>
+0023         WORKHORSE_43(43),                          <span class="comment">% Workhorse</span>
+0024         RIVERRAY_44(44),                           <span class="comment">% RiverRay</span>
+0025         SENTINELV_47(47),                          <span class="comment">% SentinelV</span>
+0026         WORKHORSE_50(50),                          <span class="comment">% Workhorse</span>
+0027         WORKHORSE_51(51),                          <span class="comment">% Workhorse</span>
+0028         WORKHORSE_52(52),                          <span class="comment">% Workhorse</span>
+0029         NAVIGATOR_53(53),                          <span class="comment">% Workhorse</span>
+0030         DVS_55(55),                                <span class="comment">% DVS</span>
+0031         RIVERPRO_56(56),                           <span class="comment">% RiverPro(5 beams) or RioPro(4 beams)</span>
+0032         MERIDIAN_59(59),                           <span class="comment">% Meridian</span>
+0033         PINNACLE_61(61),                           <span class="comment">% Pinnacle</span>
+0034         SENTINELV_66(66),                          <span class="comment">% SentinelV RT</span>
+0035         PATHFINDER_67(67),                         <span class="comment">% Pathfinder</span>
+0036         PIONEER_73(73),                            <span class="comment">% Pioneer</span>
+0037         TASMAN_74(74),                             <span class="comment">% TASMAN</span>
+0038         WAYFINDER_76(76),                          <span class="comment">% Wayfinder</span>
+0039         WORKHORSE_77(77),                          <span class="comment">% Workhorse II</span>
+0040         WORKHORSE_78(78),                          <span class="comment">% Workhorse II</span>
+0041     <span class="keyword">end</span>
+0042 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

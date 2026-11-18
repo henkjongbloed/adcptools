@@ -1,0 +1,141 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of AnppPacketId</title>
+  <meta name="keywords" content="AnppPacketId">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="../index.html">io</a> &gt; <a href="index.html">+nortek</a> &gt; AnppPacketId.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../../index.html"><img alt="<" border="0" src="../../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\io\+nortek&nbsp;<img alt=">" border="0" src="../../../right.png"></a></td></tr></table>-->
+
+<h1>AnppPacketId
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../../matlabicon.gif)">
+<li><a href="AnppPacketId.html" class="code" title="">AnppPacketId</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../../../matlabicon.gif)">
+<li><a href="AnppPacketId.html" class="code" title="">AnppPacketId</a>	</li></ul>
+<!-- crossreference -->
+
+
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="AnppPacketId.html" class="code" title="">AnppPacketId</a> &lt; uint8
+0002     enumeration
+0003         <span class="comment">% System packets</span>
+0004         Acknowledge(0)
+0005         Request (1)
+0006         BootMode (2)
+0007         DeviceInformation (3)
+0008         RestoreFactorySettings (4)
+0009         Reset (5)
+0010         SerialPortPassThrough (10)
+0011         IPConfiguration (11)
+0012         ExtendedDeviceInformation (13)
+0013         SubcomponentInformation (14)
+0014 
+0015         <span class="comment">% State packets</span>
+0016         SystemState (20)
+0017         UnixTime (21)
+0018         FormattedTime (22)
+0019         Status (23)
+0020         PositionStandardDeviation (24)
+0021         VelocityStandardDeviation (25)
+0022         EulerOrientationStandardDeviation (26)
+0023         QuaternionOrientationStandardDeviation (27)
+0024         RawSensors (28)
+0025         RawGNSS (29)
+0026         Satellites (30)
+0027         DetailedSatellites (31)
+0028         GeodeticPosition (32)
+0029         ECEFPosition (33)
+0030         UTMPosition (34)
+0031         NEDVelocity (35)
+0032         BodyVelocity (36)
+0033         Acceleration (37)
+0034         BodeAcceleration (38)
+0035         EulerOrientation (39)
+0036         QuaternionOrientation (40)
+0037         DCMOrientation (41)
+0038         AngularVelocity (42)
+0039         AngularAcceleration (43)
+0040         ExternalPositionAndVelocity (44)
+0041         ExternalPosition (45)
+0042         ExternalVelocity (46)
+0043         ExternalBodyVelocity (47)
+0044         ExternalHeadingVelocity (48)
+0045         RunningTime (49)
+0046         LocalMagneticField (50)
+0047         OdometerState (51)
+0048         ExternalTime (52)
+0049         ExternalDepth (53)
+0050         GeoidHeight (54)
+0051         RTCMCorrections (55)
+0052         Wind (57)
+0053         Heave (58)
+0054         RawSatelliteData (60)
+0055         RawSatelliteEphemeris (61)
+0056         ExternalOdometer (67)
+0057         ExternalAirData (68)
+0058         GNSSReceiverInformation (69)
+0059         RawDVLData (70)
+0060         GimbalState (72)
+0061         Automotive (73)
+0062         ExternalMagnetometer (75)
+0063         ZeroAngularVelocity (83)
+0064         EntendedSatellites (84)
+0065         SensorTemperature (85)
+0066 
+0067 
+0068         <span class="comment">% configuration packets</span>
+0069         PacketTimerPeriod (180)
+0070         PacketsPeriod (181)
+0071         BaudRates (182)
+0072         SensorRanges (184)
+0073         InstallAlignment (185)
+0074         FilterOptions (186)
+0075         AdvancedFilterParameters (187)
+0076         PortFunctionConfiguration (188)
+0077         MagneticCalibrationValues (189)
+0078         MagneticCalibrationConfiguration (190)
+0079         MagneticCalibrationStatus (191)
+0080         OdometerConfiguration (192)
+0081         SetZeroOrientationAlignment (193)
+0082         ReferencePointOffsets (194)
+0083         GPIOOutputConfiguration (195)
+0084         DualAntennaConfiguration (196)
+0085         GNSSConfiguration (197)
+0086         UserData (198)
+0087         GPIOInputConfiguration (199)
+0088         IPDataPortsConfiguration (202)
+0089         CANConfiguration (203)
+0090 
+0091         <span class="comment">% nodata</span>
+0092         NoData (255)
+0093     <span class="keyword">end</span>
+0094 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of LatLonFromGNSS</title>
+  <meta name="keywords" content="LatLonFromGNSS">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="../index.html">io</a> &gt; <a href="index.html">+nortek</a> &gt; LatLonFromGNSS.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../../index.html"><img alt="<" border="0" src="../../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\io\+nortek&nbsp;<img alt=">" border="0" src="../../../right.png"></a></td></tr></table>-->
+
+<h1>LatLonFromGNSS
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../../matlabicon.gif)">
+<li><a href="LatLonFromGNSS.html" class="code" title="">LatLonFromGNSS</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../../../matlabicon.gif)">
+<li><a href="LatLonFromGNSS.html" class="code" title="">LatLonFromGNSS</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<ul style="list-style-image:url(../../../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function [lat, lon] = get_lat_lon(~, adcp)</a></li><li><a href="#_sub2" class="code">function val = get_has_data(~, adcp)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="LatLonFromGNSS.html" class="code" title="">LatLonFromGNSS</a> &lt; LatLonProvider
+0002     methods (Access=protected)
+0003         <a name="_sub0" href="#_subfunctions" class="code">function [lat, lon] = get_lat_lon(~, adcp)</a>
+0004             lat = adcp.gnss_latitude;
+0005             lon = adcp.gnss_longitude;
+0006             gps_time = adcp.gnss_time;
+0007             adcp_time = adcp.time;
+0008             lat = interp1(gps_time, lat, adcp_time,<span class="string">'nearest'</span>);
+0009             lon = interp1(gps_time, lon, adcp_time,<span class="string">'nearest'</span>);
+0010         <span class="keyword">end</span>
+0011         <a name="_sub1" href="#_subfunctions" class="code">function val = get_has_data(~, adcp)</a>
+0012             val = isprop(adcp,<span class="string">'gnss_latitude'</span>) &amp;&amp;<span class="keyword">...</span>
+0013                 isprop(adcp,<span class="string">'gnss_longitude'</span>);
+0014         <span class="keyword">end</span>
+0015     <span class="keyword">end</span>
+0016 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

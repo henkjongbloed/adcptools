@@ -1,0 +1,473 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of TaylorModel</title>
+  <meta name="keywords" content="TaylorModel">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="index.html">solve</a> &gt; TaylorModel.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../index.html"><img alt="<" border="0" src="../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\solve&nbsp;<img alt=">" border="0" src="../../right.png"></a></td></tr></table>-->
+
+<h1>TaylorModel
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="DataModel.html" class="code" title="">DataModel</a>	</li><li><a href="TaylorModel.html" class="code" title="">TaylorModel</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="TaylorModel.html" class="code" title="">TaylorModel</a>	</li><li><a href="TaylorScalarModel.html" class="code" title="">TaylorScalarModel</a>	</li><li><a href="TaylorTidalModel.html" class="code" title="">TaylorTidalModel</a>	</li><li><a href="TaylorVelocityModel.html" class="code" title="">TaylorVelocityModel</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function val = get.npars_not_expanded(obj)</a></li><li><a href="#_sub2" class="code">function val = get.lumped_orders(obj)</a></li><li><a href="#_sub3" class="code">function set.time_order(obj,val)</a></li><li><a href="#_sub4" class="code">function set.s_order(obj,val)</a></li><li><a href="#_sub5" class="code">function set.n_order(obj,val)</a></li><li><a href="#_sub6" class="code">function set.z_order(obj,val)</a></li><li><a href="#_sub7" class="code">function set.sigma_order(obj,val)</a></li><li><a href="#_sub8" class="code">function val = find_par(obj,</a></li><li><a href="#_sub9" class="code">function val = get.npars_per_order(obj)</a></li><li><a href="#_sub10" class="code">function M = get_model(obj, time, d_s, d_n, d_z, d_sigma)</a></li><li><a href="#_sub11" class="code">function par_name = tayl_name(comp, coord, ord)</a></li><li><a href="#_sub12" class="code">function mustBeValidComponent(obj, names)</a></li><li><a href="#_sub13" class="code">function mustBeValidVariable(obj, variables)</a></li><li><a href="#_sub14" class="code">function check_order(obj,val)</a></li><li><a href="#_sub15" class="code">function names = get_names(obj)</a></li><li><a href="#_sub16" class="code">function val = get_npars(obj)</a></li><li><a href="#_sub17" class="code">function val = get_npars_tay(obj)</a></li><li><a href="#_sub18" class="code">function check_components(obj)</a></li><li><a href="#_sub19" class="code">function val = get_ncomponents(obj)</a></li><li><a href="#_sub20" class="code">function val = lump_orders(obj)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="TaylorModel.html" class="code" title="">TaylorModel</a> &lt; <a href="DataModel.html" class="code" title="">DataModel</a>
+0002     <span class="comment">% Velocity model based on Taylor expansions.</span>
+0003     <span class="comment">%</span>
+0004     <span class="comment">%   TaylorModel properties:</span>
+0005     <span class="comment">%   time_order - expand to given orders in time</span>
+0006     <span class="comment">%   s_order - expand to given orders in s coordinate</span>
+0007     <span class="comment">%   n_order - expand to given orders in n coordinate</span>
+0008     <span class="comment">%   z_order - expand to given orders in z coordinate</span>
+0009     <span class="comment">%   sigma_order - expand to given orders in sigma coordinate</span>
+0010     <span class="comment">%</span>
+0011     <span class="comment">%   TaylorModel methods:</span>
+0012     <span class="comment">%</span>
+0013     <span class="comment">%  see also: VelocityModel, DataModel</span>
+0014     properties(Constant)
+0015         var_names = {<span class="string">'t'</span>, <span class="string">'s'</span>, <span class="string">'n'</span>, <span class="string">'z'</span>, <span class="string">'sig'</span>};
+0016     <span class="keyword">end</span>
+0017 
+0018     properties
+0019         <span class="comment">% TaylorModel/time-order order of expansion in time</span>
+0020         <span class="comment">%</span>
+0021         <span class="comment">%   1xNCOMP row vector holding non-negative integers that specify up</span>
+0022         <span class="comment">%   to which order the velocity should be expanded with respect to</span>
+0023         <span class="comment">%   time for each of the NCOMP components</span>
+0024         <span class="comment">%   components. Maximum order is 2</span>
+0025         <span class="comment">%</span>
+0026         <span class="comment">%   Default is: [0, 0, 0]</span>
+0027         <span class="comment">%</span>
+0028         <span class="comment">%   See for an example: s_order</span>
+0029         <span class="comment">%</span>
+0030         <span class="comment">%   see also: TaylorModel, s_order, z_order,</span>
+0031         <span class="comment">%   n_order, n_order</span>
+0032         time_order (1,:) double {<span class="keyword">...</span>
+0033             mustBeFinite,<span class="keyword">...</span>
+0034             mustBeInteger,<span class="keyword">...</span>
+0035             mustBeNonnegative,<span class="keyword">...</span>
+0036             mustBeLessThanOrEqual(time_order,2)<span class="keyword">...</span>
+0037             } = [0 0 0];
+0038 
+0039         <span class="comment">% TaylorModel/s-order order of expansion in s direction</span>
+0040         <span class="comment">%</span>
+0041         <span class="comment">%   1xNCOMP row vector holding non-negative integers that specify up</span>
+0042         <span class="comment">%   to which order the velocity should be expanded with respect to</span>
+0043         <span class="comment">%   s (accros cross section) for each of the NCOMP components</span>
+0044         <span class="comment">%   components. Maximum order is 2</span>
+0045         <span class="comment">%</span>
+0046         <span class="comment">%   Example:</span>
+0047         <span class="comment">%   If we would specify for s-order [2 1 0] and, n-order [2 2 0]</span>
+0048         <span class="comment">%   and for all the others [0 0 0] it means we want to expand the</span>
+0049         <span class="comment">%   first component to the second order in the s variable and to</span>
+0050         <span class="comment">%   the second order in the n-direction. We get the following</span>
+0051         <span class="comment">%   parameters for the first component (say u):</span>
+0052         <span class="comment">%   u0 du/ds du/dn d^2u/ds^2 d^2u/dnds d^2u/dn^2 (6 parameters)</span>
+0053         <span class="comment">%   For the second component we expand second order to s and only</span>
+0054         <span class="comment">%   first order to n. We get the following parameters for the</span>
+0055         <span class="comment">%   second component (say v):</span>
+0056         <span class="comment">%   v0 dv/ds dv/dn d^2v/ds^2 (4 parameters)</span>
+0057         <span class="comment">%   Note the order in which parameters will be estimated!</span>
+0058         <span class="comment">%</span>
+0059         <span class="comment">%   Default is: [0, 0, 0]</span>
+0060         <span class="comment">%</span>
+0061         <span class="comment">%</span>
+0062         <span class="comment">%   see also: TaylorModel, s_order, z_order,</span>
+0063         <span class="comment">%   n_order, n_order</span>
+0064         s_order (1,:) double {<span class="keyword">...</span>
+0065             mustBeFinite,<span class="keyword">...</span>
+0066             mustBeInteger,<span class="keyword">...</span>
+0067             mustBeNonnegative,<span class="keyword">...</span>
+0068             mustBeLessThanOrEqual(s_order,2)<span class="keyword">...</span>
+0069             } = [0 0 0];
+0070 
+0071         <span class="comment">% TaylorModel/n-order order of expansion in n direction</span>
+0072         <span class="comment">%</span>
+0073         <span class="comment">%   1xNCOMP row vector holding non-negative integers that specify up</span>
+0074         <span class="comment">%   to which order the velocity should be expanded with respect to</span>
+0075         <span class="comment">%   n (along cross section) for each of the NCOMP components</span>
+0076         <span class="comment">%   components. Maximum order is 2</span>
+0077         <span class="comment">%</span>
+0078         <span class="comment">%   Default is: [0, 0, 0]</span>
+0079         <span class="comment">%</span>
+0080         <span class="comment">%   See for an example: s_order</span>
+0081         <span class="comment">%</span>
+0082         <span class="comment">%   see also: TaylorModel, s_order, z_order,</span>
+0083         <span class="comment">%   n_order, n_order</span>
+0084         n_order (1,:) double {<span class="keyword">...</span>
+0085             mustBeFinite,<span class="keyword">...</span>
+0086             mustBeInteger,<span class="keyword">...</span>
+0087             mustBeNonnegative,<span class="keyword">...</span>
+0088             mustBeLessThanOrEqual(n_order,2)<span class="keyword">...</span>
+0089             } = [0 0 0];
+0090 
+0091         <span class="comment">% TaylorModel/z-order order of expansion in z direction</span>
+0092         <span class="comment">%</span>
+0093         <span class="comment">%   1xNCOMP row vector holding non-negative integers that specify up</span>
+0094         <span class="comment">%   to which order the velocity should be expanded with respect to</span>
+0095         <span class="comment">%   z (vertical) for each of the NCOMP components</span>
+0096         <span class="comment">%   components. Maximum order is 2</span>
+0097         <span class="comment">%</span>
+0098         <span class="comment">%   Default is: [0, 0, 0]</span>
+0099         <span class="comment">%</span>
+0100         <span class="comment">%   See for an example: s_order</span>
+0101         <span class="comment">%</span>
+0102         <span class="comment">%   see also: TaylorModel, s_order, z_order,</span>
+0103         <span class="comment">%   n_order, n_order</span>
+0104         z_order (1,:) double {<span class="keyword">...</span>
+0105             mustBeFinite,<span class="keyword">...</span>
+0106             mustBeInteger,<span class="keyword">...</span>
+0107             mustBeNonnegative,<span class="keyword">...</span>
+0108             mustBeLessThanOrEqual(z_order,2)<span class="keyword">...</span>
+0109             } = [0 0 0];
+0110 
+0111         <span class="comment">% TaylorModel/sigma-order order of expansion in sigma</span>
+0112         <span class="comment">%</span>
+0113         <span class="comment">%   1xNCOMP row vector holding non-negative integers that specify up</span>
+0114         <span class="comment">%   to which order the velocity should be expanded with respect to</span>
+0115         <span class="comment">%   sigma (normalized vertical) for each of the NCOMP components</span>
+0116         <span class="comment">%   components. Maximum order is 2</span>
+0117         <span class="comment">%</span>
+0118         <span class="comment">%   Default is: [0, 0, 0]</span>
+0119         <span class="comment">%</span>
+0120         <span class="comment">%   See for an example: s_order</span>
+0121         <span class="comment">%</span>
+0122         <span class="comment">%   see also: TaylorModel, s_order, z_order,</span>
+0123         <span class="comment">%   n_order, n_order</span>
+0124         sigma_order (1,:) double {<span class="keyword">...</span>
+0125             mustBeFinite,<span class="keyword">...</span>
+0126             mustBeInteger,<span class="keyword">...</span>
+0127             mustBeNonnegative,<span class="keyword">...</span>
+0128             mustBeLessThanOrEqual(sigma_order,2)<span class="keyword">...</span>
+0129             } = [0 0 0];
+0130     <span class="keyword">end</span>
+0131     properties(Dependent, SetAccess=protected, GetAccess = public)
+0132         npars_per_order
+0133         npars_not_expanded
+0134         lumped_orders
+0135     <span class="keyword">end</span>
+0136 
+0137     methods
+0138         <a name="_sub0" href="#_subfunctions" class="code">function val = get.npars_not_expanded(obj)</a>
+0139             val = obj.npars ./ obj.get_npars_tay;
+0140         <span class="keyword">end</span>
+0141         <a name="_sub1" href="#_subfunctions" class="code">function val = get.lumped_orders(obj)</a>
+0142             val = obj.lump_orders;
+0143         <span class="keyword">end</span>
+0144         <a name="_sub2" href="#_subfunctions" class="code">function set.time_order(obj,val)</a>
+0145             obj.check_order(val);
+0146             obj.time_order = val;
+0147         <span class="keyword">end</span>
+0148         <a name="_sub3" href="#_subfunctions" class="code">function set.s_order(obj,val)</a>
+0149             obj.check_order(val);
+0150             obj.s_order = val;
+0151         <span class="keyword">end</span>
+0152         <a name="_sub4" href="#_subfunctions" class="code">function set.n_order(obj,val)</a>
+0153             obj.check_order(val);
+0154             obj.n_order = val;
+0155         <span class="keyword">end</span>
+0156         <a name="_sub5" href="#_subfunctions" class="code">function set.z_order(obj,val)</a>
+0157             obj.check_order(val);
+0158             obj.z_order = val;
+0159         <span class="keyword">end</span>
+0160         <a name="_sub6" href="#_subfunctions" class="code">function set.sigma_order(obj,val)</a>
+0161             obj.check_order(val);
+0162             obj.sigma_order = val;
+0163         <span class="keyword">end</span>
+0164         <a name="_sub7" href="#_subfunctions" class="code">function val = find_par(obj,</a><span class="keyword">...</span>
+0165                 options)    <span class="comment">% expansion variable</span>
+0166             <span class="comment">% select given parameters</span>
+0167             <span class="comment">%</span>
+0168             <span class="comment">% idx = obj.find_par(name = value) returns index of parameters</span>
+0169             <span class="comment">% specified with the following name = value arguments:</span>
+0170             <span class="comment">%</span>
+0171             <span class="comment">% order</span>
+0172             <span class="comment">%   specifies the order of the terms sought. This can be a</span>
+0173             <span class="comment">%   vector if different order are needed. Default is all ordes,</span>
+0174             <span class="comment">%   i.e. [0 1 2].</span>
+0175             <span class="comment">% components</span>
+0176             <span class="comment">%   specifies the requested components as an array of strings</span>
+0177             <span class="comment">%   or cell of char arrays with the name of the component. The</span>
+0178             <span class="comment">%   name of the components must be any of the names given in</span>
+0179             <span class="comment">%   obj.component_names. Default is obj.component_names</span>
+0180             <span class="comment">% variables</span>
+0181             <span class="comment">%   variables to which the component should be expanded. Can be</span>
+0182             <span class="comment">%   any of obj.var_names. Default is obj.var_names.</span>
+0183             <span class="comment">%</span>
+0184             <span class="comment">% Examples:</span>
+0185             <span class="comment">%       model.find_par(order = 0) % return all 0 order terms</span>
+0186             <span class="comment">%       model.find_par(order = 1, component = 'u',...</span>
+0187             <span class="comment">%           variable = 's') % returns all du/ds</span>
+0188             <span class="comment">%       model.all_names(model.find_par(order = 1)) % returns</span>
+0189             <span class="comment">%           % the names of all first order terms</span>
+0190             <span class="comment">%</span>
+0191             <span class="comment">% see also: TaylorModel</span>
+0192             arguments(Input)
+0193                 obj
+0194                 options.order (1,:) double {mustBeMember(options.order,[0 1 2])} = [0 1 2];
+0195                 options.component (1,:) string {<a href="#_sub12" class="code" title="subfunction mustBeValidComponent(obj, names)">mustBeValidComponent</a>(obj, options.component)} = obj.get_component_names;
+0196                 options.variable (1,:) string {<a href="#_sub13" class="code" title="subfunction mustBeValidVariable(obj, variables)">mustBeValidVariable</a>(obj, options.variable)} = obj.var_names;
+0197             <span class="keyword">end</span>
+0198 
+0199             all_comps = obj.get_component_names;
+0200 
+0201             lo = obj.lump_orders();
+0202             np = sum(obj.get_npars_tay);
+0203             nc = obj.ncomponents;
+0204             vnames = obj.var_names;
+0205             val = false(np,1);
+0206             
+0207             comp_in = options.component;
+0208             order_in = options.order;
+0209             vars_in = options.variable;
+0210 
+0211             pos = 1;
+0212             <span class="keyword">for</span> comp = 1:nc
+0213                 comp_name = all_comps(comp);
+0214 
+0215                 <span class="comment">% order 0</span>
+0216                 ord = 0;
+0217                 <span class="keyword">if</span> ismember(ord, order_in) &amp;&amp;<span class="keyword">...</span>
+0218                         ismember(comp_name, comp_in)
+0219                     val(pos) = true;
+0220                 <span class="keyword">end</span>
+0221                 pos = pos + 1;
+0222                 
+0223                 <span class="comment">% order 1</span>
+0224                 ord = 1;
+0225                 exp_vars = find(lo(:,comp)&gt;0);
+0226                 <span class="keyword">for</span> cvar = 1:numel(exp_vars)
+0227                     cur_var = exp_vars(cvar);
+0228                     var_name = vnames(cur_var);
+0229                     <span class="keyword">if</span> ismember(ord, order_in) &amp;&amp;<span class="keyword">...</span>
+0230                             ismember(comp_name, comp_in) &amp;&amp;<span class="keyword">...</span>
+0231                             ismember(var_name, vars_in)
+0232                         val(pos) = true;
+0233                     <span class="keyword">end</span>
+0234                     pos = pos + 1;
+0235                 <span class="keyword">end</span>
+0236 
+0237                 <span class="comment">% order 2</span>
+0238                 ord = 2;
+0239                 exp_vars = find(lo(:,comp)&gt;1);
+0240                 <span class="keyword">for</span> cvar1 = 1:numel(exp_vars)
+0241                     cur_var1 = exp_vars(cvar1);
+0242                     var_name1 = vnames(cur_var1);
+0243                     <span class="keyword">if</span> ismember(ord, order_in) &amp;&amp;<span class="keyword">...</span>
+0244                             ismember(comp_name, comp_in) &amp;&amp;<span class="keyword">...</span>
+0245                             ismember(var_name1, vars_in)
+0246                         val(pos) = true;
+0247                     <span class="keyword">end</span>
+0248                     pos = pos + 1;
+0249                     <span class="keyword">for</span> cvar2 = cvar1+1:numel(exp_vars)
+0250                         cur_var2 = exp_vars(cvar2);
+0251                         var_name2 = vnames(cur_var2);
+0252                         <span class="keyword">if</span> ismember(ord, order_in) &amp;&amp;<span class="keyword">...</span>
+0253                                 ismember(comp_name, comp_in) &amp;&amp;<span class="keyword">...</span>
+0254                                 ismember(var_name1, vars_in) &amp;&amp;<span class="keyword">...</span>
+0255                                 ismember(var_name2, vars_in)
+0256                             val(pos) = true;
+0257                         <span class="keyword">end</span>
+0258                         pos = pos + 1;
+0259                     <span class="keyword">end</span>                     
+0260                 <span class="keyword">end</span>                
+0261             <span class="keyword">end</span>
+0262             
+0263         <span class="keyword">end</span>
+0264         <a name="_sub8" href="#_subfunctions" class="code">function val = get.npars_per_order(obj)</a>
+0265             lo = obj.lump_orders();
+0266             nc = obj.ncomponents;
+0267             no1 = sum(lo&gt;0,1); <span class="comment">% number of order 1 parameters</span>
+0268             no2 = sum(lo&gt;1,1); <span class="comment">% number of order 2 parameter</span>
+0269             val = [ones(1,nc);<span class="keyword">...</span><span class="comment"> % zero order always included</span>
+0270                 no1;<span class="keyword">...</span><span class="comment">        % first order terms</span>
+0271                 (no2.^2+no2)/2]; <span class="comment">% second order independent terms: 1+2+...+N = (N^2 + N)/2</span>
+0272         <span class="keyword">end</span>
+0273         <a name="_sub9" href="#_subfunctions" class="code">function M = get_model(obj, time, d_s, d_n, d_z, d_sigma)</a>
+0274             np_per_ord = obj.npars_per_order;
+0275             max_np = max(obj.get_npars_tay);
+0276             nc = obj.ncomponents;
+0277             lo = obj.lump_orders;
+0278             <span class="comment">% Convert dt to seconds: numerical values</span>
+0279             d_t = seconds(time - mean(time));
+0280 
+0281             M = nan(numel(time), max_np, nc);
+0282             dev_vec = [d_t, d_s, d_n, d_z, d_sigma]; <span class="comment">% deviatoric vector (x - a) for first order terms</span>
+0283             dev_vec_sq = helpers.matmult(dev_vec,<span class="keyword">...</span>
+0284                 permute(dev_vec,[1 3 2]),2,3); <span class="comment">%(x - a)^T(x-a) for second order terms</span>
+0285 
+0286             pidx = cumsum(np_per_ord,1); <span class="comment">% parameter indices in M</span>
+0287             <span class="keyword">for</span> c_comp = 1:obj.ncomponents
+0288                 M(:,1,c_comp) = 1; <span class="comment">% zero-th order</span>
+0289 
+0290                 M(:,2:pidx(2,c_comp),c_comp)=<span class="keyword">...</span>
+0291                     dev_vec(:,lo(:,c_comp)&gt;0); <span class="comment">% first order terms</span>
+0292 
+0293                 idx2 = pidx(2,c_comp)+1; <span class="comment">% start index for order 2 terms</span>
+0294                 n_sec = sum(lo(:,c_comp)&gt;1,1);
+0295                 coeff = (2-eye(n_sec))/2; <span class="comment">% coefficients (1/2 for diagonal elements, others 1)</span>
+0296                 psec = find(lo(:,c_comp)&gt;1); <span class="comment">% index of paramaters to expand to second order</span>
+0297                 <span class="keyword">for</span> co = 1:n_sec
+0298                     <span class="keyword">for</span> ci = co:n_sec
+0299                         M(:,idx2,c_comp) = coeff(co,ci)*<span class="keyword">...</span>
+0300                             dev_vec_sq(:,psec(co),psec(ci));
+0301                         idx2 = idx2 + 1;
+0302                     <span class="keyword">end</span>
+0303                 <span class="keyword">end</span>
+0304             <span class="keyword">end</span>
+0305         <span class="keyword">end</span>
+0306     <span class="keyword">end</span>
+0307     methods(Static)
+0308         <a name="_sub10" href="#_subfunctions" class="code">function par_name = tayl_name(comp, coord, ord)</a>
+0309             <span class="keyword">if</span> ord == 0
+0310                 par_name = sprintf(<span class="string">'%s'</span>, [comp, <span class="string">'0'</span>]);
+0311             <span class="keyword">elseif</span> ord == 1
+0312                 par_name = sprintf(<span class="string">'d%s/d%s'</span>, comp, coord);
+0313             <span class="keyword">elseif</span> ord == 2
+0314                 <span class="keyword">if</span> iscell(coord)
+0315                     par_name = sprintf(<span class="string">'d^2%s/d%sd%s'</span>, comp, coord{1},<span class="keyword">...</span>
+0316                         coord{2});
+0317                 <span class="keyword">else</span>
+0318                     par_name = sprintf(<span class="string">'d^2%s/d%s^2'</span>,comp, coord);
+0319                 <span class="keyword">end</span>
+0320             <span class="keyword">end</span>
+0321         <span class="keyword">end</span>
+0322 
+0323     <span class="keyword">end</span>
+0324     methods (Access = protected)
+0325         <a name="_sub11" href="#_subfunctions" class="code">function mustBeValidComponent(obj, names)</a>
+0326             assert(all(ismember(names,obj.get_component_names)),<span class="keyword">...</span>
+0327             [<span class="string">'Components should be one or more of '''</span>,<span class="keyword">...</span>
+0328                 strjoin(obj.get_component_names),<span class="keyword">...</span>
+0329                 <span class="string">''''</span>])
+0330         <span class="keyword">end</span>
+0331         <a name="_sub12" href="#_subfunctions" class="code">function mustBeValidVariable(obj, variables)</a>
+0332             assert(all(ismember(variables, obj.var_names)),<span class="keyword">...</span>
+0333             [<span class="string">'Expansion variables should be one or more of '''</span>,<span class="keyword">...</span>
+0334                 strjoin(obj.var_names),<span class="keyword">...</span>
+0335                 <span class="string">''''</span>])
+0336         <span class="keyword">end</span>
+0337         <a name="_sub13" href="#_subfunctions" class="code">function check_order(obj,val)</a>
+0338             assert(numel(val) == obj.ncomponents, <span class="string">'The number of elements should match the number of components'</span>)
+0339         <span class="keyword">end</span>
+0340         <a name="_sub14" href="#_subfunctions" class="code">function names = get_names(obj)</a>
+0341             <span class="comment">% Forms a cell array of dimensions 1xobj.ncomponents</span>
+0342             <span class="comment">% Elements of the cell array are cell arrays containing the</span>
+0343             <span class="comment">% Taylor expansion names per component</span>
+0344             coord_names = obj.var_names;
+0345             names = cell([obj.ncomponents, 1]);
+0346             lo = obj.lump_orders;
+0347             ncomp = obj.ncomponents;
+0348             npars = obj.get_npars_tay; <span class="comment">% calling protected method for subclasses</span>
+0349             <span class="keyword">for</span> comp = 1:ncomp
+0350                 comp_name = obj.component_names{comp};
+0351                 names{comp} = cell(1,npars(comp));
+0352 
+0353                 <span class="comment">% order zero</span>
+0354                 names{comp}{1} = [obj.component_names{comp}, <span class="string">'0'</span>]; <span class="comment">% Spatially constant part</span>
+0355 
+0356                 <span class="comment">% order 1</span>
+0357                 idx = 2;
+0358                 vars_ord1 = find(lo(:,comp)&gt;0);
+0359                 <span class="keyword">for</span> cv = 1:numel(vars_ord1)
+0360                     cur_var = vars_ord1(cv);
+0361                     var_name = coord_names{cur_var};
+0362                     names{comp}{idx} = obj.tayl_name(comp_name,<span class="keyword">...</span>
+0363                         var_name, 1);
+0364                     idx = idx + 1;
+0365                 <span class="keyword">end</span>
+0366 
+0367                 <span class="comment">% order 2</span>
+0368                 vars_ord2 = find(lo(:,comp)&gt;1);
+0369                 <span class="keyword">for</span> cv1 = 1:numel(vars_ord2)
+0370                     cur_var1 = vars_ord2(cv1);
+0371                     var_name1 = coord_names{cur_var1};
+0372                     names{comp}{idx} = obj.tayl_name(comp_name,<span class="keyword">...</span>
+0373                         var_name1, 2); <span class="comment">% diagonal terms</span>
+0374                     idx = idx + 1;
+0375                     <span class="keyword">for</span> cv2 = cv1+1:numel(vars_ord2)
+0376                         cur_var2 = vars_ord2(cv2);
+0377                         var_name2 = coord_names{cur_var2};
+0378                         names{comp}{idx} = obj.tayl_name(comp_name,<span class="keyword">...</span>
+0379                             {var_name1, var_name2}, 2); <span class="comment">% cross derivatives</span>
+0380                         idx = idx + 1;
+0381                     <span class="keyword">end</span>
+0382                 <span class="keyword">end</span>
+0383             <span class="keyword">end</span>
+0384         <span class="keyword">end</span>
+0385     
+0386         <a name="_sub15" href="#_subfunctions" class="code">function val = get_npars(obj)</a>
+0387             val = obj.get_npars_tay;
+0388         <span class="keyword">end</span>
+0389 
+0390         <a name="_sub16" href="#_subfunctions" class="code">function val = get_npars_tay(obj)</a>
+0391             val = obj.npars_per_order();
+0392             val = sum(val,1);
+0393         <span class="keyword">end</span>    
+0394 
+0395     <span class="keyword">end</span> 
+0396     methods(Access = protected)
+0397         <a name="_sub17" href="#_subfunctions" class="code">function check_components(obj)</a>
+0398             assert(isequal(<span class="keyword">...</span>
+0399                 numel(obj.time_order),<span class="keyword">...</span>
+0400                 numel(obj.s_order),<span class="keyword">...</span>
+0401                 numel(obj.n_order),<span class="keyword">...</span>
+0402                 numel(obj.z_order),<span class="keyword">...</span>
+0403                 numel(obj.sigma_order)<span class="keyword">...</span>
+0404                 ),<span class="keyword">...</span>
+0405                 <span class="string">'TaylorModel:NonMatchingComponents'</span>,<span class="keyword">...</span>
+0406                 <span class="string">'Number of components in each expansion variable should be equal'</span>);
+0407         <span class="keyword">end</span>
+0408         <a name="_sub18" href="#_subfunctions" class="code">function val = get_ncomponents(obj)</a>
+0409             obj.check_components();
+0410             val = numel(obj.n_order);
+0411         <span class="keyword">end</span>
+0412         <a name="_sub19" href="#_subfunctions" class="code">function val = lump_orders(obj)</a>
+0413             obj.check_components();
+0414             val = [obj.time_order;<span class="keyword">...</span>
+0415                 obj.s_order;<span class="keyword">...</span>
+0416                 obj.n_order;<span class="keyword">...</span>
+0417                 obj.z_order;<span class="keyword">...</span>
+0418                 obj.sigma_order];
+0419         <span class="keyword">end</span>
+0420 
+0421     <span class="keyword">end</span>
+0422 
+0423 
+0424 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

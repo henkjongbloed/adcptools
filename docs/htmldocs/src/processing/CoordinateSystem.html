@@ -1,0 +1,81 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of CoordinateSystem</title>
+  <meta name="keywords" content="CoordinateSystem">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="index.html">processing</a> &gt; CoordinateSystem.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../index.html"><img alt="<" border="0" src="../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\processing&nbsp;<img alt=">" border="0" src="../../right.png"></a></td></tr></table>-->
+
+<h1>CoordinateSystem
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="CoordinateSystem.html" class="code" title="">CoordinateSystem</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="CoordinateSystem.html" class="code" title="">CoordinateSystem</a>	</li></ul>
+<!-- crossreference -->
+
+
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="CoordinateSystem.html" class="code" title="">CoordinateSystem</a> &lt; uint8
+0002 <span class="comment">% This enumeration defines the four coordinate systems used by ADCPs</span>
+0003     enumeration
+0004         <span class="comment">% Coordinates point along the acoustic beam, towards the transducer</span>
+0005         <span class="comment">%</span>
+0006         <span class="comment">%   This is the most raw coordinate system in which an ADCP</span>
+0007         <span class="comment">%   measures velocity. The number of components matches with the</span>
+0008         <span class="comment">%   number of beams</span>
+0009         Beam(0)
+0010         
+0011         <span class="comment">% Cartesian coodinate system defined with respect to the ADCP</span>
+0012         <span class="comment">%</span>
+0013         <span class="comment">%   This cartesian coordinate system is defined with respect to the</span>
+0014         <span class="comment">%   ADCP and has typically three components (forward, left, up). In</span>
+0015         <span class="comment">%   redundant systems (i.e. with more acoustic beams than measured</span>
+0016         <span class="comment">%   cartesian component) often an error velocity is added, a</span>
+0017         <span class="comment">%   measure for the inhomogeneity of the velocities measured.</span>
+0018         Instrument(1)
+0019         
+0020         <span class="comment">% Cartesian coordinate system defined with respect to the Ship</span>
+0021         <span class="comment">%</span>
+0022         <span class="comment">% This coordinate system is similar to the Instrument coordinate</span>
+0023         <span class="comment">% system, but now includes corrections for the tilts of the boat</span>
+0024         <span class="comment">% (pitch and roll) and any misalignment of the ADCP and the Ship.</span>
+0025         Ship(2)
+0026         
+0027         <span class="comment">% Geographical coordinate system</span>
+0028         <span class="comment">%</span>
+0029         <span class="comment">% This coordinate system is typically defined with east,north and</span>
+0030         <span class="comment">% upward coordinate, and includes also a correction for the heading</span>
+0031         <span class="comment">% of the ADCP.</span>
+0032         Earth(3)
+0033     <span class="keyword">end</span>
+0034 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

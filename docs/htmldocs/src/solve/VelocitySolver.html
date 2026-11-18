@@ -1,0 +1,157 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of VelocitySolver</title>
+  <meta name="keywords" content="VelocitySolver">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="index.html">solve</a> &gt; VelocitySolver.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../index.html"><img alt="<" border="0" src="../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\solve&nbsp;<img alt=">" border="0" src="../../right.png"></a></td></tr></table>-->
+
+<h1>VelocitySolver
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="ADCPDataSolver.html" class="code" title="">ADCPDataSolver</a>	</li><li><a href="VelocitySolver.html" class="code" title="">VelocitySolver</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="LocationBasedVelocitySolver.html" class="code" title="">LocationBasedVelocitySolver</a>	</li><li><a href="TimeBasedVelocitySolver.html" class="code" title="">TimeBasedVelocitySolver</a>	</li><li><a href="VelocitySolver.html" class="code" title="">VelocitySolver</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function rotation_matrix = get.rotation_matrix(obj)</a></li><li><a href="#_sub2" class="code">function varargout = get_velocity(obj, varargin)</a></li><li><a href="#_sub3" class="code">function [vel, cov]=rotate_to_xs(obj, orig_vel, orig_cov)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="VelocitySolver.html" class="code" title="">VelocitySolver</a> &lt; <a href="ADCPDataSolver.html" class="code" title="">ADCPDataSolver</a>
+0002     <span class="comment">% Abstract base class to solve ADCP repeat transect velocity data</span>
+0003     <span class="comment">%</span>
+0004     <span class="comment">%   Subclasses should implement the get_solver_input method.</span>
+0005     <span class="comment">%</span>
+0006     <span class="comment">%   obj=VelocitySolver(...) allows to set properties upon construction.</span>
+0007     <span class="comment">%   Depending on the class objects are assigned to a specific property:</span>
+0008     <span class="comment">%   VMADCP -&gt; obj.adcp (required)</span>
+0009     <span class="comment">%   Mesh -&gt; obj.mesh (required)</span>
+0010     <span class="comment">%   Bathymetry -&gt; obj.bathymetry</span>
+0011     <span class="comment">%   XSection -&gt; obj.xs</span>
+0012     <span class="comment">%   Filter -&gt; obj.ensemble_filter</span>
+0013     <span class="comment">%   VelocityModel -&gt; obj.velocity_model</span>
+0014     <span class="comment">%</span>
+0015     <span class="comment">%  VelocitySolver properties:</span>
+0016     <span class="comment">%   adcp - VMADCP object with the adcp data</span>
+0017     <span class="comment">%   mesh - Mesh object defining a mesh</span>
+0018     <span class="comment">%   bathy - Defines the bathymetry</span>
+0019     <span class="comment">%   xs - Defines the cross-section</span>
+0020     <span class="comment">%   ensemble_filter - defines repeat transects to be processed</span>
+0021     <span class="comment">%   velocity_model - defines the velocity model to fit</span>
+0022     <span class="comment">%</span>
+0023     <span class="comment">%   VelocitySolver methods:</span>
+0024     <span class="comment">%   get_parameters - get velocity model parameters on mesh</span>
+0025     <span class="comment">%   get_velocity - get velocity on mesh</span>
+0026     <span class="comment">%   rotate_to_xs - rotates velocity to cross-section direction</span>
+0027     <span class="comment">%</span>
+0028     <span class="comment">%   see also: VMADCP, Mesh, Bathymetry, XSection, Filter,</span>
+0029     <span class="comment">%   TimeBasedVelocitySolver, LocationBasedVelocitySolver</span>
+0030     properties
+0031         <span class="comment">% VelocityModel/rotation</span>
+0032         <span class="comment">%</span>
+0033         <span class="comment">%   Horizontal rotation applied to velocity. Value must be a</span>
+0034         <span class="comment">%   scalar, finite and real double.</span>
+0035         <span class="comment">%</span>
+0036         <span class="comment">% see also: VelocityModel</span>
+0037         rotation(1,1) double {mustBeFinite, mustBeReal} = 0;
+0038     <span class="keyword">end</span>
+0039     properties(Dependent, SetAccess=private)
+0040         <span class="comment">% ncomponents x ncomponents rotation matrix</span>
+0041         rotation_matrix (:,:) double {mustBeFiniate, mustBeReal}
+0042     <span class="keyword">end</span>
+0043     methods
+0044         <a name="_sub0" href="#_subfunctions" class="code">function rotation_matrix = get.rotation_matrix(obj)</a>
+0045             rotation_matrix = [cos(obj.rotation), -sin(obj.rotation), 0;<span class="keyword">...</span>
+0046                 sin(obj.rotation), cos(obj.rotation), 0;<span class="keyword">...</span>
+0047                 0, 0, 1];
+0048         <span class="keyword">end</span>
+0049         <a name="_sub1" href="#_subfunctions" class="code">function varargout = get_velocity(obj, varargin)</a>
+0050             <span class="comment">%   Get velocity from model parameters</span>
+0051             <span class="comment">%</span>
+0052             <span class="comment">%   vel=get_velocity(obj) computes the velocity in the mesh cells by using</span>
+0053             <span class="comment">%   the velocity computed by combining the beam velocities measured at the</span>
+0054             <span class="comment">%   same time (this is done by the ADCP class). Velocities that where</span>
+0055             <span class="comment">%   measured within a mesh cell (this is determined by the Mesh class) are</span>
+0056             <span class="comment">%   averaged.</span>
+0057             <span class="comment">%</span>
+0058             <span class="comment">%   [vel,cov_vel] = get_velocity(obj) also returns the standard</span>
+0059             <span class="comment">%   deviation in the velocity</span>
+0060             <span class="keyword">if</span> ~isscalar(obj)
+0061                 varargout = cell(1,nargout);
+0062                 [varargout{:}] = obj.run_method(<span class="string">'get_velocity'</span>,varargin{:});
+0063                 <span class="keyword">return</span>
+0064             <span class="keyword">end</span>
+0065 
+0066             varargout = cell(1,nargout);
+0067             [varargout{:}] = obj.get_data(varargin{:});
+0068             R = shiftdim(obj.rotation_matrix',-1);
+0069             varargout{1} = helpers.matmult(R, varargout{1});
+0070 
+0071             <span class="keyword">if</span> nargout &gt; 1
+0072                 RT = shiftdim(obj.rotation_matrix,-1);
+0073                 varargout{2} = helpers.matmult(RT,varargout{2});
+0074                 varargout{2} = helpers.matmult(varargout{2}, R);
+0075             <span class="keyword">end</span>
+0076         <span class="keyword">end</span>
+0077 
+0078         <a name="_sub2" href="#_subfunctions" class="code">function [vel, cov]=rotate_to_xs(obj, orig_vel, orig_cov)</a>
+0079             <span class="comment">% Rotates velocity to direction of cross-section</span>
+0080             <span class="comment">%</span>
+0081             <span class="comment">%   vel=obj.rotate_to_xs(orig_vel) Rotates the velocity orig_vel</span>
+0082             <span class="comment">%   to the direction of the cross-section.</span>
+0083             <span class="comment">%</span>
+0084             <span class="comment">%   [vel, cov]=obj.rotate_to_xs(orig_vel, orig_cov) also rotates</span>
+0085             <span class="comment">%   the covariance matrix</span>
+0086             <span class="comment">%</span>
+0087             <span class="comment">% See also: VelocitySolver, get_velocity</span>
+0088             xs = [obj.xs];
+0089             u = cellfun(@(x) x(:,1),orig_vel,<span class="string">'UniformOutput'</span>,false);
+0090             v = cellfun(@(x) x(:,2),orig_vel,<span class="string">'UniformOutput'</span>,false);
+0091             [vels, veln] = xs.xy2sn_vel( <span class="keyword">...</span>
+0092                 u, <span class="keyword">...</span>
+0093                 v);
+0094             vel = cellfun(@(a,b,c) [a,b,c(:,3)], vels, veln, orig_vel, <span class="keyword">...</span>
+0095                 <span class="string">'UniformOutput'</span>,false);
+0096             <span class="keyword">if</span> nargin &gt; 2
+0097                 Trot = cellfun(@(x) x(:,1:2,1:2), orig_cov, <span class="keyword">...</span>
+0098                     <span class="string">'UniformOutput'</span>,false);
+0099                 Tsn = xs.xy2sn_tens(Trot);
+0100                 cov = cellfun(@(a,b) cat(3, [a, b(:,3,1:2)],<span class="keyword">...</span>
+0101                     b(:,:,3)),Tsn,orig_cov, <span class="keyword">...</span>
+0102                     <span class="string">'UniformOutput'</span>,false);
+0103             <span class="keyword">end</span>
+0104         <span class="keyword">end</span>
+0105 
+0106     <span class="keyword">end</span>
+0107 
+0108 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

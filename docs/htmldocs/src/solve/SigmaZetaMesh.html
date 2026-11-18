@@ -1,0 +1,1133 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of SigmaZetaMesh</title>
+  <meta name="keywords" content="SigmaZetaMesh">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="index.html">solve</a> &gt; SigmaZetaMesh.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../index.html"><img alt="<" border="0" src="../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\solve&nbsp;<img alt=">" border="0" src="../../right.png"></a></td></tr></table>-->
+
+<h1>SigmaZetaMesh
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="Mesh.html" class="code" title="">Mesh</a>	</li><li><a href="SigmaZetaMesh.html" class="code" title="">SigmaZetaMesh</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="SigmaZetaMesh.html" class="code" title="">SigmaZetaMesh</a>	</li><li><a href="SigmaZetaMeshFromVMADCP.html" class="code" title="">SigmaZetaMeshFromVMADCP</a>	</li><li><a href="Solver.html" class="code" title="">Solver</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function val = get.nverticals(obj)</a></li><li><a href="#_sub2" class="code">function val = get.max_ncells_vertical(obj)</a></li><li><a href="#_sub3" class="code">function val=get.x_left(obj)</a></li><li><a href="#_sub4" class="code">function val=get.x_middle(obj)</a></li><li><a href="#_sub5" class="code">function val=get.x_right(obj)</a></li><li><a href="#_sub6" class="code">function val=get.y_left(obj)</a></li><li><a href="#_sub7" class="code">function val=get.y_middle(obj)</a></li><li><a href="#_sub8" class="code">function val=get.y_right(obj)</a></li><li><a href="#_sub9" class="code">function val=get.z_center(obj)</a></li><li><a href="#_sub10" class="code">function val=get.xb_all(obj)</a></li><li><a href="#_sub11" class="code">function val=get.yb_all(obj)</a></li><li><a href="#_sub12" class="code">function val=get.xw(obj)</a></li><li><a href="#_sub13" class="code">function val=get.yw(obj)</a></li><li><a href="#_sub14" class="code">function val=get.x_patch(obj)</a></li><li><a href="#_sub15" class="code">function val=get.y_patch(obj)</a></li><li><a href="#_sub16" class="code">function val=get.sig_bottom_left(obj)</a></li><li><a href="#_sub17" class="code">function val=get.sig_top_left(obj)</a></li><li><a href="#_sub18" class="code">function val=get.sig_bottom_mid(obj)</a></li><li><a href="#_sub19" class="code">function val=get.sig_top_mid(obj)</a></li><li><a href="#_sub20" class="code">function val=get.sig_bottom_right(obj)</a></li><li><a href="#_sub21" class="code">function val=get.sig_top_right(obj)</a></li><li><a href="#_sub22" class="code">function val=get.sig_center(obj)</a></li><li><a href="#_sub23" class="code">function s=z_to_sigma(obj,z, zb)</a></li><li><a href="#_sub24" class="code">function z=sigma_to_z(obj,sig, zb, water_level)</a></li><li><a href="#_sub25" class="code">function val=get.n_patch(obj)</a></li><li><a href="#_sub26" class="code">function val=get.z_patch(obj)</a></li><li><a href="#_sub27" class="code">function val=get.sig_patch(obj)</a></li><li><a href="#_sub28" class="code">function val=get.area_cells(obj)</a></li><li><a href="#_sub29" class="code">function val=get.dn_cells(obj)</a></li><li><a href="#_sub30" class="code">function mesh=mesh_at_water_level(obj,target_wl, constant_z)</a></li><li><a href="#_sub31" class="code">function idx=index(obj,n,sigma)</a></li><li><a href="#_sub32" class="code">function cell_idx_extrapolated = index_extrapolate(obj, cell_idx, n, sig)</a></li><li><a href="#_sub33" class="code">function varargout = plot(obj,varargin)</a></li><li><a href="#_sub34" class="code">function varargout=plot3(obj,varargin)</a></li><li><a href="#_sub35" class="code">function varargout=plot_neighbors(obj,varargin)</a></li><li><a href="#_sub36" class="code">function val=get_ncells(obj)</a></li><li><a href="#_sub37" class="code">function sig=fit_sig(n,n0,n1,sig0,sig1)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="SigmaZetaMesh.html" class="code" title="">SigmaZetaMesh</a> &lt; <a href="Mesh.html" class="code" title="">Mesh</a> &amp; helpers.ArraySupport &amp; matlab.mixin.Copyable
+0002     <span class="comment">% Defines a sigma-z mesh</span>
+0003     <span class="comment">%</span>
+0004     <span class="comment">%   The SigmaZetaMesh should be generated with a SigmaZetaMeshGenerator.</span>
+0005     <span class="comment">%</span>
+0006     <span class="comment">%   The mesh consists of verticals. Each vertical has a certain number of</span>
+0007     <span class="comment">%   cells. In each vertical the cells follow the bed. The name Sigma-Zeta</span>
+0008     <span class="comment">%   refers to the fact that this mesh is a hyrbid between a z-mesh and a</span>
+0009     <span class="comment">%   sigma-mesh. It tries to combine the best of both worlds: it follows</span>
+0010     <span class="comment">%   nicely the bed just like a sigma mesh would, but the vertical spacing</span>
+0011     <span class="comment">%   of the cells is constant, just like a z-mesh would. This means that</span>
+0012     <span class="comment">%   each cell will hold approximately the same number of adcp velocity</span>
+0013     <span class="comment">%   estimates.</span>
+0014     <span class="comment">%</span>
+0015     <span class="comment">%   Each mesh cell consists of six vertices, called:</span>
+0016     <span class="comment">%           *         ---&gt; top-middle</span>
+0017     <span class="comment">%         /   \</span>
+0018     <span class="comment">%       /       \</span>
+0019     <span class="comment">%     /          *    ---&gt; top-right</span>
+0020     <span class="comment">%   *             |   ---&gt; top-left</span>
+0021     <span class="comment">%   |       *     |   ---&gt; bottom-middle</span>
+0022     <span class="comment">%   |     /   \   |</span>
+0023     <span class="comment">%   |   /       \ |</span>
+0024     <span class="comment">%   | /           *   ---&gt; bottom-right</span>
+0025     <span class="comment">%   *                 ---&gt; bottom-left</span>
+0026     <span class="comment">%</span>
+0027     <span class="comment">%   Note that the left, middle and right vertices are always vertically</span>
+0028     <span class="comment">%   stacked and share the same n-coordinate.</span>
+0029     <span class="comment">%</span>
+0030     <span class="comment">%   Data can be stored either in a vector with a value for each cell or</span>
+0031     <span class="comment">%   in a matrix which has a toplogy similar to the mesh. The indexing</span>
+0032     <span class="comment">%   properties (see below) help map between these formats.</span>
+0033     <span class="comment">%</span>
+0034     <span class="comment">%   SigmaZetaMesh properties (read only):</span>
+0035     <span class="comment">%   * General</span>
+0036     <span class="comment">%   xs - defines the cross-section of the mesh</span>
+0037     <span class="comment">%   water_level - the water level for the mesh</span>
+0038     <span class="comment">%   time - time of the mesh</span>
+0039     <span class="comment">%   ncells - number of cells in the mesh</span>
+0040     <span class="comment">%   nverticals - number of columns in mesh</span>
+0041     <span class="comment">%   max_ncells_vertical - maximum number of cells in one vertical</span>
+0042     <span class="comment">%   area_cells - area of cells in the mesh</span>
+0043     <span class="comment">%   dn_cells - lateral size of cells</span>
+0044     <span class="comment">%</span>
+0045     <span class="comment">%   * Vertex Positions</span>
+0046     <span class="comment">%   z_bottom_left - z-coordinate of the bottom-left vertex</span>
+0047     <span class="comment">%   z_top_left - z-coordinate of the top-left vertex</span>
+0048     <span class="comment">%   z_bottom_mid - z-coordinate of the bottom-middle vertex</span>
+0049     <span class="comment">%   z_top_mid - z-coordinate of the top-middle vertex</span>
+0050     <span class="comment">%   z_bottom_right - z-coordinate of the bottom-right vertex</span>
+0051     <span class="comment">%   z_top_right - z-coordinate of the top-right vertex</span>
+0052     <span class="comment">%   sig_bottom_left - sigma-coordinate of the bottom-left vertex</span>
+0053     <span class="comment">%   sig_top_left - sigma-coordinate of the top-left vertex</span>
+0054     <span class="comment">%   sig_bottom_mid - sigma-coordinate of the bottom-middle vertex</span>
+0055     <span class="comment">%   sig_top_mid - sigma-coordinate of the top-middle vertex</span>
+0056     <span class="comment">%   sig_bottom_right - sigma-coordinate of the bottom-right vertex</span>
+0057     <span class="comment">%   sig_top_right - sigma-coordinate of the top-right vertex</span>
+0058     <span class="comment">%   n_left - n-coordinate of the left vertices</span>
+0059     <span class="comment">%   n_middle - n-coordinate of the middle vertices</span>
+0060     <span class="comment">%   n_right - n-coordinate of the right vertices</span>
+0061     <span class="comment">%   x_left - x-coordinate of the left vertices</span>
+0062     <span class="comment">%   x_middle - x-coordinate of the middle vertices</span>
+0063     <span class="comment">%   x_right - x-coordinate of the right vertices</span>
+0064     <span class="comment">%   y_left - y-coordinate of the left vertices</span>
+0065     <span class="comment">%   y_middle - y-coordinate of the middle vertices</span>
+0066     <span class="comment">%   y_right - y-coordinate of the right vertices</span>
+0067     <span class="comment">%</span>
+0068     <span class="comment">%   * Bed position</span>
+0069     <span class="comment">%   zb_left - z-coordinate of bed at left vertices</span>
+0070     <span class="comment">%   zb_middle - z-coordinate of bed at middle vertices</span>
+0071     <span class="comment">%   zb_right - z-coordinate of bed at right vertices</span>
+0072     <span class="comment">%   zb_all - z-coordinate of bed at all vertices from left to right</span>
+0073     <span class="comment">%   nb_all - n-coordinate of bed at all vertices from left to right</span>
+0074     <span class="comment">%   xb_all - x-coordinate of bed at all vertices from left to right</span>
+0075     <span class="comment">%   yb_all - y-coordinate of bed at all vertices from left to right</span>
+0076 
+0077     <span class="comment">%</span>
+0078     <span class="comment">%   * Water surface position</span>
+0079     <span class="comment">%   nw - n-coordinates of water surface boundaries</span>
+0080     <span class="comment">%   xw - x-coordinates of water surface boundaries</span>
+0081     <span class="comment">%   yw - y-coordinates of water surface boundaries</span>
+0082     <span class="comment">%</span>
+0083     <span class="comment">%   * Patch coordinates (for use with patch plotting function)</span>
+0084     <span class="comment">%   n_patch - n-coordinate of vertices for use with patch function</span>
+0085     <span class="comment">%   x_patch - x-coordinate of vertices for use with patch function</span>
+0086     <span class="comment">%   y_patch - y-coordinate of vertices for use with patch function</span>
+0087     <span class="comment">%   z_patch - z-coordinate of vertices for use with patch function</span>
+0088     <span class="comment">%</span>
+0089     <span class="comment">%   * Indexing</span>
+0090     <span class="comment">%   col_to_mat - map column based data to matrix layout</span>
+0091     <span class="comment">%   row_to_mat - map row based data to matrix layout</span>
+0092     <span class="comment">%   mat_to_cell - map matrix to cell vector layout</span>
+0093     <span class="comment">%   cell_to_mat - map cell vector layout to matrix layout</span>
+0094     <span class="comment">%   row_to_cell - map row based data to cell layout</span>
+0095     <span class="comment">%   col_to_cell - map column based data to cell layout</span>
+0096     <span class="comment">%</span>
+0097     <span class="comment">%   * Mesh topology</span>
+0098     <span class="comment">%   neighbors - holds the index of neighboring cells</span>
+0099     <span class="comment">%   domains - domain cells belong to</span>
+0100     <span class="comment">%   jacobian - jacobian matrix for i,j to sigma,n coordinates</span>
+0101     <span class="comment">%</span>
+0102     <span class="comment">%   SigmaZetaMesh methods:</span>
+0103     <span class="comment">%   index - returns mesh cell indices for given positions</span>
+0104     <span class="comment">%   index_vert_extr - returns mesh cell indices, extrapolating the</span>
+0105     <span class="comment">%   indices vertically in sigma space using nearest neighbors</span>
+0106     <span class="comment">%   plot - plot the mesh optionally coloring with a given variable</span>
+0107     <span class="comment">%   plot3 - 3D plot the mesh optionally coloring with a given variable</span>
+0108     <span class="comment">%   plot_neighbors - plot the mesh connectivity and numbering</span>
+0109     <span class="comment">%</span>
+0110     <span class="comment">%   see also: Mesh, Solver</span>
+0111 
+0112     properties
+0113         <span class="comment">% SigmaZetaMesh/time</span>
+0114         <span class="comment">%</span>
+0115         <span class="comment">%   scalar datetime object holding the time of the mesh. This is</span>
+0116         <span class="comment">%   mainly relevant when the waterlevel is changing in time</span>
+0117         <span class="comment">%</span>
+0118         <span class="comment">%   see also: SigmaZetaMesh</span>
+0119         time (1,1) datetime
+0120     <span class="keyword">end</span>
+0121     properties (SetAccess=?SigmaZetaMeshGenerator)
+0122         <span class="comment">% SigmaZetaMesh/nverticals</span>
+0123         <span class="comment">%</span>
+0124         <span class="comment">%   number of verticals in the mesh. In matrix representation this</span>
+0125         <span class="comment">%   is the number of columns.</span>
+0126         <span class="comment">%</span>
+0127         <span class="comment">% see also: SigmaZetaMesh</span>
+0128         nverticals
+0129 
+0130         <span class="comment">% SigmaZetaMesh/max_ncells_vertical</span>
+0131         <span class="comment">%</span>
+0132         <span class="comment">%   Maximum number of cells in a vertical. This is also the number</span>
+0133         <span class="comment">%   of rows in the matrix representation of the mesh</span>
+0134         <span class="comment">%</span>
+0135         <span class="comment">% see also: SigmaZetaMesh</span>
+0136         max_ncells_vertical
+0137 
+0138         <span class="comment">% SigmaZetaMesh/xs</span>
+0139         <span class="comment">%</span>
+0140         <span class="comment">%   cross section on which the mesh is generated. Scalar XSection</span>
+0141         <span class="comment">%   object</span>
+0142         <span class="comment">%</span>
+0143         <span class="comment">%   see also:SigmaZetaMesh</span>
+0144         xs (1,1) XSection
+0145 
+0146         <span class="comment">% SigmaZetaMesh/water_level</span>
+0147         <span class="comment">%</span>
+0148         <span class="comment">%   scalar double value holding the water level for the mesh.</span>
+0149         <span class="comment">%</span>
+0150         <span class="comment">% see also: SigmaZetaMesh</span>
+0151         water_level (1,1) double
+0152 
+0153         <span class="comment">% SigmaZetaMesh/z_bottom_left</span>
+0154         <span class="comment">%</span>
+0155         <span class="comment">%   z-coordinates of bottom left vertex of mesh cells.</span>
+0156         <span class="comment">%   size: ncells x 1</span>
+0157         <span class="comment">%</span>
+0158         <span class="comment">% see also: SigmaZetaMesh</span>
+0159         z_bottom_left (:,1) double {mustBeFinite, mustBeReal}
+0160 
+0161         <span class="comment">% SigmaZetaMesh/z_top_left</span>
+0162         <span class="comment">%</span>
+0163         <span class="comment">%   z-coordinates of top left vertex of mesh cells.</span>
+0164         <span class="comment">%   size: ncells x 1</span>
+0165         <span class="comment">%</span>
+0166         <span class="comment">% see also: SigmaZetaMesh</span>
+0167         z_top_left (:,1) double {mustBeFinite, mustBeReal}
+0168 
+0169         <span class="comment">% SigmaZetaMesh/z_bottom_mid</span>
+0170         <span class="comment">%</span>
+0171         <span class="comment">%   z-coordinates of bottom center vertex of mesh cells.</span>
+0172         <span class="comment">%   size: ncells x 1</span>
+0173         <span class="comment">%</span>
+0174         <span class="comment">% see also: SigmaZetaMesh</span>
+0175         z_bottom_mid (:,1) double {mustBeFinite, mustBeReal}
+0176 
+0177         <span class="comment">% SigmaZetaMesh/z_top_mid</span>
+0178         <span class="comment">%</span>
+0179         <span class="comment">%   z-coordinates of top central vertex of mesh cells.</span>
+0180         <span class="comment">%   size: ncells x 1</span>
+0181         <span class="comment">%</span>
+0182         <span class="comment">% see also: SigmaZetaMesh</span>
+0183         z_top_mid (:,1) double {mustBeFinite, mustBeReal}
+0184 
+0185         <span class="comment">% SigmaZetaMesh/z_bottom_right</span>
+0186         <span class="comment">%</span>
+0187         <span class="comment">%   z-coordinates of bottom right vertex of mesh cells.</span>
+0188         <span class="comment">%   size: ncells x 1</span>
+0189         <span class="comment">%</span>
+0190         <span class="comment">% see also: SigmaZetaMesh</span>
+0191         z_bottom_right (:,1) double {mustBeFinite, mustBeReal}
+0192 
+0193         <span class="comment">% SigmaZetaMesh/z_top_right</span>
+0194         <span class="comment">%</span>
+0195         <span class="comment">%   z-coordinates of top right vertex of mesh cells.</span>
+0196         <span class="comment">%   size: ncells x 1</span>
+0197         <span class="comment">%</span>
+0198         <span class="comment">% see also: SigmaZetaMesh</span>
+0199         z_top_right (:,1) double {mustBeFinite, mustBeReal}
+0200 
+0201         <span class="comment">% SigmaZetaMesh/n_left</span>
+0202         <span class="comment">%</span>
+0203         <span class="comment">%   n-coordinates of left vertices of mesh cells.</span>
+0204         <span class="comment">%   size: 1 x nverticals</span>
+0205         <span class="comment">%</span>
+0206         <span class="comment">% see also: SigmaZetaMesh</span>
+0207         n_left (1,:) double {mustBeFinite, mustBeReal}
+0208 
+0209         <span class="comment">% SigmaZetaMesh/n_middle</span>
+0210         <span class="comment">%</span>
+0211         <span class="comment">%   n-coordinates of the central vertices of mesh cells.</span>
+0212         <span class="comment">%   size: 1 x nverticals</span>
+0213         <span class="comment">%</span>
+0214         <span class="comment">% see also: SigmaZetaMesh</span>
+0215         n_middle (1,:) double {mustBeFinite, mustBeReal}
+0216 
+0217         <span class="comment">% SigmaZetaMesh/n_left</span>
+0218         <span class="comment">%</span>
+0219         <span class="comment">%   n-coordinates of right vertices of mesh cells.</span>
+0220         <span class="comment">%   size: 1 x nverticals</span>
+0221         <span class="comment">%</span>
+0222         <span class="comment">% see also: SigmaZetaMesh</span>
+0223         n_right (1,:) double {mustBeFinite, mustBeReal}
+0224 
+0225         <span class="comment">% SigmaZetaMesh/zb_left</span>
+0226         <span class="comment">%</span>
+0227         <span class="comment">%   bed elevation below the right vertices of mesh cells.</span>
+0228         <span class="comment">%   size: 1 x nverticals</span>
+0229         <span class="comment">%</span>
+0230         <span class="comment">% see also: SigmaZetaMesh</span>
+0231         zb_left (1,:) double {mustBeFinite, mustBeReal}
+0232 
+0233         <span class="comment">% SigmaZetaMesh/zb_middle</span>
+0234         <span class="comment">%</span>
+0235         <span class="comment">%   bed elevation below the central vertices of mesh cells.</span>
+0236         <span class="comment">%   size: 1 x nverticals</span>
+0237         <span class="comment">%</span>
+0238         <span class="comment">% see also: SigmaZetaMesh</span>
+0239         zb_middle (1,:) double {mustBeFinite, mustBeReal}
+0240 
+0241         <span class="comment">% SigmaZetaMesh/zb_right</span>
+0242         <span class="comment">%</span>
+0243         <span class="comment">%   bed elevation below the right vertices of mesh cells.</span>
+0244         <span class="comment">%   size: 1 x nverticals</span>
+0245         <span class="comment">%</span>
+0246         <span class="comment">% see also: SigmaZetaMesh</span>
+0247         zb_right (1,:) double {mustBeFinite, mustBeReal}
+0248 
+0249         <span class="comment">% SigmaZetaMesh/zb_all</span>
+0250         <span class="comment">%</span>
+0251         <span class="comment">%   bed elevation below the left, center, and right verticels of</span>
+0252         <span class="comment">%   mesh cells. Usefull to plot bed elevation</span>
+0253         <span class="comment">%   size: 1 x (1 + 2 * nverticals)</span>
+0254         <span class="comment">%</span>
+0255         <span class="comment">% see also: SigmaZetaMesh, nb_all</span>
+0256         zb_all (1,:) double {mustBeFinite, mustBeReal}
+0257 
+0258         <span class="comment">% SigmaZetaMesh/nb_all</span>
+0259         <span class="comment">%</span>
+0260         <span class="comment">%   n-coordinate below the left, center, and right verticels of</span>
+0261         <span class="comment">%   mesh cells. Usefull to plot bed elevation</span>
+0262         <span class="comment">%   size: 1 x (1 + 2 * nverticals)</span>
+0263         <span class="comment">%</span>
+0264         <span class="comment">% see also: SigmaZetaMesh, zb_all</span>
+0265         nb_all (1,:) double {mustBeFinite, mustBeReal}
+0266 
+0267 
+0268         <span class="comment">% SigmaZetaMesh/nw</span>
+0269         <span class="comment">%</span>
+0270         <span class="comment">%   n-coordinates of water surface boundaries</span>
+0271         <span class="comment">%</span>
+0272         <span class="comment">% see also: SigmaZetaMesh, zb_all</span>
+0273         nw (2,:) double {mustBeFinite, mustBeReal}
+0274 
+0275         <span class="comment">% SigmaZetaMesh/col_to_mat</span>
+0276         <span class="comment">%</span>
+0277         <span class="comment">% map column based data to matrix layout. Typical use: you want to</span>
+0278         <span class="comment">% have matrix with one value for each cell. To get the n-coordinate</span>
+0279         <span class="comment">% of the left vertices you can e.g. use:</span>
+0280         <span class="comment">%   mesh.n_left(mesh.col_to_mat)</span>
+0281         <span class="comment">%</span>
+0282         <span class="comment">%   see also: SigmaZetaMesh</span>
+0283         col_to_mat (:,:) double {mustBeInteger, mustBeFinite mustBeReal}
+0284 
+0285         <span class="comment">% SigmaZetaMesh/row_to_mat</span>
+0286         <span class="comment">%</span>
+0287         <span class="comment">% map row based data to matrix layout.</span>
+0288         <span class="comment">%</span>
+0289         <span class="comment">%   see also: SigmaZetaMesh</span>
+0290         row_to_mat (:,:) double {mustBeInteger, mustBeFinite mustBeReal}
+0291 
+0292         <span class="comment">% SigmaZetaMesh/mat_to_cell</span>
+0293         <span class="comment">%</span>
+0294         <span class="comment">% map matrix to cell vector layout. Typical use, you want to fill a</span>
+0295         <span class="comment">% matrix representing the mesh, with mesh values, such as the</span>
+0296         <span class="comment">% z-coordinate of the top_left vertex:</span>
+0297         <span class="comment">%</span>
+0298         <span class="comment">%   ZTopLeft = nan(mesh.max_ncells_vertica, mesh.nverticals);</span>
+0299         <span class="comment">%   ZTopLeft(mesh.mat_to_cell) = mesh.z_top_left;</span>
+0300         <span class="comment">%</span>
+0301         <span class="comment">%   see also: SigmaZetaMesh</span>
+0302         mat_to_cell (:,1) logical
+0303 
+0304         <span class="comment">% SigmaZetaMesh/cell_to_mat</span>
+0305         <span class="comment">%</span>
+0306         <span class="comment">%  map cell vector layout to matrix layout. Typical use: I have a</span>
+0307         <span class="comment">%  matrix of size nverticals x max_ncells_vertical:</span>
+0308         <span class="comment">%</span>
+0309         <span class="comment">%   MyVel = zeros(mesh.nverticals, mesh.max_ncells_vertical);</span>
+0310         <span class="comment">%</span>
+0311         <span class="comment">%   This can be mapped to a vector with a value for each cell as</span>
+0312         <span class="comment">%   follows:</span>
+0313         <span class="comment">%</span>
+0314         <span class="comment">%   vels_vec = MyVel(mesh.cell_to_mat);</span>
+0315         <span class="comment">%</span>
+0316         <span class="comment">%   see also: SigmaZetaMesh</span>
+0317         cell_to_mat (:,1) double {mustBeInteger, mustBeFinite mustBeReal}
+0318 
+0319         <span class="comment">% SigmaZetaMesh/row_to_cell</span>
+0320         <span class="comment">%</span>
+0321         <span class="comment">%   map row based data to cell layout</span>
+0322         <span class="comment">%</span>
+0323         <span class="comment">%   see also: SigmaZetaMesh</span>
+0324         row_to_cell (:,1) double {mustBeInteger, mustBeFinite mustBeReal}
+0325 
+0326         <span class="comment">% SigmaZetaMesh/col_to_cell</span>
+0327         <span class="comment">%</span>
+0328         <span class="comment">%   map column based data to cell layout. Typical use: if you want</span>
+0329         <span class="comment">%   to e.g. get the n-coordinate of the left vertices for each of</span>
+0330         <span class="comment">%   the cells you can use:</span>
+0331         <span class="comment">%</span>
+0332         <span class="comment">%   n_left_cells = mesh.n_left(obj.col_to_cell)</span>
+0333         <span class="comment">%</span>
+0334         <span class="comment">%   see also: SigmaZetaMesh</span>
+0335         col_to_cell (:,1) double {mustBeInteger, mustBeFinite mustBeReal}
+0336 
+0337         <span class="comment">% SigmaZetaMesh.neighbors</span>
+0338         <span class="comment">%</span>
+0339         <span class="comment">%   array with size 4 x ncells holding the index of the</span>
+0340         <span class="comment">%   neighbors to the right, top left and bottom in the first to</span>
+0341         <span class="comment">%   fourth row respectively. The figure below shows the row number</span>
+0342         <span class="comment">%   where the indices of the specific neighbors end up:</span>
+0343         <span class="comment">%</span>
+0344         <span class="comment">%                     |   row 2 -&gt; top  |</span>
+0345         <span class="comment">%           __________|_________________|___________</span>
+0346         <span class="comment">%                     |                 |</span>
+0347         <span class="comment">%       row 3 -&gt; left |       cell      | row 1 -&gt; right</span>
+0348         <span class="comment">%           __________|_________________|___________</span>
+0349         <span class="comment">%                     |                 |</span>
+0350         <span class="comment">%                     | row 4 -&gt; bottom |</span>
+0351         <span class="comment">%</span>
+0352         <span class="comment">%   If the neighbor does not exist, e.g. at the corners or sides of</span>
+0353         <span class="comment">%   the mesh, a NaN is returned.</span>
+0354         <span class="comment">%</span>
+0355         <span class="comment">%   see also: SigmaZetaMesh</span>
+0356         neighbors (:,4) double {mustBeReal}
+0357 
+0358         <span class="comment">% SigmaZetaMesh/domains</span>
+0359         <span class="comment">%</span>
+0360         <span class="comment">% The domain array hold an index for each cell depending on</span>
+0361         <span class="comment">% where the cell is located in the mesh:</span>
+0362         <span class="comment">%</span>
+0363         <span class="comment">%  4: top left corner   |    3: top side    | 2: top right corner</span>
+0364         <span class="comment">%  _____________________|___________________|_____________________</span>
+0365         <span class="comment">%                       |                   |</span>
+0366         <span class="comment">%     5: left side      |    0: interior    | 1: right side</span>
+0367         <span class="comment">%  _____________________|___________________|_____________________</span>
+0368         <span class="comment">%                       |                   |</span>
+0369         <span class="comment">%  6: bottom left corner|  7: bottom side   | 8: bottom right corn</span>
+0370         <span class="comment">%</span>
+0371         <span class="comment">%   9: degenerate cell, i.e. having outer border on more than</span>
+0372         <span class="comment">%   two sides, or having it on the bottom and top or left and</span>
+0373         <span class="comment">%   right</span>
+0374         <span class="comment">%</span>
+0375         <span class="comment">%   see also: SigmaZetaMesh</span>
+0376         domains (:,1) double {mustBeInteger, mustBeFinite, mustBeReal,<span class="keyword">...</span>
+0377             mustBeNonnegative, mustBeLessThanOrEqual(domains,9)}
+0378 
+0379         <span class="comment">% SigmaZetaMesh/jacobian</span>
+0380         <span class="comment">%</span>
+0381         <span class="comment">%   jacobian of transformation from i,j to sigma,n coordinates,</span>
+0382         <span class="comment">%   with i being the cell number in the vertical (numbering from</span>
+0383         <span class="comment">%   surface to bed and j the column number from left to right.</span>
+0384         <span class="comment">%</span>
+0385         <span class="comment">%   jacobian is an ncells x 2 x 2 with in the trailing dimensions</span>
+0386         <span class="comment">%   the jacobian matrix:</span>
+0387         <span class="comment">%        __          __</span>
+0388         <span class="comment">%       |   dn    dn   |</span>
+0389         <span class="comment">%       |   --    --   |</span>
+0390         <span class="comment">%       |   di    dj   |</span>
+0391         <span class="comment">%       |              |</span>
+0392         <span class="comment">%       |  dsig  dsig  |</span>
+0393         <span class="comment">%       |  ----  ----  |</span>
+0394         <span class="comment">%       |__ di    dj __|</span>
+0395         <span class="comment">%</span>
+0396         <span class="comment">%   see also: SigmaZetaMesh</span>
+0397         jacobian (:,2,2) double {mustBeReal}
+0398     <span class="keyword">end</span>
+0399     properties (Dependent, SetAccess=protected, GetAccess=public)
+0400         <span class="comment">% SigmaZetaMesh/x_left</span>
+0401         <span class="comment">%</span>
+0402         <span class="comment">%   x-coordinates of left vertices of mesh cells.</span>
+0403         <span class="comment">%   size: 1 x nverticals</span>
+0404         <span class="comment">%</span>
+0405         <span class="comment">% see also: SigmaZetaMesh</span>
+0406         x_left
+0407 
+0408         <span class="comment">% SigmaZetaMesh/x_middle</span>
+0409         <span class="comment">%</span>
+0410         <span class="comment">%   x-coordinates of central vertices of mesh cells.</span>
+0411         <span class="comment">%   size: 1 x nverticals</span>
+0412         <span class="comment">%</span>
+0413         <span class="comment">% see also: SigmaZetaMesh</span>
+0414         x_middle
+0415 
+0416         <span class="comment">% SigmaZetaMesh/x_right</span>
+0417         <span class="comment">%</span>
+0418         <span class="comment">%   x-coordinates of right vertices of mesh cells.</span>
+0419         <span class="comment">%   size: 1 x nverticals</span>
+0420         <span class="comment">%</span>
+0421         <span class="comment">% see also: SigmaZetaMesh</span>
+0422         x_right
+0423 
+0424         <span class="comment">% SigmaZetaMesh/y_left</span>
+0425         <span class="comment">%</span>
+0426         <span class="comment">%   y-coordinates of left vertices of mesh cells.</span>
+0427         <span class="comment">%   size: 1 x nverticals</span>
+0428         <span class="comment">%</span>
+0429         <span class="comment">% see also: SigmaZetaMesh</span>
+0430         y_left
+0431 
+0432         <span class="comment">% SigmaZetaMesh/y_middle</span>
+0433         <span class="comment">%</span>
+0434         <span class="comment">%   y-coordinates of central vertices of mesh cells.</span>
+0435         <span class="comment">%   size: 1 x nverticals</span>
+0436         <span class="comment">%</span>
+0437         <span class="comment">% see also: SigmaZetaMesh</span>
+0438         y_middle
+0439 
+0440         <span class="comment">% SigmaZetaMesh/y_right</span>
+0441         <span class="comment">%</span>
+0442         <span class="comment">%   y-coordinates of right vertices of mesh cells.</span>
+0443         <span class="comment">%   size: 1 x nverticals</span>
+0444         <span class="comment">%</span>
+0445         <span class="comment">% see also: SigmaZetaMesh</span>
+0446         y_right
+0447 
+0448         <span class="comment">% SigmaZetaMesh/z_center</span>
+0449         <span class="comment">%</span>
+0450         <span class="comment">%   z-coordinates of mesh cells center.</span>
+0451         <span class="comment">%   size: ncells x 1</span>
+0452         <span class="comment">%</span>
+0453         <span class="comment">% see also: SigmaZetaMesh</span>
+0454         z_center
+0455 
+0456         <span class="comment">% SigmaZetaMesh/xb_all</span>
+0457         <span class="comment">%</span>
+0458         <span class="comment">%   x-coordinate of bed points below the left, center, and right</span>
+0459         <span class="comment">%   vertices of mesh cells. Usefull to plot bed elevation</span>
+0460         <span class="comment">%   size: 1 x (1 + 2 * nverticals)</span>
+0461         <span class="comment">%</span>
+0462         <span class="comment">% see also: SigmaZetaMesh, nb_all</span>
+0463         xb_all
+0464 
+0465         <span class="comment">% SigmaZetaMesh/yb_all</span>
+0466         <span class="comment">%</span>
+0467         <span class="comment">%   y-coordinate of bed points below the left, center, and right</span>
+0468         <span class="comment">%   vertices of mesh cells. Usefull to plot bed elevation</span>
+0469         <span class="comment">%   size: 1 x (1 + 2 * nverticals)</span>
+0470         <span class="comment">%</span>
+0471         <span class="comment">% see also: SigmaZetaMesh, nb_all</span>
+0472         yb_all
+0473 
+0474         <span class="comment">% SigmaZetaMesh/xw</span>
+0475         <span class="comment">%</span>
+0476         <span class="comment">%   x-coordinates of water surface boundaries</span>
+0477         <span class="comment">%</span>
+0478         <span class="comment">% see also: SigmaZetaMesh, nw</span>
+0479         xw
+0480 
+0481         <span class="comment">% SigmaZetaMesh/yw</span>
+0482         <span class="comment">%</span>
+0483         <span class="comment">%   y-coordinates of water surface boundaries</span>
+0484         <span class="comment">%</span>
+0485         <span class="comment">% see also: SigmaZetaMesh, nw</span>
+0486         yw
+0487 
+0488         <span class="comment">% SigmaZetaMesh/n_patch</span>
+0489         <span class="comment">%</span>
+0490         <span class="comment">%   n-coordinates of all vertices of mesh cells to be used for</span>
+0491         <span class="comment">%   plotting with the patch function</span>
+0492         <span class="comment">%</span>
+0493         <span class="comment">%   size: 7 x ncells, with 7 being the coordinates of the 6</span>
+0494         <span class="comment">%       vertices with the first being repeated to close the polygon</span>
+0495         <span class="comment">%</span>
+0496         <span class="comment">% see also: SigmaZetaMesh</span>
+0497         n_patch
+0498 
+0499         <span class="comment">% SigmaZetaMesh/x_patch</span>
+0500         <span class="comment">%</span>
+0501         <span class="comment">%   x-coordinates of all vertices of mesh cells to be used for</span>
+0502         <span class="comment">%   plotting with the patch function</span>
+0503         <span class="comment">%</span>
+0504         <span class="comment">%   size: 7 x ncells, with 7 being the coordinates of the 6</span>
+0505         <span class="comment">%       vertices with the first being repeated to close the polygon</span>
+0506         <span class="comment">%</span>
+0507         <span class="comment">% see also: SigmaZetaMesh</span>
+0508         x_patch
+0509 
+0510         <span class="comment">% SigmaZetaMesh/y_patch</span>
+0511         <span class="comment">%</span>
+0512         <span class="comment">%   y-coordinates of all vertices of mesh cells to be used for</span>
+0513         <span class="comment">%   plotting with the patch function</span>
+0514         <span class="comment">%</span>
+0515         <span class="comment">%   size: 7 x ncells, with 7 being the coordinates of the 6</span>
+0516         <span class="comment">%       vertices with the first being repeated to close the polygon</span>
+0517         <span class="comment">%</span>
+0518         <span class="comment">% see also: SigmaZetaMesh</span>
+0519         y_patch
+0520 
+0521         <span class="comment">% SigmaZetaMesh/z_patch</span>
+0522         <span class="comment">%</span>
+0523         <span class="comment">%   z-coordinates of all vertices of mesh cells to be used for</span>
+0524         <span class="comment">%   plotting with the patch function</span>
+0525         <span class="comment">%</span>
+0526         <span class="comment">%   size: 7 x ncells, with 7 being the coordinates of the 6</span>
+0527         <span class="comment">%       vertices with the first being repeated to close the polygon</span>
+0528         <span class="comment">%</span>
+0529         <span class="comment">% see also: SigmaZetaMesh</span>
+0530         z_patch
+0531 
+0532         <span class="comment">% SigmaZetaMesh/sig_patch</span>
+0533         <span class="comment">%</span>
+0534         <span class="comment">%   sigma-coordinates of all vertices of mesh cells to be used for</span>
+0535         <span class="comment">%   plotting with the patch function</span>
+0536         <span class="comment">%</span>
+0537         <span class="comment">%   size: 7 x ncells, with 7 being the coordinates of the 6</span>
+0538         <span class="comment">%       vertices with the first being repeated to close the polygon</span>
+0539         <span class="comment">%</span>
+0540         <span class="comment">% see also: SigmaZetaMesh</span>
+0541         sig_patch
+0542 
+0543 
+0544         <span class="comment">% SigmaZetaMesh/sig_bottom_left</span>
+0545         <span class="comment">%</span>
+0546         <span class="comment">%   sigma-coordinates of bottom left vertex of mesh cells.</span>
+0547         <span class="comment">%   size: ncells x 1</span>
+0548         <span class="comment">%</span>
+0549         <span class="comment">% see also: SigmaZetaMesh</span>
+0550         sig_bottom_left (:,1) double {mustBeFinite, mustBeReal}
+0551 
+0552         <span class="comment">% SigmaZetaMesh/sig_top_left</span>
+0553         <span class="comment">%</span>
+0554         <span class="comment">%   sigma-coordinates of top left vertex of mesh cells.</span>
+0555         <span class="comment">%   size: ncells x 1</span>
+0556         <span class="comment">%</span>
+0557         <span class="comment">% see also: SigmaZetaMesh</span>
+0558         sig_top_left (:,1) double {mustBeFinite, mustBeReal}
+0559 
+0560         <span class="comment">% SigmaZetaMesh/sig_bottom_mid</span>
+0561         <span class="comment">%</span>
+0562         <span class="comment">%   sigma-coordinates of bottom center vertex of mesh cells.</span>
+0563         <span class="comment">%   size: ncells x 1</span>
+0564         <span class="comment">%</span>
+0565         <span class="comment">% see also: SigmaZetaMesh</span>
+0566         sig_bottom_mid (:,1) double {mustBeFinite, mustBeReal}
+0567 
+0568         <span class="comment">% SigmaZetaMesh/sig_top_mid</span>
+0569         <span class="comment">%</span>
+0570         <span class="comment">%   sigma-coordinates of top central vertex of mesh cells.</span>
+0571         <span class="comment">%   size: ncells x 1</span>
+0572         <span class="comment">%</span>
+0573         <span class="comment">% see also: SigmaZetaMesh</span>
+0574         sig_top_mid (:,1) double {mustBeFinite, mustBeReal}
+0575 
+0576         <span class="comment">% SigmaZetaMesh/sig_bottom_right</span>
+0577         <span class="comment">%</span>
+0578         <span class="comment">%   sigma-coordinates of bottom right vertex of mesh cells.</span>
+0579         <span class="comment">%   size: ncells x 1</span>
+0580         <span class="comment">%</span>
+0581         <span class="comment">% see also: SigmaZetaMesh</span>
+0582         sig_bottom_right (:,1) double {mustBeFinite, mustBeReal}
+0583 
+0584         <span class="comment">% SigmaZetaMesh/sig_top_right</span>
+0585         <span class="comment">%</span>
+0586         <span class="comment">%   sigma-coordinates of top right vertex of mesh cells.</span>
+0587         <span class="comment">%   size: ncells x 1</span>
+0588         <span class="comment">%</span>
+0589         <span class="comment">% see also: SigmaZetaMesh</span>
+0590         sig_top_right (:,1) double {mustBeFinite, mustBeReal}
+0591 
+0592         <span class="comment">% SigmaZetaMesh/sig_center</span>
+0593         <span class="comment">%</span>
+0594         <span class="comment">%   sigma-coordinates of mesh cell centers.</span>
+0595         <span class="comment">%   size: ncells x 1</span>
+0596         <span class="comment">%</span>
+0597         <span class="comment">% see also: SigmaZetaMesh</span>
+0598         sig_center
+0599 
+0600         <span class="comment">% SigmaZetaMesh/area_cells</span>
+0601         <span class="comment">%</span>
+0602         <span class="comment">%   area of mesh cells.</span>
+0603         <span class="comment">%   size: ncells x 1</span>
+0604         <span class="comment">%</span>
+0605         <span class="comment">% see also: SigmaZetaMesh</span>
+0606         area_cells
+0607 
+0608         <span class="comment">% SigmaZetaMesh/dn_cells</span>
+0609         <span class="comment">%</span>
+0610         <span class="comment">%   delta n or lateral size of mesh cells</span>
+0611         <span class="comment">%   size: ncells x 1</span>
+0612         <span class="comment">%</span>
+0613         <span class="comment">% see also: SigmaZetaMesh</span>
+0614         dn_cells
+0615     <span class="keyword">end</span>
+0616     methods
+0617         <a name="_sub0" href="#_subfunctions" class="code">function val = get.nverticals(obj)</a>
+0618             val = size(obj.col_to_mat,2);
+0619         <span class="keyword">end</span>
+0620         <a name="_sub1" href="#_subfunctions" class="code">function val = get.max_ncells_vertical(obj)</a>
+0621             val = size(obj.col_to_mat,1);
+0622         <span class="keyword">end</span>
+0623         <a name="_sub2" href="#_subfunctions" class="code">function val=get.x_left(obj)</a>
+0624             [val,~]=obj.xs.sn2xy(obj.n_left*0, obj.n_left);
+0625         <span class="keyword">end</span>
+0626         <a name="_sub3" href="#_subfunctions" class="code">function val=get.x_middle(obj)</a>
+0627             [val,~]=obj.xs.sn2xy(obj.n_middle*0, obj.n_middle);
+0628         <span class="keyword">end</span>
+0629         <a name="_sub4" href="#_subfunctions" class="code">function val=get.x_right(obj)</a>
+0630             [val,~]=obj.xs.sn2xy(obj.n_right*0, obj.n_right);
+0631         <span class="keyword">end</span>
+0632         <a name="_sub5" href="#_subfunctions" class="code">function val=get.y_left(obj)</a>
+0633             [~,val]=obj.xs.sn2xy(obj.n_left*0, obj.n_left);
+0634         <span class="keyword">end</span>
+0635         <a name="_sub6" href="#_subfunctions" class="code">function val=get.y_middle(obj)</a>
+0636             [~,val]=obj.xs.sn2xy(obj.n_middle*0, obj.n_middle);
+0637         <span class="keyword">end</span>
+0638         <a name="_sub7" href="#_subfunctions" class="code">function val=get.y_right(obj)</a>
+0639             [~,val]=obj.xs.sn2xy(obj.n_right*0, obj.n_right);
+0640         <span class="keyword">end</span>
+0641         <a name="_sub8" href="#_subfunctions" class="code">function val=get.z_center(obj)</a>
+0642             val=(obj.z_bottom_mid+obj.z_top_mid)/2;
+0643         <span class="keyword">end</span>
+0644         <a name="_sub9" href="#_subfunctions" class="code">function val=get.xb_all(obj)</a>
+0645             nall=obj.nb_all;
+0646             [val,~]=obj.xs.sn2xy(nall*0, nall);
+0647         <span class="keyword">end</span>
+0648         <a name="_sub10" href="#_subfunctions" class="code">function val=get.yb_all(obj)</a>
+0649             nall=obj.nb_all;
+0650             [~,val]=obj.xs.sn2xy(nall*0, nall);
+0651         <span class="keyword">end</span>
+0652         <a name="_sub11" href="#_subfunctions" class="code">function val=get.xw(obj)</a>
+0653             nwl=obj.nw;
+0654             [val,~]=obj.xs.sn2xy(nwl*0, nwl);
+0655         <span class="keyword">end</span>
+0656         <a name="_sub12" href="#_subfunctions" class="code">function val=get.yw(obj)</a>
+0657             nwl=obj.nw;
+0658             [~,val]=obj.xs.sn2xy(nwl*0, nwl);
+0659         <span class="keyword">end</span>
+0660         <a name="_sub13" href="#_subfunctions" class="code">function val=get.x_patch(obj)</a>
+0661             npatch=obj.n_patch;
+0662             [val,~]=obj.xs.sn2xy(npatch*0, npatch);
+0663         <span class="keyword">end</span>
+0664         <a name="_sub14" href="#_subfunctions" class="code">function val=get.y_patch(obj)</a>
+0665             npatch=obj.n_patch;
+0666             [~,val]=obj.xs.sn2xy(npatch*0, npatch);
+0667         <span class="keyword">end</span>
+0668         <a name="_sub15" href="#_subfunctions" class="code">function val=get.sig_bottom_left(obj)</a>
+0669             val=obj.z_to_sigma(obj.z_bottom_left, reshape(obj.zb_left(obj.col_to_cell),[],1));
+0670         <span class="keyword">end</span>
+0671         <a name="_sub16" href="#_subfunctions" class="code">function val=get.sig_top_left(obj)</a>
+0672             val=obj.z_to_sigma(obj.z_top_left, reshape(obj.zb_left(obj.col_to_cell),[],1));
+0673         <span class="keyword">end</span>
+0674         <a name="_sub17" href="#_subfunctions" class="code">function val=get.sig_bottom_mid(obj)</a>
+0675             val=obj.z_to_sigma(obj.z_bottom_mid, reshape(obj.zb_middle(obj.col_to_cell),[],1));
+0676         <span class="keyword">end</span>
+0677         <a name="_sub18" href="#_subfunctions" class="code">function val=get.sig_top_mid(obj)</a>
+0678             val=obj.z_to_sigma(obj.z_top_mid, reshape(obj.zb_middle(obj.col_to_cell),[],1));
+0679         <span class="keyword">end</span>
+0680         <a name="_sub19" href="#_subfunctions" class="code">function val=get.sig_bottom_right(obj)</a>
+0681             val=obj.z_to_sigma(obj.z_bottom_right, reshape(obj.zb_right(obj.col_to_cell),[],1));
+0682         <span class="keyword">end</span>
+0683         <a name="_sub20" href="#_subfunctions" class="code">function val=get.sig_top_right(obj)</a>
+0684             val=obj.z_to_sigma(obj.z_top_right, reshape(obj.zb_right(obj.col_to_cell),[],1));
+0685         <span class="keyword">end</span>
+0686         <a name="_sub21" href="#_subfunctions" class="code">function val=get.sig_center(obj)</a>
+0687             val=(obj.sig_bottom_mid+obj.sig_top_mid)/2;
+0688         <span class="keyword">end</span>
+0689         <a name="_sub22" href="#_subfunctions" class="code">function s=z_to_sigma(obj,z, zb)</a>
+0690             s=(z-zb)./(obj.water_level-zb);
+0691         <span class="keyword">end</span>
+0692         <a name="_sub23" href="#_subfunctions" class="code">function z=sigma_to_z(obj,sig, zb, water_level)</a>
+0693             <span class="keyword">if</span> nargin &lt; 4
+0694                 water_level=obj.water_level;
+0695             <span class="keyword">end</span>
+0696             z=sig.*(water_level-zb)+zb;
+0697         <span class="keyword">end</span>
+0698         <a name="_sub24" href="#_subfunctions" class="code">function val=get.n_patch(obj)</a>
+0699             val=[obj.n_left(obj.col_to_cell)
+0700                 obj.n_middle(obj.col_to_cell)
+0701                 obj.n_right(obj.col_to_cell)
+0702                 obj.n_right(obj.col_to_cell)
+0703                 obj.n_middle(obj.col_to_cell)
+0704                 obj.n_left(obj.col_to_cell)
+0705                 obj.n_left(obj.col_to_cell)];
+0706         <span class="keyword">end</span>
+0707         <a name="_sub25" href="#_subfunctions" class="code">function val=get.z_patch(obj)</a>
+0708             val=[obj.z_bottom_left,<span class="keyword">...</span>
+0709                 obj.z_bottom_mid,<span class="keyword">...</span>
+0710                 obj.z_bottom_right,<span class="keyword">...</span>
+0711                 obj.z_top_right,<span class="keyword">...</span>
+0712                 obj.z_top_mid,<span class="keyword">...</span>
+0713                 obj.z_top_left,<span class="keyword">...</span>
+0714                 obj.z_bottom_left]';
+0715         <span class="keyword">end</span>
+0716         <a name="_sub26" href="#_subfunctions" class="code">function val=get.sig_patch(obj)</a>
+0717             val=[obj.sig_bottom_left,<span class="keyword">...</span>
+0718                 obj.sig_bottom_mid,<span class="keyword">...</span>
+0719                 obj.sig_bottom_right,<span class="keyword">...</span>
+0720                 obj.sig_top_right,<span class="keyword">...</span>
+0721                 obj.sig_top_mid,<span class="keyword">...</span>
+0722                 obj.sig_top_left,<span class="keyword">...</span>
+0723                 obj.sig_bottom_left]';
+0724         <span class="keyword">end</span>
+0725         <a name="_sub27" href="#_subfunctions" class="code">function val=get.area_cells(obj)</a>
+0726             val = (1/2.*(obj.n_patch(2,:)-obj.n_patch(1,:)).*(2.*(obj.z_patch(5,:) - obj.z_patch(2,:)) +<span class="keyword">...</span>
+0727                 obj.z_patch(4,:) + obj.z_patch(6,:) - obj.z_patch(3,:) - obj.z_patch(7,:)))';
+0728         <span class="keyword">end</span>
+0729         <a name="_sub28" href="#_subfunctions" class="code">function val=get.dn_cells(obj)</a>
+0730             val = (obj.n_patch(3,:) - obj.n_patch(1,:))';
+0731         <span class="keyword">end</span>
+0732         <a name="_sub29" href="#_subfunctions" class="code">function mesh=mesh_at_water_level(obj,target_wl, constant_z)</a>
+0733             mesh(numel(target_wl))=<a href="SigmaZetaMesh.html" class="code" title="">SigmaZetaMesh</a>;
+0734             <span class="keyword">for</span> cm=1:numel(mesh)
+0735                 mesh(cm)=obj.copy();
+0736             <span class="keyword">end</span>
+0737             <span class="keyword">if</span> nargin&lt;3
+0738                 constant_z=false;
+0739             <span class="keyword">end</span>
+0740 
+0741             <span class="comment">% adapt z_coordinates, unlees z is to be constant</span>
+0742 
+0743             <span class="keyword">for</span> cm=1:numel(mesh)
+0744                 <span class="keyword">if</span> ~constant_z
+0745                     mesh(cm).z_bottom_left = obj.sigma_to_z(<span class="keyword">...</span>
+0746                         obj.sig_bottom_left,<span class="keyword">...</span>
+0747                         reshape(obj.zb_left(obj.col_to_cell),[],1),<span class="keyword">...</span>
+0748                         target_wl(cm));
+0749                     mesh(cm).z_top_left=obj.sigma_to_z(<span class="keyword">...</span>
+0750                         obj.sig_top_left,<span class="keyword">...</span>
+0751                         reshape(obj.zb_left(obj.col_to_cell),[],1),<span class="keyword">...</span>
+0752                         target_wl(cm));
+0753                     mesh(cm).z_bottom_mid=obj.sigma_to_z(<span class="keyword">...</span>
+0754                         obj.sig_bottom_mid,<span class="keyword">...</span>
+0755                         reshape(obj.zb_middle(obj.col_to_cell),[],1),<span class="keyword">...</span>
+0756                         target_wl(cm));
+0757                     mesh(cm).z_top_mid=obj.sigma_to_z(<span class="keyword">...</span>
+0758                         obj.sig_top_mid,<span class="keyword">...</span>
+0759                         reshape(obj.zb_middle(obj.col_to_cell),[],1),<span class="keyword">...</span>
+0760                         target_wl(cm));
+0761                     mesh(cm).z_bottom_right=obj.sigma_to_z(<span class="keyword">...</span>
+0762                         obj.sig_bottom_right,<span class="keyword">...</span>
+0763                         reshape(obj.zb_right(obj.col_to_cell),[],1),<span class="keyword">...</span>
+0764                         target_wl(cm));
+0765                     mesh(cm).z_top_right=obj.sigma_to_z(<span class="keyword">...</span>
+0766                         obj.sig_top_right,<span class="keyword">...</span>
+0767                         reshape(obj.zb_right(obj.col_to_cell),[],1),<span class="keyword">...</span>
+0768                         target_wl(cm));
+0769 
+0770                     <span class="comment">% set the target water level in the mesh</span>
+0771                     mesh(cm).water_level=target_wl(cm);
+0772 
+0773                     <span class="comment">% regenerate neighbors</span>
+0774                     mesh(cm).neighbors =<span class="keyword">...</span>
+0775                         SigmaZetaMeshGenerator.get_neighbors_and_domain(<span class="keyword">...</span>
+0776                         mesh(cm));
+0777 
+0778                     <span class="comment">% regenerate jacobian</span>
+0779                     mesh(cm).jacobian =<span class="keyword">...</span>
+0780                         SigmaZetaMeshGenerator.get_jacobian(mesh(cm));
+0781                 <span class="keyword">end</span>
+0782             <span class="keyword">end</span>
+0783 
+0784         <span class="keyword">end</span>
+0785 
+0786         <a name="_sub30" href="#_subfunctions" class="code">function idx=index(obj,n,sigma)</a>
+0787             <span class="comment">% Indices of mesh cells for given positions</span>
+0788             <span class="comment">%</span>
+0789             <span class="comment">%   idx = index(obj, n, sigma) returns the indices of the mesh cells that</span>
+0790             <span class="comment">%   hold the points given in (n,sigma) coordinates</span>
+0791             <span class="comment">%</span>
+0792             <span class="comment">%  see also: SigmaZetaMesh</span>
+0793             idx=nan(size(sigma));
+0794             nl=obj.n_left(obj.col_to_cell);
+0795             nm=obj.n_middle(obj.col_to_cell);
+0796             nr=obj.n_right(obj.col_to_cell);
+0797             sbl=obj.sig_bottom_left;
+0798             sbm=obj.sig_bottom_mid;
+0799             sbr=obj.sig_bottom_right;
+0800             stl=obj.sig_top_left;
+0801             stm=obj.sig_top_mid;
+0802             str=obj.sig_top_right;
+0803             <span class="comment">% TODO: vectorize code below!</span>
+0804             <span class="keyword">for</span> cc=1:obj.ncells
+0805                 <span class="comment">% left side</span>
+0806                 fleft = n &gt;= nl(cc) &amp; n &lt; nm(cc);
+0807                 fright = n &gt;= nm(cc) &amp; n &lt; nr(cc);
+0808                 fsigleft = sigma &gt;  obj.fit_sig(n,nl(cc),nm(cc),sbl(cc),sbm(cc)) &amp;<span class="keyword">...</span>
+0809                     sigma &lt;= obj.fit_sig(n,nl(cc),nm(cc),stl(cc),stm(cc)) &amp;<span class="keyword">...</span>
+0810                     fleft;
+0811                 fsigright = sigma &gt; obj.fit_sig(n,nm(cc),nr(cc),sbm(cc),sbr(cc)) &amp;<span class="keyword">...</span>
+0812                     sigma &lt;= obj.fit_sig(n,nm(cc),nr(cc),stm(cc),str(cc)) &amp;<span class="keyword">...</span>
+0813                     fright;
+0814                 fincell = fsigleft | fsigright;
+0815                 idx(fincell) = cc;
+0816             <span class="keyword">end</span>
+0817         <span class="keyword">end</span>
+0818 
+0819         <a name="_sub31" href="#_subfunctions" class="code">function cell_idx_extrapolated = index_extrapolate(obj, cell_idx, n, sig)</a>
+0820             <span class="comment">% Indices of mesh cells for given positions, extending and</span>
+0821             <span class="comment">% usually called after calling obj.index()</span>
+0822             <span class="comment">%</span>
+0823             <span class="comment">%   cell_idx_extrapolated = index_extrapolate(obj, cell_idx, n, sig)</span>
+0824             <span class="comment">%   transforms nan values of index() integer cell indices</span>
+0825             <span class="comment">%   corresponding to the closest cell having the same</span>
+0826             <span class="comment">%   n-coordinate</span>
+0827             <span class="comment">%</span>
+0828             <span class="comment">%  see also: index, SigmaZetaMesh</span>
+0829             cell_idx_extrapolated = cell_idx;
+0830 
+0831             <span class="comment">% Query points too close to bottom or surface.</span>
+0832             <span class="keyword">if</span> sum(isnan(cell_idx)) == 0
+0833                 disp(&quot;Query points all inside mesh domain.&quot;)
+0834             <span class="keyword">else</span>
+0835                 extr = isnan(cell_idx);
+0836                 bot = sig &lt; .5;
+0837                 sur = sig &gt; .5;
+0838                 extrb = extr &amp; bot;
+0839                 extrs = extr &amp; sur;
+0840 
+0841                 <span class="comment">% Following are of length ncol</span>
+0842                 sur_idx = union(intersect(find((obj.domains &gt;= 2)), find((obj.domains &lt;= 4))), find(obj.domains == 9));
+0843                 bot_idx = find((obj.domains &gt;= 6));
+0844 
+0845                 deg_idx = find(obj.domains == 9); <span class="comment">%% find domains = 9 - degenerate cells</span>
+0846 
+0847                 <span class="comment">% sur_idx2 = find(obj.domains == 9); %% find domains = 9</span>
+0848                 <span class="comment">% sur_idx = [sur_idx2',sur_idx']; %% add the 9 domain cells to sur_idx</span>
+0849                 <span class="comment">% sur_idx = sort(sur_idx'); %% sort indx nrs so they are increasing</span>
+0850                 <span class="comment">% bot_idx = find((obj.domains &gt;= 6));</span>
+0851                 <span class="comment">% Following could perhaps be sped up (only extr cells</span>
+0852                 <span class="comment">% should be evaluated)</span>
+0853                 center_idx = obj.index(n, .5*ones(size(n))); <span class="comment">% Could be sped up</span>
+0854                 fgood = isfinite(center_idx);
+0855                 cols = obj.col_to_cell(center_idx(fgood)); <span class="comment">% Columns</span>
+0856 
+0857                 cell_idx_extrapolated(extrb(fgood)) = bot_idx(cols(extrb(fgood)));
+0858                 cell_idx_extrapolated(extrs(fgood)) = sur_idx(cols(extrs(fgood)));
+0859             <span class="keyword">end</span>
+0860 
+0861         <span class="keyword">end</span>
+0862 
+0863         <a name="_sub32" href="#_subfunctions" class="code">function varargout = plot(obj,varargin)</a>
+0864             <span class="comment">% Plot the mesh optionally colored with a variable</span>
+0865             <span class="comment">%</span>
+0866             <span class="comment">%   plot(obj) plots the mesh with the bed and water surface</span>
+0867             <span class="comment">%   plot(obj,var) with numel(var) = ncells plots the mesh and colors the cells with the variable var</span>
+0868             <span class="comment">%   plot(obj,var) with numel(var) = 2*ncells or 3*ncells plots the mesh and</span>
+0869             <span class="comment">%   colors the cells with the variable var and superimposes a quiver plot</span>
+0870             <span class="comment">%   consisting of the 2nd and 3rd columns of var in n and z directions.</span>
+0871             <span class="comment">%   plot(obj,...,&quot;sigma&quot;,...) specify that the plot should be in sigma</span>
+0872             <span class="comment">%   coordinates instead of z coordinates. Does not work for</span>
+0873             <span class="comment">%   quiver plots yet.</span>
+0874             <span class="comment">%</span>
+0875             <span class="comment">%   see also: SigmaZetaMesh, plot3</span>
+0876             varargout = cell(1,nargout);
+0877             <span class="keyword">if</span> ~isscalar(obj)
+0878                 tiledlayout(&quot;flow&quot;);
+0879                 [varargout{:}] = obj.run_method(<span class="string">'plot'</span>, varargin{:});
+0880                 <span class="keyword">return</span>
+0881             <span class="keyword">end</span>
+0882             inp = inputParser;
+0883             inp.KeepUnmatched = true;
+0884             inp.addOptional(<span class="string">'ax'</span>, []);
+0885             inp.addOptional(<span class="string">'var'</span>,[]);
+0886             inp.addParameter(<span class="string">'AspectRatio'</span>,1,@(x) isscalar(x) &amp;&amp; isfinite(x));
+0887             inp.addParameter(<span class="string">'FixAspectRatio'</span>,false,@(x) isscalar(x) &amp;&amp; islogical(x));
+0888             inp.addParameter(<span class="string">'Sigma'</span>, false, @(x) isscalar(x) &amp;&amp; islogical(x));
+0889             inp.parse(varargin{:})
+0890             aspect_ratio = inp.Results.AspectRatio;
+0891             fix_ratio =inp.Results.FixAspectRatio;
+0892             sigma = inp.Results.Sigma;
+0893             <span class="keyword">if</span> sigma
+0894                 fix_ratio = false;
+0895             <span class="keyword">end</span>
+0896             plot_var=nan(obj.ncells,1);
+0897             get_gca = true;
+0898             <span class="keyword">for</span> ca = 1:numel(varargin)
+0899                 carg = varargin{ca};
+0900                 <span class="keyword">if</span> isa(carg,<span class="string">'double'</span>)
+0901                     assert(size(plot_var,1)==obj.ncells,<span class="keyword">...</span>
+0902                         <span class="string">'SigmaZetaMesh:PlotVarWrongNRows'</span>,<span class="keyword">...</span>
+0903                         <span class="string">'Variable to plot should have same number of rows as cells in the mesh'</span>);
+0904                     assert(ismember(size(plot_var,2),[1 3]),<span class="keyword">...</span>
+0905                         <span class="string">'SigmaZetaMesh:PlotVarWrongNCols'</span>,<span class="keyword">...</span>
+0906                         <span class="string">'Variable to plot should have either one or three columns'</span>)
+0907                     plot_var = carg;
+0908                 <span class="keyword">elseif</span> isa(carg,<span class="string">'matlab.graphics.axis.Axes'</span>)
+0909                     assert(isscalar(carg),<span class="keyword">...</span>
+0910                         <span class="string">'SigmaZetaMesh:AxHandleNotScalar'</span>,<span class="keyword">...</span>
+0911                         <span class="string">'Only supports scalar axis handle'</span>)
+0912                     ax = carg;
+0913                     get_gca = false;
+0914                 <span class="keyword">elseif</span> (isa(carg,<span class="string">'char'</span>) || isa(carg,<span class="string">'string'</span>)) &amp;&amp;<span class="keyword">...</span>
+0915                         ismember(carg,{<span class="string">'AspectRatio'</span>,<span class="keyword">...</span>
+0916                         <span class="string">'FixAspectRatio'</span>, <span class="string">'Sigma'</span>})
+0917                     varargin(ca)=[]; <span class="comment">% skip next argument</span>
+0918                     <span class="keyword">if</span> ca + 1 &gt; numel(varargin)
+0919                         <span class="keyword">break</span>
+0920                     <span class="keyword">end</span>
+0921                     <span class="keyword">continue</span>
+0922                 <span class="keyword">end</span>
+0923             <span class="keyword">end</span>
+0924             <span class="keyword">if</span> get_gca
+0925                 ax = nexttile;
+0926             <span class="keyword">end</span>
+0927             hold_stat=get(ax,<span class="string">'NextPlot'</span>);
+0928             <span class="keyword">if</span> sigma
+0929                 zb = obj.nb_all * 0;
+0930                 zw = [1 1];
+0931                 zpatch = obj.sig_patch;
+0932                 zcenter = obj.sig_center;
+0933             <span class="keyword">else</span>
+0934                 zb = obj.zb_all;
+0935                 zw = obj.nw*0+obj.water_level;
+0936                 zpatch = obj.z_patch;
+0937                 zcenter = obj.z_center;
+0938             <span class="keyword">end</span>
+0939             hbed = <a href="#_sub33" class="code" title="subfunction varargout = plot(obj,varargin)">plot</a>(ax,obj.nb_all,zb*aspect_ratio,<span class="string">'k'</span>,<span class="string">'Linewidth'</span>,2);
+0940             set(ax,<span class="string">'NextPlot'</span>,<span class="string">'add'</span>)
+0941             hwater = <a href="#_sub33" class="code" title="subfunction varargout = plot(obj,varargin)">plot</a>(ax,obj.nw,zw*aspect_ratio,<span class="string">'b'</span>,<span class="string">'Linewidth'</span>,2);
+0942             hmesh = patch(ax,obj.n_patch, zpatch*aspect_ratio, plot_var(:,1));
+0943             <span class="keyword">if</span> nargout&gt;0
+0944                 varargout = {hbed, hwater, hmesh};
+0945             <span class="keyword">end</span>
+0946             <span class="keyword">if</span> size(plot_var,2)==3
+0947                 xl = get(gca,<span class="string">'xlim'</span>);
+0948                 yl = get(gca,<span class="string">'ylim'</span>);
+0949                 xpos = xl(1)+diff(xl)/10;
+0950                 ypos = yl(1)+diff(yl)/10;
+0951                 text(xpos,ypos,<span class="string">'0.2  m/s'</span>,<span class="string">'HorizontalAlignment'</span>,<span class="string">'left'</span>,<span class="keyword">...</span>
+0952                     VerticalAlignment=<span class="string">'top'</span>,BackgroundColor=<span class="string">'w'</span>)
+0953                 q=quiver([obj.n_middle(obj.col_to_cell)'; xpos], <span class="keyword">...</span>
+0954                     [obj.z_center*aspect_ratio; ypos], <span class="keyword">...</span>
+0955                     [plot_var(:,2); 0.2], [plot_var(:,3); 0], <span class="string">'k'</span>);
+0956 
+0957                 hquiv = quiver(ax, obj.n_middle(obj.col_to_cell)',<span class="keyword">...</span>
+0958                     zcenter*aspect_ratio, plot_var(:,2), plot_var(:,3),<span class="keyword">...</span>
+0959                     <span class="string">'Color'</span>,<span class="string">'k'</span>);
+0960                 <span class="keyword">if</span> nargout &gt; 0
+0961                     varargout = [varargout, {hquiv}];
+0962                 <span class="keyword">end</span>
+0963                 shading(ax,<span class="string">'flat'</span>)
+0964             <span class="keyword">end</span>
+0965             <span class="keyword">if</span> fix_ratio
+0966                 axis equal
+0967             <span class="keyword">end</span>
+0968 
+0969             ylab = cellfun(@str2num, get(gca,<span class="string">'YTickLabel'</span>));
+0970             ylab = ylab/aspect_ratio;
+0971             set(gca,<span class="string">'YTickLabel'</span>, ylab)
+0972             set(gca,<span class="string">'YTickLabelMode'</span>,<span class="string">'manual'</span>,<span class="string">'YTickMode'</span>,<span class="string">'manual'</span>)
+0973 
+0974             set(gca,<span class="string">'NextPlot'</span>,hold_stat);
+0975         <span class="keyword">end</span>
+0976 
+0977         <a name="_sub33" href="#_subfunctions" class="code">function varargout=plot3(obj,varargin)</a>
+0978             <span class="comment">% Plot the mesh optionally colored with a variable in 3D</span>
+0979             <span class="comment">%</span>
+0980             <span class="comment">%   plot3(obj) plots the mesh with the bed and water surface</span>
+0981             <span class="comment">%</span>
+0982             <span class="comment">%   plot3(obj,var) plot the mesh and color the cells with the varibale var</span>
+0983             <span class="comment">%</span>
+0984             <span class="comment">%   see also: SigmaZetaMesh, plot</span>
+0985             varargout = cell(1,nargout);
+0986             <span class="keyword">if</span> ~isscalar(obj)
+0987                 hold_stat = get(gca,<span class="string">'NextPlot'</span>);
+0988                 hold on
+0989                 [varargout{:}] = obj.run_method(<span class="string">'plot3'</span>, varargin{:});
+0990                 set(gca,<span class="string">'NextPlot'</span>, hold_stat)
+0991                 <span class="keyword">return</span>
+0992             <span class="keyword">end</span>
+0993             plot_var=nan(obj.ncells,1);
+0994             get_gca = true;
+0995             <span class="keyword">for</span> ca = 1:numel(varargin)
+0996                 carg = varargin{ca};
+0997                 <span class="keyword">if</span> isa(carg,<span class="string">'double'</span>)
+0998                     assert(size(plot_var,1)==obj.ncells,<span class="keyword">...</span>
+0999                         <span class="string">'SigmaZetaMesh:PlotVarWrongNRows'</span>,<span class="keyword">...</span>
+1000                         <span class="string">'Variable to plot should have same number of rows as cells in the mesh'</span>);
+1001                     assert(ismember(size(plot_var,2),[1 3]),<span class="keyword">...</span>
+1002                         <span class="string">'SigmaZetaMesh:PlotVarWrongNCols'</span>,<span class="keyword">...</span>
+1003                         <span class="string">'Variable to plot should have either one or three columns'</span>)
+1004                     plot_var = carg;
+1005                 <span class="keyword">elseif</span> isa(carg,<span class="string">'matlab.graphics.axis.Axes'</span>)
+1006                     assert(isscalar(carg),<span class="keyword">...</span>
+1007                         <span class="string">'SigmaZetaMesh:AxHandleNotScalar'</span>,<span class="keyword">...</span>
+1008                         <span class="string">'Only supports scalar axis handle'</span>)
+1009                     ax = carg;
+1010                     get_gca = false;
+1011                 <span class="keyword">end</span>
+1012             <span class="keyword">end</span>
+1013             <span class="keyword">if</span> get_gca
+1014                 ax = gca;
+1015             <span class="keyword">end</span>
+1016             hold_stat=get(ax,<span class="string">'NextPlot'</span>);
+1017             hbed=<a href="#_sub34" class="code" title="subfunction varargout=plot3(obj,varargin)">plot3</a>(ax,obj.xb_all,obj.yb_all,obj.zb_all, <span class="string">'k'</span>, <span class="string">'Linewidth'</span>,2);
+1018             set(ax,<span class="string">'NextPlot'</span>,<span class="string">'add'</span>)
+1019             hwater=<a href="#_sub34" class="code" title="subfunction varargout=plot3(obj,varargin)">plot3</a>(ax,obj.xw,obj.yw,obj.water_level+obj.xw*0, <span class="string">'b'</span>, <span class="string">'Linewidth'</span>,2);
+1020             hmesh=patch(ax,obj.x_patch,obj.y_patch, obj.z_patch,plot_var(:,1));
+1021             <span class="keyword">if</span> nargout &gt; 0
+1022                 varargout = {hbed, hwater, hmesh};
+1023             <span class="keyword">end</span>
+1024             <span class="keyword">if</span> size(plot_var,2)==3
+1025                 hquiv = quiver3(ax, obj.x_middle(obj.col_to_cell)',<span class="keyword">...</span>
+1026                     obj.y_middle(obj.col_to_cell)',<span class="keyword">...</span>
+1027                     obj.z_center,<span class="keyword">...</span>
+1028                     plot_var(:,1),<span class="keyword">...</span>
+1029                     plot_var(:,2), <span class="keyword">...</span>
+1030                     plot_var(:,3),<span class="keyword">...</span>
+1031                     <span class="string">'Color'</span>,<span class="string">'k'</span>);
+1032                 varargout = [varargout, {hquiv}];
+1033                 shading(ax,<span class="string">'flat'</span>)
+1034             <span class="keyword">end</span>
+1035             set(ax,<span class="string">'NextPlot'</span>,hold_stat);
+1036             set(ax,<span class="string">'Clipping'</span>, <span class="string">'off'</span>)
+1037             pbaspect([5 5 1])
+1038             da = daspect;
+1039             hrat = max(da(1:2))/da(3);
+1040             daspect([hrat hrat 1])
+1041             view(30,30)
+1042         <span class="keyword">end</span>
+1043         <a name="_sub34" href="#_subfunctions" class="code">function varargout=plot_neighbors(obj,varargin)</a>
+1044             varargout = cell(1,nargout);
+1045             <span class="keyword">if</span> ~isscalar(obj)
+1046                 tiledlayout(&quot;flow&quot;);
+1047                 [varargout{:}] = obj.run_method(<span class="string">'plot_neighbors'</span>, varargin{:});
+1048                 <span class="keyword">return</span>
+1049             <span class="keyword">end</span>
+1050             ax = nexttile;
+1051             obj.plot(ax, <span class="string">'sigma'</span>, true);
+1052             hold on
+1053             n = obj.n_middle(obj.col_to_cell);
+1054             sig = reshape(obj.sig_center,1,[]);
+1055             <a href="#_sub33" class="code" title="subfunction varargout = plot(obj,varargin)">plot</a>(n,sig,<span class="string">'b.'</span>)
+1056             text(n,sig,cellfun(@num2str,num2cell(1:obj.ncells),<span class="string">'UniformOutput'</span>,false))
+1057             nb = obj.neighbors;
+1058             cols = ax.ColorOrder;
+1059             cidx = ax.ColorOrderIndex;
+1060             ncols = size(cols,1);
+1061             lwidth = [1 1 1 1];
+1062             <span class="keyword">for</span> cq = 1:4
+1063                 isf = isfinite(nb(:,cq));
+1064                 dn = n(nb(isf,cq)) - n(isf);
+1065                 dsig = sig(nb(isf,cq)) - sig(isf);
+1066                 <a href="#_sub33" class="code" title="subfunction varargout = plot(obj,varargin)">plot</a>([n(isf); n(isf) + dn/3],<span class="keyword">...</span>
+1067                     [sig(isf); sig(isf) + dsig/3],<span class="keyword">...</span>
+1068                     <span class="string">'color'</span>, cols(mod(cidx+cq, ncols)+1,:),<span class="keyword">...</span>
+1069                     <span class="string">'linewidth'</span>, lwidth(cq))
+1070             <span class="keyword">end</span>
+1071         <span class="keyword">end</span>
+1072     <span class="keyword">end</span>
+1073     methods(Access=protected)
+1074         <a name="_sub35" href="#_subfunctions" class="code">function val=get_ncells(obj)</a>
+1075             val=size(obj.z_bottom_left,1);
+1076         <span class="keyword">end</span>
+1077     <span class="keyword">end</span>
+1078     methods(Access=protected, Static)
+1079         <a name="_sub36" href="#_subfunctions" class="code">function sig=fit_sig(n,n0,n1,sig0,sig1)</a>
+1080             sig=(sig1-sig0)./(n1-n0).*(n-n0)+sig0;
+1081         <span class="keyword">end</span>
+1082     <span class="keyword">end</span>
+1083 
+1084 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

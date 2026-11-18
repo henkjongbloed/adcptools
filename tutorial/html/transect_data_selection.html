@@ -9,7 +9,7 @@ To make changes, update the MATLAB code and republish this document.
 <title>Selection of data for repeat transect processing</title>
 <meta name="generator" content="MATLAB 24.2">
 <link rel="schema.DC" href="http://purl.org/dc/elements/1.1/">
-<meta name="DC.date" content="2026-11-16">
+<meta name="DC.date" content="2026-11-17">
 <meta name="DC.source" content="transect_data_selection.m">
 <style type="text/css">
 html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abbr,acronym,address,big,cite,code,del,dfn,em,font,img,ins,kbd,q,s,samp,small,strike,strong,tt,var,b,u,i,center,dl,dt,dd,ol,ul,li,fieldset,form,label,legend,table,caption,tbody,tfoot,thead,tr,th,td{margin:0;padding:0;border:0;outline:0;font-size:100%;vertical-align:baseline;background:transparent}body{line-height:1}ol,ul{list-style:none}blockquote,q{quotes:none}blockquote:before,blockquote:after,q:before,q:after{content:'';content:none}:focus{outine:0}ins{text-decoration:none}del{text-decoration:line-through}table{border-collapse:collapse;border-spacing:0}
@@ -93,15 +93,25 @@ table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px soli
 <p>When processing repeat transect ADCP data, a selection needs to be made regarding which data belongs to a certain cross-section, we also may want to exclude parts of the data from the processing. Data selection is done through <a href="matlab:doc('EnsembleFilter')">EnsembleFilter</a> objects. An <a href="matlab:doc('EnsembleFilter')">EnsembleFilter</a> object. We can create an object:</p>
 <pre class="codeinput">ensfilt = EnsembleFilter(mmbend)
 </pre>
-<pre class="codeoutput error">Unrecognized function or variable 'mmbend'.
+<pre class="codeoutput">
+ensfilt = 
 
-Error in transect_data_selection (line 12)
-ensfilt = EnsembleFilter(mmbend)
-                         ^^^^^^</pre>
+  EnsembleFilter with properties:
+
+    bad_ensembles: [0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 &hellip; ] (1&times;15783 logical)
+      description: 'Ensemble filter'
+
+</pre>
 <p>The <a href="matlab:doc('EnsembleFilter')">EnsembleFilter</a> object has the property <a href="matlab:doc('EnsembleFilter.bad_ensembles')">bad_ensembles</a> that marks which ensembles are not to be included in the processing. There are different ways to generate an <a href="matlab:doc('EnsembleFilter')">EnsembleFilter</a> object.</p>
 <h2 id="4">File based selection</h2>
 <p>Sometimes during data collection separate files are made for different cross-sections or repeat transects. In this case it is possible to select data based on the file. The example dataset was generated from two files:</p>
 <pre class="codeinput">unique(mmbend.fileid)
+</pre>
+<pre class="codeoutput">
+ans =
+
+     1     2
+
 </pre>
 <p>We can now create an <a href="matlab:doc('EnsembleFilter')">EnsembleFilter</a> object that excludes data that was not in the first file:</p>
 <pre class="codeinput">ensfilt = EnsembleFilter(mmbend, mmbend.fileid ~= 1);
@@ -110,7 +120,7 @@ ensfilt = EnsembleFilter(mmbend)
 <pre class="codeinput">figure
 plot(ensfilt,mmbend)
 </pre>
-<p>We can see that the last part of the ensembles is now marked as bad and will be excluded from the processing. In this case, the selection based on the input file does not make sense and we want to use another method.</p>
+<img vspace="5" hspace="5" src="transect_data_selection_01.png" alt=""> <p>We can see that the last part of the ensembles is now marked as bad and will be excluded from the processing. In this case, the selection based on the input file does not make sense and we want to use another method.</p>
 <h2 id="10">Location based selection</h2>
 <p>in order to select the data based on the location we can use the helper function <a href="matlab:doc('cross_section_selector')">cross_section_selector</a>. This will present the use with a plot of the track and will allow to draw a polygon around the data that will be included in the processing. Multiple cross-sections can be selected with this tool</p>
 <pre class="language-matlab">[ef, xs] = cross_section_selector(mmbend);
@@ -137,8 +147,29 @@ plot(ensfilt,mmbend)
 <pre class="codeinput">transect_data_load_xsections <span class="comment">% loading  previously generated EnsFilters</span>
 ef
 </pre>
+<pre class="codeoutput">
+ef = 
+
+  1&times;7 EnsembleFilter array with properties:
+
+    bad_ensembles
+    description
+
+</pre>
 <p>Also, 7 <a href="matlab:doc('XSection')">XSection</a> object were defined:</p>
 <pre class="codeinput">xs
+</pre>
+<pre class="codeoutput">
+xs = 
+
+  1&times;7 XSection array with properties:
+
+    origin
+    direction
+    scale
+    direction_orthogonal
+    angle
+
 </pre>
 <p>These define the origin and direction of cross-sections. More details about these classes are given in the next section about <a href="transect_cross_section.html">Defining cross-sections</a>.</p>
 <p class="footer">

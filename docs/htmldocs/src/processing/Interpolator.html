@@ -1,0 +1,126 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of Interpolator</title>
+  <meta name="keywords" content="Interpolator">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="index.html">processing</a> &gt; Interpolator.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../index.html"><img alt="<" border="0" src="../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\processing&nbsp;<img alt=">" border="0" src="../../right.png"></a></td></tr></table>-->
+
+<h1>Interpolator
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="Interpolator.html" class="code" title="">Interpolator</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="BathymetryScatteredPoints.html" class="code" title="">BathymetryScatteredPoints</a>	</li><li><a href="Interpolator.html" class="code" title="">Interpolator</a>	</li><li><a href="LoessInterpolator.html" class="code" title="">LoessInterpolator</a>	</li><li><a href="LoessNNInterpolator.html" class="code" title="">LoessNNInterpolator</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function obj=Interpolator(varargin)</a></li><li><a href="#_sub2" class="code">function val=get.n_dims(obj)</a></li><li><a href="#_sub3" class="code">function val=get.known(obj)</a></li><li><a href="#_sub4" class="code">function val=interpolate(obj,query_position)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="Interpolator.html" class="code" title="">Interpolator</a> &lt; handle
+0002     <span class="comment">% Base class to define Interpolators</span>
+0003     <span class="comment">%</span>
+0004     <span class="comment">%   Subclasses should define the interpolate function</span>
+0005     <span class="comment">%</span>
+0006     <span class="comment">%   obj = Interpolator() default construct Interpolator object</span>
+0007     <span class="comment">%</span>
+0008     <span class="comment">%   obj = Interpolator(known) construct Interpolator object with known</span>
+0009     <span class="comment">%       locations</span>
+0010     <span class="comment">%</span>
+0011     <span class="comment">% Interpolator properties:</span>
+0012     <span class="comment">%   known - the known locations for the interpolation</span>
+0013     <span class="comment">%   density_reduction - reduce density of inputs for more efficiency</span>
+0014     <span class="comment">%</span>
+0015     <span class="comment">% Interpolator properties (read only):</span>
+0016     <span class="comment">%   ndims - number of dimensions of the given input points</span>
+0017     <span class="comment">%</span>
+0018     <span class="comment">% Interpolator methods:</span>
+0019     <span class="comment">%   interpolate - interpolate to given query locations (Abstract method)</span>
+0020     <span class="comment">%</span>
+0021     <span class="comment">%   see also: LoessInterpolator, BathymetryScatteredPoints</span>
+0022     
+0023     properties(SetObservable)
+0024         <span class="comment">% Interpolator/known</span>
+0025         <span class="comment">%</span>
+0026         <span class="comment">%   DxN double array defining the known locations. D is the number of</span>
+0027         <span class="comment">%   dimensions + 1 and N the number of points. Defaults to a 3x0 array. The</span>
+0028         <span class="comment">%   last row always holds the values to be interpolated</span>
+0029         <span class="comment">%</span>
+0030         <span class="comment">%   see also: Interpolator</span>
+0031         known double {mustBeFinite}=double.empty(3,0)
+0032         
+0033         <span class="comment">% Interpolator/density_reduction</span>
+0034         <span class="comment">%</span>
+0035         <span class="comment">%   scalar double integer number N that makes the object only use every Nth</span>
+0036         <span class="comment">%   input point given. This is usefull when the known locations are very</span>
+0037         <span class="comment">%   dense slowing down the computations. Be carefull setting this too high</span>
+0038         <span class="comment">%   as it might result in poor interpolations. Default is 1, i.e. use all</span>
+0039         <span class="comment">%   known points.</span>
+0040         <span class="comment">%</span>
+0041         <span class="comment">%   see also: Interpolator</span>
+0042         density_reduction double {mustBeInteger, mustBePositive, mustBeNonzero}=1;
+0043     <span class="keyword">end</span>
+0044     properties(Dependent, SetAccess=protected, GetAccess=public)
+0045         <span class="comment">% Interpolator/n_dims</span>
+0046         <span class="comment">%</span>
+0047         <span class="comment">%   Returns the number of dimensions of the input points.</span>
+0048         <span class="comment">%</span>
+0049         <span class="comment">%   see also: Interpolator, known</span>
+0050         n_dims (1,1) double {mustBeFinite,mustBePositive, mustBeInteger}
+0051     <span class="keyword">end</span>
+0052     methods
+0053         <a name="_sub0" href="#_subfunctions" class="code">function obj=Interpolator(varargin)</a>
+0054             <span class="keyword">if</span> nargin &gt; 0
+0055                 obj.known=varargin(1);
+0056             <span class="keyword">end</span>
+0057         <span class="keyword">end</span>
+0058         <a name="_sub1" href="#_subfunctions" class="code">function val=get.n_dims(obj)</a>
+0059             val=size(obj.known,1)-1;
+0060         <span class="keyword">end</span>
+0061         <a name="_sub2" href="#_subfunctions" class="code">function val=get.known(obj)</a>
+0062             val=obj.known(:,1:obj.density_reduction:end);
+0063         <span class="keyword">end</span>
+0064         <a name="_sub3" href="#_subfunctions" class="code">function val=interpolate(obj,query_position) </a><span class="comment">%#ok&lt;STOUT&gt;</span>
+0065             <span class="comment">% Interpolates to the given query positions</span>
+0066             <span class="comment">%</span>
+0067             <span class="comment">%   val=interpolate(obj,query_positions) interpolates to the given</span>
+0068             <span class="comment">%   query_positions. The size of query_positions must be DxN with D equal</span>
+0069             <span class="comment">%   to the n_dims property and N being the number of query points. The</span>
+0070             <span class="comment">%   output has dimensions 1xN.</span>
+0071             <span class="comment">%</span>
+0072             <span class="comment">%   see also: Interpolator</span>
+0073             validateattributes(query_position,{<span class="string">'numeric'</span>},{<span class="string">'2d'</span>,<span class="string">'real'</span>},<span class="string">'interpolate'</span>,<span class="string">'query_position'</span>,2)
+0074             assert(size(query_position,1)==obj.n_dims,[<span class="string">'query_position must have '</span>,num2str(obj.n_dims),<span class="string">' dimensions'</span>])
+0075         <span class="keyword">end</span>
+0076     <span class="keyword">end</span>
+0077 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

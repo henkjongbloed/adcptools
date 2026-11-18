@@ -1,0 +1,79 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of InstrumentMatrixFromPS3</title>
+  <meta name="keywords" content="InstrumentMatrixFromPS3">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="../index.html">io</a> &gt; <a href="index.html">+rdi</a> &gt; InstrumentMatrixFromPS3.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../../index.html"><img alt="<" border="0" src="../../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\io\+rdi&nbsp;<img alt=">" border="0" src="../../../right.png"></a></td></tr></table>-->
+
+<h1>InstrumentMatrixFromPS3
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../../matlabicon.gif)">
+<li><a href="InstrumentMatrixFromPS3.html" class="code" title="">InstrumentMatrixFromPS3</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../../../matlabicon.gif)">
+<li><a href="InstrumentMatrixFromPS3.html" class="code" title="">InstrumentMatrixFromPS3</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<ul style="list-style-image:url(../../../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function tf=get_has_data(obj,~)</a></li><li><a href="#_sub2" class="code">function i2b=get_i2b_matrix(obj,adcp)</a></li><li><a href="#_sub3" class="code">function b2i=get_b2i_matrix(obj,adcp)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="InstrumentMatrixFromPS3.html" class="code" title="">InstrumentMatrixFromPS3</a> &lt; rdi.InstrumentMatrixProvider
+0002 <span class="comment">% Gets calibrated instrument matrix from ps3 command output</span>
+0003 <span class="comment">%</span>
+0004 <span class="comment">%   properties:</span>
+0005 <span class="comment">%   ps3_matrix - beam to instrument matrix from ps3 command</span>
+0006 <span class="comment">%</span>
+0007 <span class="comment">%   see also: InstrumentMatrixProvider</span>
+0008     properties
+0009 <span class="comment">% InstrumentMatrixFromPS3/ps3_matrix</span>
+0010 <span class="comment">%</span>
+0011 <span class="comment">%   Beam to instrument matrix given by the PS3 command</span>
+0012 <span class="comment">%</span>
+0013 <span class="comment">%   see also: InstrumentMatrixFromPS3;</span>
+0014         ps3_matrix(4,4) double = eye(4);
+0015         
+0016     <span class="keyword">end</span>
+0017     methods(Access=protected)
+0018         <a name="_sub0" href="#_subfunctions" class="code">function tf=get_has_data(obj,~)</a>
+0019             tf=~isequal(obj.ps3_matrix,eye(4));
+0020         <span class="keyword">end</span>
+0021         <a name="_sub1" href="#_subfunctions" class="code">function i2b=get_i2b_matrix(obj,adcp)</a>
+0022             validateattributes(adcp,{<span class="string">'ADCP'</span>},{<span class="string">'scalar'</span>});
+0023             i2b=repmat(shiftdim(inv(obj.ps3_matrix),-2),1,adcp.nensembles,1,1);
+0024         <span class="keyword">end</span>
+0025         <a name="_sub2" href="#_subfunctions" class="code">function b2i=get_b2i_matrix(obj,adcp)</a>
+0026             validateattributes(adcp,{<span class="string">'ADCP'</span>},{<span class="string">'scalar'</span>});
+0027             b2i=repmat(shiftdim(obj.ps3_matrix,-2),1,adcp.nensembles,1,1);
+0028         <span class="keyword">end</span>
+0029     <span class="keyword">end</span>
+0030 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

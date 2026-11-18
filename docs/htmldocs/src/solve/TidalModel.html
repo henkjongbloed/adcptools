@@ -1,0 +1,312 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of TidalModel</title>
+  <meta name="keywords" content="TidalModel">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="index.html">solve</a> &gt; TidalModel.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../index.html"><img alt="<" border="0" src="../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\solve&nbsp;<img alt=">" border="0" src="../../right.png"></a></td></tr></table>-->
+
+<h1>TidalModel
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="DataModel.html" class="code" title="">DataModel</a>	</li><li><a href="TidalModel.html" class="code" title="">TidalModel</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="TaylorTidalModel.html" class="code" title="">TaylorTidalModel</a>	</li><li><a href="TidalModel.html" class="code" title="">TidalModel</a>	</li><li><a href="TidalScalarModel.html" class="code" title="">TidalScalarModel</a>	</li><li><a href="TidalVelocityModel.html" class="code" title="">TidalVelocityModel</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function val = get.nconstituents(obj)</a></li><li><a href="#_sub2" class="code">function set.constituents(obj,val)</a></li><li><a href="#_sub3" class="code">function val = find_par(obj, options)</a></li><li><a href="#_sub4" class="code">function M = get_model(obj, time, ~, ~, ~, ~)</a></li><li><a href="#_sub5" class="code">function [pars_h, cov_pars_h] = get_tidal_pars(obj, pars, cov_pars)</a></li><li><a href="#_sub6" class="code">function periods = get.periods(obj)</a></li><li><a href="#_sub7" class="code">function omega = get_omega(obj)</a></li><li><a href="#_sub8" class="code">function val = get_npars_tid(obj)</a></li><li><a href="#_sub9" class="code">function mustBeValidComponent(obj, components)</a></li><li><a href="#_sub10" class="code">function mustBeValidConstituent(obj, constituents)</a></li><li><a href="#_sub11" class="code">function mustBeSinOrCos(~, parameter)</a></li><li><a href="#_sub12" class="code">function names = get_names(obj)</a></li><li><a href="#_sub13" class="code">function val = get_npars(obj)</a></li><li><a href="#_sub14" class="code">function val = get_nconstituents(obj)</a></li><li><a href="#_sub15" class="code">function periods = const_to_periods(obj)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="TidalModel.html" class="code" title="">TidalModel</a> &lt; <a href="DataModel.html" class="code" title="">DataModel</a>
+0002     <span class="comment">% Tidal model of the data</span>
+0003     <span class="comment">%</span>
+0004     <span class="comment">%   TidalModel properties:</span>
+0005     <span class="comment">%   constituents</span>
+0006     <span class="comment">%</span>
+0007     <span class="comment">%   TidalModel methods:</span>
+0008     <span class="comment">%   get_tidal_pars - compute the tidal amplitude and phase</span>
+0009     <span class="comment">%</span>
+0010     <span class="comment">%   see also: DataModel, TaylorModel</span>
+0011     properties(Constant)
+0012         supported_constituents = {<span class="string">'M2'</span>,<span class="string">'S2'</span>,<span class="string">'N2'</span>,<span class="string">'K1'</span>,<span class="string">'M4'</span>,<span class="string">'O1'</span>,<span class="string">'M6'</span>,<span class="keyword">...</span>
+0013             <span class="string">'MK3'</span>,<span class="string">'S4'</span>,<span class="string">'MN4'</span>}
+0014     <span class="keyword">end</span>
+0015     properties
+0016         <span class="comment">% TidalModel/constituents constituents to fit data with</span>
+0017         <span class="comment">%</span>
+0018         <span class="comment">%   1 x n_constituents cell array of tidal constituent names.</span>
+0019         <span class="comment">%</span>
+0020         <span class="comment">%   see also: TidalModel, get_tidal_pars</span>
+0021         constituents = {};
+0022     <span class="keyword">end</span>
+0023 
+0024     properties(Dependent, SetAccess = protected)
+0025         <span class="comment">% TidalModel/constituents constituents to fit data with</span>
+0026         <span class="comment">%</span>
+0027         <span class="comment">%   MxN array defining tidal constituents to be included in the model</span>
+0028         <span class="comment">%   for data to be fitted. Every row is a different component, e.g. for</span>
+0029         <span class="comment">%   velocity: row 1 is x component, row 2 is y component and row 3 is z</span>
+0030         <span class="comment">%   component. For a scalar only one row is provided.</span>
+0031         <span class="comment">%   Columns represent different constituents. Zero or NaN values are</span>
+0032         <span class="comment">%   skipped. For every given value, two model parameters are fitted, which</span>
+0033         <span class="comment">%   are the coefficients for the cos and sin functions. From those amplitude</span>
+0034         <span class="comment">%   and phases are computed. A residual component is always included.</span>
+0035         <span class="comment">%</span>
+0036         <span class="comment">%   see also: TidalModel, get_tidal_pars</span>
+0037         periods
+0038 
+0039         nconstituents
+0040     <span class="keyword">end</span>
+0041 
+0042 
+0043 
+0044     methods
+0045         <a name="_sub0" href="#_subfunctions" class="code">function val = get.nconstituents(obj)</a>
+0046             val = obj.get_nconstituents;
+0047         <span class="keyword">end</span>
+0048         <a name="_sub1" href="#_subfunctions" class="code">function set.constituents(obj,val)</a>
+0049             assert(ischar(val) || iscellstr(val),<span class="keyword">...</span>
+0050                 <span class="string">'Give constituents as char or cell of chars'</span>) <span class="comment">%#ok&lt;ISCLSTR&gt;</span>
+0051             <span class="keyword">if</span> ischar(val)
+0052                 val = {val};
+0053             <span class="keyword">end</span>
+0054             assert(all(ismember(val, obj.supported_constituents)),<span class="keyword">...</span>
+0055                 <span class="string">'Not all given constituents are supported'</span>)
+0056             obj.constituents = val;
+0057         <span class="keyword">end</span>
+0058         <a name="_sub2" href="#_subfunctions" class="code">function val = find_par(obj, options)</a>
+0059             arguments(Input)
+0060                 obj
+0061                 options.component(1,:) string <span class="keyword">...</span>
+0062                     {<a href="#_sub9" class="code" title="subfunction mustBeValidComponent(obj, components)">mustBeValidComponent</a>(obj, options.component)} =<span class="keyword">...</span>
+0063                     obj.get_component_names
+0064                 options.constituent(1,:) string <span class="keyword">...</span>
+0065                     {<a href="#_sub10" class="code" title="subfunction mustBeValidConstituent(obj, constituents)">mustBeValidConstituent</a>(obj, options.constituent)} =<span class="keyword">...</span>
+0066                     [{<span class="string">'M0'</span>}, obj.supported_constituents]
+0067                 options.sincos(1,:) string <span class="keyword">...</span>
+0068                     {<a href="#_sub11" class="code" title="subfunction mustBeSinOrCos(~, parameter)">mustBeSinOrCos</a>(obj, options.sincos)} = [&quot;sin&quot; &quot;cos&quot;]
+0069             <span class="keyword">end</span>
+0070             all_comps = obj.get_component_names;
+0071             
+0072             comp = options.component;
+0073             const = options.constituent;
+0074             sincos_offset = [0 1];
+0075             sincos = ismember({<span class="string">'cos'</span>, <span class="string">'sin'</span>},options.sincos);
+0076             sincos = sincos_offset(sincos);
+0077             val = false(sum(obj.get_npars_tid),1);
+0078             pos = 1;
+0079             <span class="keyword">for</span> cc = 1:obj.ncomponents
+0080                 comp_name = all_comps(cc);
+0081                 <span class="keyword">if</span> ismember(comp_name, comp) &amp;&amp;<span class="keyword">...</span>
+0082                     ismember({<span class="string">'M0'</span>}, const)
+0083                     val(pos) = true;
+0084                 <span class="keyword">end</span>
+0085                 pos = pos + 1;
+0086 
+0087                 <span class="keyword">for</span> ct = 1:numel(obj.constituents)
+0088                     const_name = obj.constituents(ct);
+0089                     <span class="keyword">if</span> ismember(comp_name, comp) &amp;&amp;<span class="keyword">...</span>
+0090                         ismember(const_name, const)
+0091                         val(pos+sincos) = true;
+0092                     <span class="keyword">end</span>
+0093                     pos = pos + 2;
+0094                 <span class="keyword">end</span>
+0095             <span class="keyword">end</span>
+0096         <span class="keyword">end</span>
+0097         <a name="_sub3" href="#_subfunctions" class="code">function M = get_model(obj, time, ~, ~, ~, ~)</a>
+0098             <span class="comment">% This model fits the following parameters to the velocity</span>
+0099             <span class="comment">% within each cell:</span>
+0100             <span class="comment">% u = u_0 + sum_n (a_n cos(2pi/T_n * t) + b_n sin(2pi/T_n * t))</span>
+0101             <span class="comment">% where n loops over all entered constituents (subtidal</span>
+0102             <span class="comment">% constituent is always present)</span>
+0103             <span class="comment">% Input:</span>
+0104             <span class="comment">% d_time (seconds)</span>
+0105             <span class="comment">% Output:</span>
+0106 
+0107             npars = obj.get_npars_tid;
+0108             ncomp = obj.ncomponents;
+0109             assert(isdatetime(time), <span class="string">'Enter time vector in datetime format.'</span>)
+0110             <span class="comment">% As datenum is in days, convert to seconds</span>
+0111 <span class="comment">%             d_t = convertTo(d_time,&quot;datenum&quot;)*24*3600; %seconds</span>
+0112             <span class="comment">% Edit 12-8-24 : converted back to datenum.</span>
+0113             secday = 3600*24;
+0114             tn = datenum(time)*secday;
+0115 <span class="comment">%             tn = seconds(time - time(1));</span>
+0116             max_pars = max(npars);
+0117             M = nan(numel(time), max_pars, ncomp);
+0118             M(:,1,:) = 1; <span class="comment">%residual</span>
+0119             <span class="keyword">for</span> c_comp = 1:ncomp
+0120                 n_const = sum(isfinite(obj.periods(c_comp,:)) &amp;<span class="keyword">...</span>
+0121                     obj.periods(c_comp,:)~=0);
+0122                 <span class="keyword">for</span> c_const = 1:n_const
+0123                     M(:,2*c_const, c_comp) = cos(<span class="keyword">...</span>
+0124                         2*pi/obj.periods(c_comp,c_const)*tn);
+0125                     M(:,2*c_const + 1, c_comp) = sin(<span class="keyword">...</span>
+0126                         2*pi/obj.periods(c_comp,c_const)*tn);
+0127                 <span class="keyword">end</span>
+0128             <span class="keyword">end</span>
+0129         <span class="keyword">end</span>
+0130 
+0131         <a name="_sub4" href="#_subfunctions" class="code">function [pars_h, cov_pars_h] = get_tidal_pars(obj, pars, cov_pars)</a>
+0132             <span class="comment">% Compute tidal amplitude and phase from sin and cos coefficients</span>
+0133             <span class="comment">%</span>
+0134             <span class="comment">%   [pars_h, cov_pars_h] = get_tidal_pars(obj, pars, cov_pars) computes the</span>
+0135             <span class="comment">%   amplitude and phases based on the sin and cos coefficients:</span>
+0136             <span class="comment">%   u = A cos(omega t - phi) = a cos(omega t) + b sin(omega t) with:</span>
+0137             <span class="comment">%   A = sqrt(a^2 + b^2)</span>
+0138             <span class="comment">%   phi = arctan(b / a)</span>
+0139             <span class="comment">%</span>
+0140             <span class="comment">%   pars is an array holding the tidal model parameters as produced with</span>
+0141             <span class="comment">%   the Solver class.</span>
+0142             <span class="comment">%</span>
+0143             <span class="comment">%   cov_pars holds the covariance matrix of the model parameters.</span>
+0144             <span class="comment">%</span>
+0145             <span class="comment">%   see also: TidalModel, Solver</span>
+0146 
+0147             npars = obj.get_npars_tid;
+0148             subtidal_idx = [1, npars(1) + 1, sum(npars(1:2)) + 1];
+0149             pars_h = zeros(size(pars));
+0150             jac = zeros(size(cov_pars)); <span class="comment">% jacobian of the transformation (subtidal independent of other under this transformations)</span>
+0151             idx = 1;
+0152             <span class="keyword">while</span> idx &lt;= size(pars_h,2)
+0153                 <span class="keyword">if</span> ismember(idx, subtidal_idx)
+0154                     pars_h(:,idx) = pars(:,idx);
+0155                     jac(:,idx,idx) = 1;
+0156                     idx = idx + 1;
+0157                 <span class="keyword">else</span>
+0158                     pars_h(:,idx) = sqrt(pars(:,idx).^2 + pars(:,idx+1).^2); <span class="comment">% Amplitude of constituent</span>
+0159                     pars_h(:,idx+1) = atan(pars(:,idx+1)./pars(:,idx));     <span class="comment">% Phase of constituent</span>
+0160                     jac(:,idx,idx) = pars(:,idx)./pars_h(:,idx);            <span class="comment">% d(sqrt(a^2 + b^2))/da = a/A</span>
+0161                     jac(:,idx, idx+1) = pars(:,idx+1)./pars_h(:,idx);       <span class="comment">% d(sqrt(a^2 + b^2))/db = b/A</span>
+0162                     jac(:,idx+1,idx) = -pars(:,idx+1)./pars_h(:,idx).^2;    <span class="comment">% d(atan(b/a))/da = -b/A^2</span>
+0163                     jac(:,idx+1,idx+1) = pars(:,idx)./pars_h(:,idx).^2;     <span class="comment">% d(atan(b/a))/db = a/A^2</span>
+0164                     idx = idx + 2;
+0165                 <span class="keyword">end</span>
+0166             <span class="keyword">end</span>
+0167             cov_pars_h = helpers.matmult(cov_pars,permute(jac,[1,3,2]),2,3);   <span class="comment">% cov_pars * J'</span>
+0168             cov_pars_h = helpers.matmult(jac,cov_pars_h,2,3);                  <span class="comment">% J * (cov_pars * J')</span>
+0169         <span class="keyword">end</span>
+0170 
+0171         <a name="_sub5" href="#_subfunctions" class="code">function periods = get.periods(obj)</a>
+0172             periods = repmat(obj.const_to_periods(), [obj.ncomponents, 1]);
+0173         <span class="keyword">end</span>
+0174 
+0175         <a name="_sub6" href="#_subfunctions" class="code">function omega = get_omega(obj)</a>
+0176             omega = 2*pi./obj.periods;
+0177         <span class="keyword">end</span>
+0178 
+0179         <a name="_sub7" href="#_subfunctions" class="code">function val = get_npars_tid(obj)</a>
+0180             val = ones(1, obj.get_ncomponents).*(1 + 2*obj.nconstituents);
+0181         <span class="keyword">end</span>
+0182 
+0183     <span class="keyword">end</span>
+0184     methods(Access=protected)
+0185         <a name="_sub8" href="#_subfunctions" class="code">function mustBeValidComponent(obj, components)</a>
+0186             all_comps = obj.get_component_names;
+0187             assert(all(ismember(components, all_comps)),<span class="keyword">...</span>
+0188                 [<span class="string">'Components should be one or more of '''</span>,<span class="keyword">...</span>
+0189                 strjoin(all_comps),<span class="keyword">...</span>
+0190                 <span class="string">''''</span>])
+0191         <span class="keyword">end</span>
+0192         <a name="_sub9" href="#_subfunctions" class="code">function mustBeValidConstituent(obj, constituents)</a>
+0193             all_const = [{<span class="string">'M0'</span>}, obj.supported_constituents];
+0194             assert(all(ismember(constituents, all_const)),<span class="keyword">...</span>
+0195                 <span class="string">'Not all given constituents are supported'</span>)
+0196         <span class="keyword">end</span>
+0197         <a name="_sub10" href="#_subfunctions" class="code">function mustBeSinOrCos(~, parameter)</a>
+0198             all_pars = {<span class="string">'cos'</span>, <span class="string">'sin'</span>};
+0199             assert(all(ismember(parameter, all_pars)),<span class="keyword">...</span>
+0200                 <span class="string">'Value must be ''sin'', or ''cos'''</span>)
+0201         <span class="keyword">end</span>
+0202 
+0203         <a name="_sub11" href="#_subfunctions" class="code">function names = get_names(obj)</a>
+0204 
+0205             <span class="comment">% Forms a cell array of dimensions 1xobj.ncomponents</span>
+0206             <span class="comment">% Elements of the cell array are cell arrays containing the</span>
+0207             <span class="comment">% tidal expansion names per component</span>
+0208 
+0209             const_names = obj.constituents; <span class="comment">% cell array of length n_comp containing constituents of each component</span>
+0210             names = cell([obj.ncomponents, 1]);
+0211             <span class="keyword">for</span> comp = 1:obj.ncomponents
+0212                 names{comp}{1} = [obj.component_names{comp}, <span class="string">': M0'</span>]; <span class="comment">% Subtidal part</span>
+0213                 idx = 2;
+0214                 <span class="keyword">for</span> const = 1:length(const_names)
+0215                     names{comp}{idx} = [obj.component_names{comp}, <span class="string">': '</span>, const_names{const}, <span class="string">'a'</span>]; <span class="comment">% Cosine part</span>
+0216                     names{comp}{idx+1} = [obj.component_names{comp}, <span class="string">': '</span>, const_names{const}, <span class="string">'b'</span>]; <span class="comment">% Cosine part</span>
+0217                     idx = idx + 2;
+0218                 <span class="keyword">end</span>
+0219             <span class="keyword">end</span>
+0220         <span class="keyword">end</span>
+0221 
+0222         <a name="_sub12" href="#_subfunctions" class="code">function val = get_npars(obj)</a>
+0223             val = <a href="#_sub8" class="code" title="subfunction val = get_npars_tid(obj)">get_npars_tid</a>(obj);
+0224         <span class="keyword">end</span>
+0225 
+0226         <a name="_sub13" href="#_subfunctions" class="code">function val = get_nconstituents(obj)</a>
+0227             val = numel(obj.constituents);
+0228         <span class="keyword">end</span>
+0229 
+0230         <a name="_sub14" href="#_subfunctions" class="code">function periods = const_to_periods(obj)</a>
+0231             <span class="comment">% Returns vector of tidal constituent periods in seconds.</span>
+0232             periods = zeros([1, length(obj.constituents)]);
+0233             <span class="keyword">for</span> const = 1:numel(obj.constituents)
+0234                 <span class="keyword">switch</span> obj.constituents{const}
+0235                     <span class="keyword">case</span> <span class="string">'M2'</span>
+0236                         T = 12.4206012;
+0237                     <span class="keyword">case</span> <span class="string">'S2'</span>
+0238                         T = 12;
+0239                     <span class="keyword">case</span> <span class="string">'N2'</span>
+0240                         T = 12.65834751;
+0241                     <span class="keyword">case</span> <span class="string">'K1'</span>
+0242                         T = 23.93447213;
+0243                     <span class="keyword">case</span> <span class="string">'M4'</span>
+0244                         T = 6.210300601;
+0245                     <span class="keyword">case</span> <span class="string">'O1'</span>
+0246                         T = 25.81933871;
+0247                     <span class="keyword">case</span> <span class="string">'M6'</span>
+0248                         T = 4.140200401;
+0249                     <span class="keyword">case</span> <span class="string">'MK3'</span>
+0250                         T = 8.177140247;
+0251                     <span class="keyword">case</span> <span class="string">'S4'</span>
+0252                         T = 6;
+0253                     <span class="keyword">case</span> <span class="string">'MN4'</span>
+0254                         T = 6.269173724;
+0255                     <span class="keyword">otherwise</span>
+0256                         error(<span class="string">'Unknown tidal constituent'</span>)
+0257                 <span class="keyword">end</span>
+0258                 periods(1,const) = T*3600; <span class="comment">% in seconds</span>
+0259             <span class="keyword">end</span>
+0260         <span class="keyword">end</span>
+0261     <span class="keyword">end</span>
+0262 
+0263 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

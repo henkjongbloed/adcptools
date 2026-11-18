@@ -1,0 +1,143 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of Bathymetry</title>
+  <meta name="keywords" content="Bathymetry">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="index.html">processing</a> &gt; Bathymetry.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../index.html"><img alt="<" border="0" src="../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\processing&nbsp;<img alt=">" border="0" src="../../right.png"></a></td></tr></table>-->
+
+<h1>Bathymetry
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="Bathymetry.html" class="code" title="">Bathymetry</a>	</li><li><a href="ConstantWaterLevel.html" class="code" title="">ConstantWaterLevel</a>	</li><li><a href="WaterLevel.html" class="code" title="">WaterLevel</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="Bathymetry.html" class="code" title="">Bathymetry</a>	</li><li><a href="BathymetryScatteredPoints.html" class="code" title="">BathymetryScatteredPoints</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function d = get_depth(obj, x, y, time)</a></li><li><a href="#_sub2" class="code">function plot(obj, varargin)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="Bathymetry.html" class="code" title="">Bathymetry</a> &lt; helpers.ArraySupport
+0002     <span class="comment">% Abstract class defining how bathymetry is provided to ADCPtools</span>
+0003     <span class="comment">%</span>
+0004     <span class="comment">%   Subclasses need to implement the 'get_bed_level' method</span>
+0005     <span class="comment">%</span>
+0006     <span class="comment">%   Bathymetry construction (only callable on concrete subclasses):</span>
+0007     <span class="comment">%   obj=Bathymetry() creates an emtpy bathymetry object</span>
+0008     <span class="comment">%   obj=Bathymetry(wl) any argument passed of class WaterLevel is assigned</span>
+0009     <span class="comment">%       to the water_level property. If more than one is passed, the last</span>
+0010     <span class="comment">%       one is used.</span>
+0011     <span class="comment">%</span>
+0012     <span class="comment">%   Bathymetry properties:</span>
+0013     <span class="comment">%   water_level - defines the water level</span>
+0014     <span class="comment">%</span>
+0015     <span class="comment">%   Bathymetry methods:</span>
+0016     <span class="comment">%   get_depth - compute depth at a given position and time</span>
+0017     <span class="comment">%   plot - calls the plot function on all concrete array elements</span>
+0018     <span class="comment">%</span>
+0019     <span class="comment">%   See also: BathymetryScatteredPoints</span>
+0020     properties
+0021         <span class="comment">% Bathymetry/water_level</span>
+0022         <span class="comment">%</span>
+0023         <span class="comment">%   scalar object of class WaterLevel, defining the water level. Needed to</span>
+0024         <span class="comment">%   compute depth given position and time</span>
+0025         <span class="comment">%</span>
+0026         <span class="comment">%   see also: Bathymetry, get_depth, WaterLevel</span>
+0027         water_level (1, 1) <a href="WaterLevel.html" class="code" title="">WaterLevel</a> = <a href="ConstantWaterLevel.html" class="code" title="">ConstantWaterLevel</a>;
+0028     <span class="keyword">end</span>
+0029     methods (Abstract)
+0030         <span class="comment">% Bathymetry/get_bed_elev abstract method</span>
+0031         <span class="comment">%</span>
+0032         <span class="comment">%   z=obj.get_bed_elev(x,y) returns the bed elevation at the locations</span>
+0033         <span class="comment">%   given in x,y. z has dimensions equal to dimensions of x and y.</span>
+0034         <span class="comment">%</span>
+0035         <span class="comment">%   method needs to be reimplemented in concrete subclass</span>
+0036         <span class="comment">%</span>
+0037         <span class="comment">%   see also: Bathymetry, get_depth</span>
+0038         z = get_bed_elev(obj, x, y)
+0039     <span class="keyword">end</span>
+0040     methods
+0041         <span class="comment">% function obj = Bathymetry(varargin)</span>
+0042         <span class="comment">% obj = obj@helpers.ArraySupport(varargin{:});</span>
+0043         <span class="comment">% varargin = obj(1).unprocessed_construction_inputs;</span>
+0044         <span class="comment">% isprocessed = false(size(varargin));</span>
+0045         <span class="comment">% for count_var = 1 : numel(varargin)</span>
+0046         <span class="comment">%     cvar = varargin{count_var};</span>
+0047         <span class="comment">%     if isa(cvar, 'WaterLevel')</span>
+0048         <span class="comment">%         obj.assign_property('water_level', cvar);</span>
+0049         <span class="comment">%         isprocessed(count_var) = true;</span>
+0050         <span class="comment">%     end</span>
+0051         <span class="comment">% end</span>
+0052         <span class="comment">% varargin(isprocessed) = [];</span>
+0053         <span class="comment">% obj(1).unprocessed_construction_inputs = varargin;</span>
+0054         <span class="comment">% end</span>
+0055 
+0056 
+0057         <a name="_sub0" href="#_subfunctions" class="code">function d = get_depth(obj, x, y, time)</a>
+0058             <span class="comment">% Bathymetry/get_depth</span>
+0059             <span class="comment">%</span>
+0060             <span class="comment">%   d=obj.get_depth(x,y,time) compute the depth given the position x,y and</span>
+0061             <span class="comment">%   time. d has the same dimensions as the dimensions of x,y and time.</span>
+0062             <span class="comment">%</span>
+0063             <span class="comment">%   see also: Bathymetry, get_bed_elev</span>
+0064             <span class="keyword">if</span> nargin &gt; 3
+0065                 d = obj.water_level.get_depth( <span class="keyword">...</span>
+0066                     obj.get_bed_elev(x, y), <span class="keyword">...</span>
+0067                     time);
+0068             <span class="keyword">else</span>
+0069                 d = obj.water_level.get_depth( <span class="keyword">...</span>
+0070                     obj.get_bed_elev(x, y));
+0071             <span class="keyword">end</span>
+0072         <span class="keyword">end</span>
+0073 
+0074         <a name="_sub1" href="#_subfunctions" class="code">function plot(obj, varargin)</a>
+0075             <span class="comment">% Bathymetry/plot</span>
+0076             <span class="comment">%</span>
+0077             <span class="comment">%   obj.plot(...) given an array of objects obj, calls the plot function on</span>
+0078             <span class="comment">%       all concrete array elements in obj making sure all bathymetries are</span>
+0079             <span class="comment">%       added to same axes. plot method in subclasses should call this plot</span>
+0080             <span class="comment">%       method if obj is an array, and plot if obj is scalar.</span>
+0081             <span class="comment">%</span>
+0082             <span class="comment">%   see also: Bathymetry</span>
+0083             obj(1).plot;
+0084             hold_stat = get(gca, <span class="string">'NextPlot'</span>);
+0085             hold on;
+0086             <span class="keyword">if</span> ~isscalar(obj)
+0087                 <span class="keyword">for</span> ce = 2 : numel(obj)
+0088                     obj(ce).plot(varargin{:})
+0089                 <span class="keyword">end</span> <span class="comment">% for</span>
+0090             <span class="keyword">end</span> <span class="comment">% if</span>
+0091             set(gca, <span class="string">'NextPlot'</span>, hold_stat);
+0092         <span class="keyword">end</span> <span class="comment">% function</span>
+0093     <span class="keyword">end</span> <span class="comment">% methods</span>
+0094 <span class="keyword">end</span> <span class="comment">% classdef</span></pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of ZDAMessage</title>
+  <meta name="keywords" content="ZDAMessage">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="../index.html">io</a> &gt; <a href="index.html">+nmea</a> &gt; ZDAMessage.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../../index.html"><img alt="<" border="0" src="../../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\io\+nmea&nbsp;<img alt=">" border="0" src="../../../right.png"></a></td></tr></table>-->
+
+<h1>ZDAMessage
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../../matlabicon.gif)">
+<li><a href="ZDAMessage.html" class="code" title="">ZDAMessage</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../../../matlabicon.gif)">
+<li><a href="ZDAMessage.html" class="code" title="">ZDAMessage</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<ul style="list-style-image:url(../../../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function obj = ZDAMessage()</a></li><li><a href="#_sub2" class="code">function out=datetime_postproc(in)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="ZDAMessage.html" class="code" title="">ZDAMessage</a> &lt; nmea.Message
+0002 <span class="comment">% ZDA Time and date NMEA message</span>
+0003 <span class="comment">%</span>
+0004 <span class="comment">%   Defines ZDA message with the following field:</span>
+0005 <span class="comment">%   datetime - datetime object array holding time and timezone</span>
+0006 <span class="comment">%</span>
+0007 <span class="comment">%   see also: nmea, nmea.Message</span>
+0008 <span class="comment">%</span>
+0009 <span class="comment">%   Copyright 2020, Bart Vermeulen</span>
+0010 
+0011 <span class="comment">%     This file is part of the NMEA toolbox.</span>
+0012 <span class="comment">%</span>
+0013 <span class="comment">%     NMEA toolbox is free software: you can redistribute it and/or modify</span>
+0014 <span class="comment">%     it under the terms of the GNU General Public License as published by</span>
+0015 <span class="comment">%     the Free Software Foundation, either version 3 of the License, or</span>
+0016 <span class="comment">%     (at your option) any later version.</span>
+0017 <span class="comment">%</span>
+0018 <span class="comment">%     NMEA toolbox is distributed in the hope that it will be useful,</span>
+0019 <span class="comment">%     but WITHOUT ANY WARRANTY; without even the implied warranty of</span>
+0020 <span class="comment">%     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the</span>
+0021 <span class="comment">%     GNU General Public License for more details.</span>
+0022 <span class="comment">%</span>
+0023 <span class="comment">%     You should have received a copy of the GNU General Public License</span>
+0024 <span class="comment">%     along with NMEA toolbox.  If not, see &lt;https://www.gnu.org/licenses/&gt;.</span>
+0025 
+0026     methods
+0027         <a name="_sub0" href="#_subfunctions" class="code">function obj = ZDAMessage()</a>
+0028             obj.name=<span class="string">'ZDA'</span>;
+0029             obj.msg_id_pattern = obj.name;
+0030             cp = nmea.Field.common_patterns;
+0031             obj.fields = nmea.Field(<span class="string">'datetime'</span>,<span class="keyword">...</span>
+0032                 [&quot;<span class="comment">%2f32&quot; &quot;%2f32&quot; &quot;%f32&quot; &quot;%2u16&quot; &quot;%2u16&quot;,...</span>
+0033                 &quot;<span class="comment">%4u16&quot; &quot;%2d8&quot; &quot;%2u8&quot;],...</span>
+0034                 cp.time + &quot;,&quot; + <span class="keyword">...</span>
+0035                 cp.ndgt(2) + &quot;,&quot; + cp.ndgt(2) + &quot;,&quot; + cp.ndgt(4) + &quot;,&quot; + <span class="keyword">...</span>
+0036                 cp.ndgt(2) + &quot;,&quot; + cp.ndgt(2),<span class="keyword">...</span>
+0037                 @nmea.ZDAMessage.datetime_postproc);
+0038         <span class="keyword">end</span>
+0039     <span class="keyword">end</span>
+0040 
+0041     methods (Static, Access=protected)
+0042         <a name="_sub1" href="#_subfunctions" class="code">function out=datetime_postproc(in)</a>
+0043             tzone=unique(reshape(sprintf(<span class="string">'%+03d%02u'</span>,<span class="keyword">...</span>
+0044                 in{7},in{8}),5,[])',<span class="string">'rows'</span>);
+0045             <span class="keyword">if</span> size(tzone,1)&gt;1
+0046                 warning([<span class="string">'Timezone changing in ZDA data, using:'</span>,<span class="keyword">...</span>
+0047                     tzone(1,:)])
+0048             <span class="keyword">end</span>
+0049             out=datetime(in{6}, in{5}, in{4}, in{1}, in{2}, in{3},<span class="keyword">...</span>
+0050                 <span class="string">'Timezone'</span>,tzone(1,:));
+0051         <span class="keyword">end</span>
+0052     <span class="keyword">end</span>
+0053 <span class="keyword">end</span>
+0054</pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of ADCPHorizontalPosition</title>
+  <meta name="keywords" content="ADCPHorizontalPosition">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="index.html">processing</a> &gt; ADCPHorizontalPosition.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../index.html"><img alt="<" border="0" src="../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\processing&nbsp;<img alt=">" border="0" src="../../right.png"></a></td></tr></table>-->
+
+<h1>ADCPHorizontalPosition
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="ADCPHorizontalPosition.html" class="code" title="">ADCPHorizontalPosition</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="ADCP.html" class="code" title="">ADCP</a>	</li><li><a href="ADCPFixedHorizontalPosition.html" class="code" title="">ADCPFixedHorizontalPosition</a>	</li><li><a href="ADCPHorizontalPosition.html" class="code" title="">ADCPHorizontalPosition</a>	</li><li><a href="HorizontalPositionFromBottomTracking.html" class="code" title="">HorizontalPositionFromBottomTracking</a>	</li><li><a href="LatLonToProjection.html" class="code" title="">LatLonToProjection</a>	</li><li><a href="ProjectedCoordinatesProvider.html" class="code" title="">ProjectedCoordinatesProvider</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function tf = has_data(obj, adcp)</a></li><li><a href="#_sub2" class="code">function pos = horizontal_position(obj,adcp)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="ADCPHorizontalPosition.html" class="code" title="">ADCPHorizontalPosition</a> &lt; matlab.mixin.Heterogeneous &amp; handle
+0002     <span class="comment">% Abstract class defining the horizontal position of the ADCP</span>
+0003     <span class="comment">%</span>
+0004     <span class="comment">%   ADCPHorizontalPosition methods:</span>
+0005     <span class="comment">%   get_horizontal_position - returns the ADCP position for the given time</span>
+0006     <span class="comment">%</span>
+0007     <span class="comment">% see also: ADCPFixedHorizontalPosition</span>
+0008     properties(Abstract)
+0009         description
+0010     <span class="keyword">end</span>
+0011     methods(Sealed)
+0012         <a name="_sub0" href="#_subfunctions" class="code">function tf = has_data(obj, adcp)</a>
+0013 <span class="comment">% returns whether geographic data is available</span>
+0014 <span class="comment">%</span>
+0015 <span class="comment">%   tf = has_data(obj, adcp) returns the array tf which has the</span>
+0016 <span class="comment">%   same size as obj, with a logical value indicating whether the</span>
+0017 <span class="comment">%   data providers are able to get latitude and longitude from the</span>
+0018 <span class="comment">%   given adcp data. adcp must be an object of VMADCP class</span>
+0019 <span class="comment">%</span>
+0020 <span class="comment">%   see also: LatLonProvider, lat_lon</span>
+0021             validateattributes(adcp,{<span class="string">'ADCP'</span>},{<span class="string">'scalar'</span>})
+0022             tf=false(size(obj));
+0023             <span class="keyword">for</span> co=1:numel(obj)
+0024                 tf(co)= obj(co).get_has_data(adcp);
+0025             <span class="keyword">end</span>
+0026         <span class="keyword">end</span>
+0027         <a name="_sub1" href="#_subfunctions" class="code">function pos = horizontal_position(obj,adcp)</a>
+0028         <span class="comment">% ADCPPosition/horizontal_position</span>
+0029         <span class="comment">%</span>
+0030         <span class="comment">% Method should be implemented by subclasses and return a 2xN</span>
+0031         <span class="comment">% matrix given an 1XN datetime row vector and adcp object. The rows</span>
+0032         <span class="comment">% of the output define the x,y position of the ADCP in m</span>
+0033         <span class="comment">%</span>
+0034         <span class="comment">% see also: ADCPHorizontalPosition</span>
+0035             fprovider = find(obj.has_data(adcp), 1);
+0036             <span class="keyword">if</span> isempty(fprovider)
+0037                 pos=deal(nan(2, adcp.nensembles));
+0038             <span class="keyword">else</span>
+0039                 pos=obj(fprovider).get_horizontal_position(adcp);
+0040             <span class="keyword">end</span>
+0041         <span class="keyword">end</span>
+0042     <span class="keyword">end</span>
+0043     methods (Abstract, Access=protected)
+0044 
+0045         pos=get_horizontal_position(obj, adcp)
+0046         tf=get_has_data(obj,adcp)
+0047     <span class="keyword">end</span>
+0048 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

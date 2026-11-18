@@ -1,0 +1,316 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of DataModel</title>
+  <meta name="keywords" content="DataModel">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="index.html">solve</a> &gt; DataModel.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../index.html"><img alt="<" border="0" src="../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\solve&nbsp;<img alt=">" border="0" src="../../right.png"></a></td></tr></table>-->
+
+<h1>DataModel
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="DataModel.html" class="code" title="">DataModel</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="DataModel.html" class="code" title="">DataModel</a>	</li><li><a href="ScalarModel.html" class="code" title="">ScalarModel</a>	</li><li><a href="Solver.html" class="code" title="">Solver</a>	</li><li><a href="TaylorModel.html" class="code" title="">TaylorModel</a>	</li><li><a href="TidalModel.html" class="code" title="">TidalModel</a>	</li><li><a href="VelocityModel.html" class="code" title="">VelocityModel</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function [dat, cov_dat] = get_data(obj, parameters, options)</a></li><li><a href="#_sub2" class="code">function [dat, cov_dat] = get_data2(obj, parameters, options)</a></li><li><a href="#_sub3" class="code">function val=get.npars(obj)</a></li><li><a href="#_sub4" class="code">function val=get.ncomponents(obj)</a></li><li><a href="#_sub5" class="code">function names = get.names(obj)</a></li><li><a href="#_sub6" class="code">function val = get.component_names(obj)</a></li><li><a href="#_sub7" class="code">function val = get.all_names(obj)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="DataModel.html" class="code" title="">DataModel</a> &lt;<span class="keyword">...</span>
+0002         helpers.ArraySupport
+0003     <span class="comment">% Model for Cartesian velocity components</span>
+0004     <span class="comment">%</span>
+0005     <span class="comment">%   This base class implements a dummy model, i.e. each velocity is</span>
+0006     <span class="comment">%   represented by the mean. Subclasses can implement linear models for the</span>
+0007     <span class="comment">%   velocity. They should implement a linear mapping between model</span>
+0008     <span class="comment">%   parameters and cartesian velocity components. Subclasses can</span>
+0009     <span class="comment">%   reimplement the get_model methods and the get_npars methods to</span>
+0010     <span class="comment">%   implement a new velocity model.</span>
+0011     <span class="comment">%</span>
+0012     <span class="comment">%   DataModel properties:</span>
+0013     <span class="comment">%   ncomponents - number of components in the model</span>
+0014     <span class="comment">%   npars - number of parameters for each component</span>
+0015     <span class="comment">%   names - names of parameters per component</span>
+0016     <span class="comment">%   all_names - all model parameter names</span>
+0017     <span class="comment">%</span>
+0018     <span class="comment">%   DataModel methods:</span>
+0019     <span class="comment">%   get_data - reconstructs data from model parameters</span>
+0020     <span class="comment">%</span>
+0021     <span class="comment">%  see also: VelocityModel, TaylorModel, TidalModel, DataSolver</span>
+0022 
+0023     properties(Dependent, SetAccess=private)
+0024         <span class="comment">% DataModel/npars (read only) number of parameters in the model</span>
+0025         <span class="comment">%</span>
+0026         <span class="comment">%   1xNCOMP row vector holding the number of model parameters for each</span>
+0027         <span class="comment">%   data components.</span>
+0028         <span class="comment">%</span>
+0029         <span class="comment">%   see also: DataModel, get_model</span>
+0030         npars
+0031 
+0032         <span class="comment">% DataModel/ncomponents (read only) components in model</span>
+0033         <span class="comment">%</span>
+0034         <span class="comment">%   scalar value holding the number of components considered in the</span>
+0035         <span class="comment">%   model</span>
+0036         <span class="comment">%</span>
+0037         <span class="comment">%   see also: DataModel, get_model</span>
+0038         ncomponents
+0039 
+0040         <span class="comment">% DataModel/component_names</span>
+0041         <span class="comment">%</span>
+0042         <span class="comment">%   ncomponent x 1 cell holding the name of components in the model.</span>
+0043         <span class="comment">%</span>
+0044         <span class="comment">%   see also: DataModel, names</span>
+0045         component_names
+0046         
+0047         <span class="comment">% DataModel/names (read only) of parameters per component</span>
+0048         <span class="comment">%</span>
+0049         <span class="comment">%   ncomponents x 1 cell holding the names of the parameters in the</span>
+0050         <span class="comment">%   model for each component.</span>
+0051         <span class="comment">%</span>
+0052         <span class="comment">% see also: DataModel, all_names</span>
+0053         names
+0054 
+0055         <span class="comment">% DataModel/all_names (read only) of parameters</span>
+0056         <span class="comment">%</span>
+0057         <span class="comment">%   1 x sum(npars) cell array with the names of all the parameters</span>
+0058         <span class="comment">%   in the model</span>
+0059         <span class="comment">%</span>
+0060         <span class="comment">% see also: DataModel, names</span>
+0061         all_names
+0062     <span class="keyword">end</span>
+0063     methods
+0064         <a name="_sub0" href="#_subfunctions" class="code">function [dat, cov_dat] = get_data(obj, parameters, options)</a>
+0065             <span class="comment">%pars, cov_pars,...</span>
+0066              <span class="comment">%   n_bvels, d_time, d_s, d_n, d_z, d_sigma)</span>
+0067             <span class="comment">% Compute data values from model parameters.</span>
+0068             <span class="comment">%</span>
+0069             <span class="comment">%   dat = get_data(obj, pars) computes data based on model</span>
+0070             <span class="comment">%   parameters.</span>
+0071             <span class="comment">%</span>
+0072             <span class="comment">%   [dat, cov_dat] = get_data(obj, pars, cov_pars) also compute</span>
+0073             <span class="comment">%   covariance matrix of data based on covariance of model</span>
+0074             <span class="comment">%   parameters.</span>
+0075             <span class="comment">%</span>
+0076             <span class="comment">%   [dat, cov_dat] = get_velocity(obj, pars, cov_pars, d_time, d_s,</span>
+0077             <span class="comment">%       d_n, d_z, d_sigma) optionally specify the coordinate</span>
+0078             <span class="comment">%       offsets at which data will be computed. These default</span>
+0079             <span class="comment">%       to zeros if not given. They are all column vectors with</span>
+0080             <span class="comment">%       same number of rows as the rows in pars.</span>
+0081             <span class="comment">%</span>
+0082             <span class="comment">%   see also: DataModel, Solver</span>
+0083             arguments
+0084                 obj
+0085                 parameters (:,:,:) double
+0086                 options.covariance (:,:,:,:) double =<span class="keyword">...</span>
+0087                     zeros(size(parameters,[1, 2, 2, 3]));
+0088                 options.delta_t (:,1) datetime = <span class="keyword">...</span>
+0089                     datetime(zeros(size(parameters,1),1), <span class="string">'ConvertFrom'</span>, <span class="string">'datenum'</span>);
+0090                 options.delta_s (:,1) double = zeros(size(parameters,1),1);
+0091                 options.delta_n (:,1) double = zeros(size(parameters,1),1);
+0092                 options.delta_z (:,1) double = zeros(size(parameters,1),1);
+0093                 options.delta_sig (:,1) double =<span class="keyword">...</span>
+0094                     zeros(size(parameters,1),1);
+0095                 
+0096             <span class="keyword">end</span>
+0097             
+0098             M = obj.get_model(<span class="keyword">...</span>
+0099                 options.delta_t,<span class="keyword">...</span>
+0100                 options.delta_s,<span class="keyword">...</span>
+0101                 options.delta_n,<span class="keyword">...</span>
+0102                 options.delta_z,<span class="keyword">...</span>
+0103                 options.delta_sig<span class="keyword">...</span>
+0104                 );
+0105 
+0106             <span class="comment">% reconstruct model matrix with kron product</span>
+0107             np = obj.npars;
+0108             nin = size(parameters,1);
+0109             nc = obj.ncomponents;
+0110             Mnew = zeros(nin,nc,sum(np));
+0111             cum_pars = cumsum([0 np]);
+0112             <span class="keyword">for</span> c_comp = 1:obj.ncomponents
+0113                 Mnew(:,c_comp,cum_pars(c_comp)+1:cum_pars(c_comp+1))=<span class="keyword">...</span>
+0114                     M(:,1:np(c_comp),c_comp);
+0115             <span class="keyword">end</span>
+0116             M=Mnew;
+0117 
+0118             <span class="comment">% apply model to obtain vel</span>
+0119             pars = permute(parameters,[1 3 2 4]);
+0120             M = permute(M,[1 4 2 3]);
+0121             dat = helpers.matmult(M,pars);
+0122             dat = permute(dat,[1 3 2]);
+0123 
+0124             <span class="comment">% apply model to obtain covariance matrix</span>
+0125             <span class="keyword">if</span> nargout &gt; 1
+0126                 cov_pars = permute(options.covariance, [1 4 2 3]);
+0127                 cov_dat = helpers.matmult(cov_pars, permute(M,[1,2,4,3]));
+0128                 cov_dat = helpers.matmult(M, cov_dat);
+0129                 cov_dat = permute(cov_dat,[1 3 4 2]);
+0130             <span class="keyword">end</span>
+0131         <span class="keyword">end</span>
+0132 
+0133 
+0134         <a name="_sub1" href="#_subfunctions" class="code">function [dat, cov_dat] = get_data2(obj, parameters, options)</a>
+0135             <span class="comment">%   dat = get_data(obj, pars) computes data based on model</span>
+0136             <span class="comment">%   parameters.</span>
+0137             <span class="comment">%</span>
+0138             <span class="comment">%   [dat, cov_dat] = get_data(obj, pars, cov_pars) also compute</span>
+0139             <span class="comment">%   covariance matrix of data based on covariance of model</span>
+0140             <span class="comment">%   parameters.</span>
+0141             <span class="comment">%</span>
+0142             <span class="comment">%   [dat, cov_dat] = get_velocity(obj, pars, cov_pars, d_time, d_s,</span>
+0143             <span class="comment">%       d_n, d_z, d_sigma) optionally specify the coordinate</span>
+0144             <span class="comment">%       offsets at which data will be computed. These default</span>
+0145             <span class="comment">%       to zeros if not given. They are all column vectors with</span>
+0146             <span class="comment">%       same number of rows as the rows in pars.</span>
+0147             <span class="comment">%</span>
+0148             <span class="comment">%   see also: DataModel, Solver</span>
+0149             arguments
+0150                 obj
+0151                 parameters (:,:,:) double
+0152                 options.covariance (:,:,:,:) double =<span class="keyword">...</span>
+0153                     zeros(size(parameters,[1, 2, 2, 3]));
+0154                 options.delta_t (:,1) datetime = <span class="keyword">...</span>
+0155                     datetime(zeros(size(parameters,1),1), <span class="string">'ConvertFrom'</span>, <span class="string">'datenum'</span>);
+0156                 options.delta_s (:,1) double = zeros(size(parameters,1),1);
+0157                 options.delta_n (:,1) double = zeros(size(parameters,1),1);
+0158                 options.delta_z (:,1) double = zeros(size(parameters,1),1);
+0159                 options.delta_sig (:,1) double =<span class="keyword">...</span>
+0160                     zeros(size(parameters,1),1);
+0161                 
+0162             <span class="keyword">end</span>
+0163             
+0164             M = obj.get_model(<span class="keyword">...</span>
+0165                 options.delta_t,<span class="keyword">...</span>
+0166                 options.delta_s,<span class="keyword">...</span>
+0167                 options.delta_n,<span class="keyword">...</span>
+0168                 options.delta_z,<span class="keyword">...</span>
+0169                 options.delta_sig<span class="keyword">...</span>
+0170                 );
+0171 
+0172             <span class="comment">% reconstruct model matrix with kron product</span>
+0173             np = obj.npars;
+0174             nin = size(parameters,1);
+0175             nc = obj.ncomponents;
+0176             Mnew = zeros(nin,nc,sum(np));
+0177             cum_pars = cumsum([0 np]);
+0178             <span class="keyword">for</span> c_comp = 1:obj.ncomponents
+0179                 Mnew(:,c_comp,cum_pars(c_comp)+1:cum_pars(c_comp+1))=<span class="keyword">...</span>
+0180                     M(:,1:np(c_comp),c_comp);
+0181             <span class="keyword">end</span>
+0182             M=Mnew;
+0183 
+0184             <span class="comment">% apply model to obtain vel</span>
+0185             pars = permute(parameters,[1 3 2 4]);
+0186             M = permute(M,[1 4 2 3]);
+0187             dat = helpers.matmult(M,pars);
+0188             dat = permute(dat,[1 3 2]);
+0189 
+0190             <span class="comment">% apply model to obtain covariance matrix</span>
+0191             <span class="keyword">if</span> nargout &gt; 1
+0192                 cov_pars = permute(options.covariance, [1 4 2 3]);
+0193                 cov_dat = helpers.matmult(cov_pars, permute(M,[1,2,4,3]));
+0194                 cov_dat = helpers.matmult(M, cov_dat);
+0195                 cov_dat = permute(cov_dat,[1 3 4 2]);
+0196             <span class="keyword">end</span>
+0197         <span class="keyword">end</span>
+0198 
+0199 
+0200         <a name="_sub2" href="#_subfunctions" class="code">function val=get.npars(obj)</a>
+0201             val=obj.get_npars();
+0202         <span class="keyword">end</span>
+0203         <a name="_sub3" href="#_subfunctions" class="code">function val=get.ncomponents(obj)</a>
+0204             val=obj.get_ncomponents();
+0205         <span class="keyword">end</span>
+0206         <a name="_sub4" href="#_subfunctions" class="code">function names = get.names(obj)</a>
+0207             names = obj.get_names;
+0208             assert(iscell(names),<span class="keyword">...</span>
+0209                 <span class="string">'Parameter names should be given as a cell'</span>)
+0210             assert(numel(names) == obj.ncomponents, <span class="keyword">...</span>
+0211                 [<span class="string">'Number of cell elements should match number of'</span>,<span class="keyword">...</span>
+0212                 <span class="string">' components'</span>])
+0213             assert(all(cellfun(@(x) iscellstr(x) || isstring(x), names))<span class="keyword">...</span>
+0214                 , [<span class="string">'Names for each component should be given as cell'</span>,<span class="keyword">...</span>
+0215                 <span class="string">' of character vectors or as strings'</span>])
+0216             assert(isequal(<span class="keyword">...</span>
+0217                 reshape(cellfun(@numel, names),1,[]),<span class="keyword">...</span>
+0218                 obj.npars),<span class="keyword">...</span>
+0219                 [<span class="string">'Number of parameter names for each component should'</span>,<span class="keyword">...</span>
+0220                 <span class="string">' match the number of parameters for each component.'</span>])
+0221         <span class="keyword">end</span>
+0222         <a name="_sub5" href="#_subfunctions" class="code">function val = get.component_names(obj)</a>
+0223             val = obj.get_component_names();
+0224             assert(iscellstr(val), <span class="keyword">...</span>
+0225                 <span class="string">'components must be given as a cell of chars'</span>) <span class="comment">%#ok&lt;ISCLSTR&gt;</span>
+0226             assert(numel(val)==obj.ncomponents,<span class="keyword">...</span>
+0227                 [<span class="string">'number of component names should match number of '</span>,<span class="keyword">...</span>
+0228                 <span class="string">'components'</span>])
+0229         <span class="keyword">end</span>
+0230         <a name="_sub6" href="#_subfunctions" class="code">function val = get.all_names(obj)</a>
+0231             val = [obj.names{:}];
+0232         <span class="keyword">end</span>
+0233     <span class="keyword">end</span>
+0234     methods(Abstract)
+0235             <span class="comment">% build velocity model matrices</span>
+0236             <span class="comment">%</span>
+0237             <span class="comment">%   M is NEnsembles x NPars x Ncomp</span>
+0238             <span class="comment">%</span>
+0239             <span class="comment">%   [Mu, Mv, Mw] = get_model(obj, d_time, d_s, d_n, d_z,</span>
+0240             <span class="comment">%   d_sigma) given the offsets of the velocity data to the mesh</span>
+0241             <span class="comment">%   cell coordinates return the model matrices which describe the</span>
+0242             <span class="comment">%   relation between model parameters and cartesian velocity.</span>
+0243             <span class="comment">%   For each cartesian velocity component a model is given in Mu,</span>
+0244             <span class="comment">%   Mv and Mw for the x, y, and z component respectively. Mu, Mv,</span>
+0245             <span class="comment">%   and Mw are matrices with each row corresponding to a measured</span>
+0246             <span class="comment">%   velocity component and each column being the known coefficient</span>
+0247             <span class="comment">%   for a model parameter.</span>
+0248             <span class="comment">%   For DataModel, the matrices hold a column of ones, meaning</span>
+0249             <span class="comment">%   that each measured velocity component is an estimate of the</span>
+0250             <span class="comment">%   final mean velocity.</span>
+0251             <span class="comment">%   Reimplementing this in a subclass allows to define other, more</span>
+0252             <span class="comment">%   complex, but linear velocity models.</span>
+0253             <span class="comment">%</span>
+0254             <span class="comment">%   d_time, d_s, d_n, d_z, d_sigma are the distances of the</span>
+0255             <span class="comment">%   measured velocity data from the center of the cell, or the time</span>
+0256             <span class="comment">%   difference with the mesh time.</span>
+0257             <span class="comment">%</span>
+0258             <span class="comment">%   see also: Solver, TaylorModel, TidalModel.</span>
+0259             get_model(obj, d_time, ~, ~, ~, ~)
+0260     <span class="keyword">end</span>
+0261     methods(Abstract, Access=protected)
+0262         get_names
+0263         get_ncomponents
+0264         get_npars
+0265         get_component_names
+0266     <span class="keyword">end</span>
+0267 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

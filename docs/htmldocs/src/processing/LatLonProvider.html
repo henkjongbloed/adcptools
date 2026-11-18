@@ -1,0 +1,102 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of LatLonProvider</title>
+  <meta name="keywords" content="LatLonProvider">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="index.html">processing</a> &gt; LatLonProvider.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../index.html"><img alt="<" border="0" src="../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\processing&nbsp;<img alt=">" border="0" src="../../right.png"></a></td></tr></table>-->
+
+<h1>LatLonProvider
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="LatLonProvider.html" class="code" title="">LatLonProvider</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="LatLonProvider.html" class="code" title="">LatLonProvider</a>	</li><li><a href="LatLonToProjection.html" class="code" title="">LatLonToProjection</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function tf = has_data(obj, adcp)</a></li><li><a href="#_sub2" class="code">function [lat, lon] = lat_lon(obj, adcp)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="LatLonProvider.html" class="code" title="">LatLonProvider</a> &lt; matlab.mixin.Heterogeneous
+0002 <span class="comment">% Base class to obtain geographic coordinates from adcp data</span>
+0003 <span class="comment">%</span>
+0004 <span class="comment">%   This class can be subclassed to add provide a way to obtain geographic</span>
+0005 <span class="comment">%   coordinates from ADCP data. Different classes derived from this base</span>
+0006 <span class="comment">%   class can be combined in an array. When requesting the geographic</span>
+0007 <span class="comment">%   coordinates the class will query all the providers and the first that</span>
+0008 <span class="comment">%   is able to provide the data will be used.</span>
+0009 <span class="comment">%</span>
+0010 <span class="comment">%   LatLonProvider methods:</span>
+0011 <span class="comment">%   has_data - whether the providers are able to give geographical data</span>
+0012 <span class="comment">%   lat_lon - get latitude and longitude</span>
+0013 <span class="comment">%</span>
+0014 <span class="comment">%   see also: VMADCP, LatLonVisea, LatLonNfilesGGA</span>
+0015 
+0016     methods (Sealed)
+0017         <a name="_sub0" href="#_subfunctions" class="code">function tf = has_data(obj, adcp)</a>
+0018         <span class="comment">% returns whether geographic data is available</span>
+0019         <span class="comment">%</span>
+0020         <span class="comment">%   tf = has_data(obj, adcp) returns the array tf which has the</span>
+0021         <span class="comment">%   same size as obj, with a logical value indicating whether the</span>
+0022         <span class="comment">%   data providers are able to get latitude and longitude from the</span>
+0023         <span class="comment">%   given adcp data. adcp must be an object of VMADCP class</span>
+0024         <span class="comment">%</span>
+0025         <span class="comment">%   see also: LatLonProvider, lat_lon</span>
+0026             validateattributes(adcp,{<span class="string">'VMADCP'</span>},{<span class="string">'scalar'</span>})
+0027             tf=false(size(obj));
+0028             <span class="keyword">for</span> co=1:numel(obj)
+0029                 tf(co)= obj(co).get_has_data(adcp);
+0030             <span class="keyword">end</span>
+0031         <span class="keyword">end</span>
+0032         <a name="_sub1" href="#_subfunctions" class="code">function [lat, lon] = lat_lon(obj, adcp)</a>
+0033         <span class="comment">% return latitude and longitude from adcp data</span>
+0034         <span class="comment">%</span>
+0035         <span class="comment">%   [lat, lon] = lat_lon(obj, adcp) returns latitude and longitude</span>
+0036         <span class="comment">%   information using the first provider in obj that can provide</span>
+0037         <span class="comment">%   these data from the adcp object of class VMADCP.</span>
+0038         <span class="comment">%</span>
+0039         <span class="comment">%   see also: LatLonProvider, has_data</span>
+0040             validateattributes(adcp,{<span class="string">'VMADCP'</span>},{<span class="string">'scalar'</span>})
+0041             fprovider = find(obj.has_data(adcp), 1);
+0042             <span class="keyword">if</span> isempty(fprovider)
+0043                 [lat, lon]=deal(nan(1, adcp.nensembles));
+0044             <span class="keyword">else</span>
+0045                 [lat,lon]=obj(fprovider).get_lat_lon(adcp);
+0046             <span class="keyword">end</span>
+0047         <span class="keyword">end</span>
+0048     <span class="keyword">end</span>
+0049     methods (Access=protected, Abstract) <span class="comment">% methods to implement in subclasses</span>
+0050         get_lat_lon(adcp) 
+0051         get_has_data(adcp)
+0052     <span class="keyword">end</span>
+0053 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

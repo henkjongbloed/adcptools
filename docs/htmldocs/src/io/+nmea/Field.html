@@ -1,0 +1,196 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of Field</title>
+  <meta name="keywords" content="Field">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="../index.html">io</a> &gt; <a href="index.html">+nmea</a> &gt; Field.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../../index.html"><img alt="<" border="0" src="../../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\io\+nmea&nbsp;<img alt=">" border="0" src="../../../right.png"></a></td></tr></table>-->
+
+<h1>Field
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../../matlabicon.gif)">
+<li><a href="Field.html" class="code" title="">Field</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../../../matlabicon.gif)">
+<li><a href="Field.html" class="code" title="">Field</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<ul style="list-style-image:url(../../../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function obj = Field(name, format, pattern, post_process)</a></li><li><a href="#_sub2" class="code">function val=get.n_formats(obj)</a></li><li><a href="#_sub3" class="code">function val = get.named_pattern(obj)</a></li><li><a href="#_sub4" class="code">function val = get_named_pattern(obj)</a></li><li><a href="#_sub5" class="code">function out=default_postproc(in)</a></li><li><a href="#_sub6" class="code">function out=mode_postproc(in)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="Field.html" class="code" title="">Field</a> &lt; handle &amp; matlab.mixin.Heterogeneous
+0002 <span class="comment">% Defines a NMEA field in a NMEA message</span>
+0003 <span class="comment">%</span>
+0004 <span class="comment">%   Field properties:</span>
+0005 <span class="comment">%   name - string with field name</span>
+0006 <span class="comment">%   format - string array with the format of the fields in the NMEA message</span>
+0007 <span class="comment">%   post_process - post processing function for field data</span>
+0008 <span class="comment">%</span>
+0009 <span class="comment">%   Field properties (read only)</span>
+0010 <span class="comment">%   n_formats - number of format fields to be read</span>
+0011 <span class="comment">%</span>
+0012 <span class="comment">%   Field methods (static):</span>
+0013 <span class="comment">%   default_postproc - default post processing</span>
+0014 <span class="comment">%   latlong_postproc - latitude, longitude post processing</span>
+0015 <span class="comment">%   utc_postproc - UTC time post processing</span>
+0016 <span class="comment">%   mode_postproc - GPS mode post processing</span>
+0017 <span class="comment">%</span>
+0018 <span class="comment">%   see also: nmea, nmea.Message</span>
+0019 <span class="comment">%</span>
+0020 <span class="comment">%   Copyright 2020, Bart Vermeulen</span>
+0021 
+0022 <span class="comment">%     This file is part of the NMEA toolbox.</span>
+0023 <span class="comment">%</span>
+0024 <span class="comment">%     NMEA toolbox is free software: you can redistribute it and/or modify</span>
+0025 <span class="comment">%     it under the terms of the GNU General Public License as published by</span>
+0026 <span class="comment">%     the Free Software Foundation, either version 3 of the License, or</span>
+0027 <span class="comment">%     (at your option) any later version.</span>
+0028 <span class="comment">%</span>
+0029 <span class="comment">%     NMEA toolbox is distributed in the hope that it will be useful,</span>
+0030 <span class="comment">%     but WITHOUT ANY WARRANTY; without even the implied warranty of</span>
+0031 <span class="comment">%     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the</span>
+0032 <span class="comment">%     GNU General Public License for more details.</span>
+0033 <span class="comment">%</span>
+0034 <span class="comment">%     You should have received a copy of the GNU General Public License</span>
+0035 <span class="comment">%     along with NMEA toolbox.  If not, see &lt;https://www.gnu.org/licenses/&gt;.</span>
+0036 
+0037     properties(Constant)
+0038         common_patterns = struct(<span class="keyword">...</span>
+0039         &quot;float&quot;,<span class="string">'(?:\-?\d*\.?\d*)?'</span>,<span class="keyword">...</span><span class="comment"> optional minus, one or more digits,0 or 1 dot,0 or more digits </span>
+0040         &quot;time&quot;,<span class="string">'(?:\d{6}\.?\d*)?'</span>,<span class="keyword">...</span><span class="comment"> six digits, 0 or 1 dot, 0 or more digits</span>
+0041         &quot;nhex&quot;,@(n) [<span class="string">'[a-fA-F0-9]{'</span>,num2str(n),<span class="string">'}'</span>],<span class="keyword">...</span><span class="comment"> %any of a to f, A to F, 0 to 9, n times</span>
+0042         &quot;nchr&quot;,@(n) [<span class="string">'(?:[a-zA-Z]{'</span>,num2str(n),<span class="string">'})?'</span>],<span class="keyword">...</span><span class="comment"> %any of a to z, A to Z, n times</span>
+0043         &quot;ndgt&quot;,@(n) [<span class="string">'(?:\-?\d{0,'</span>,num2str(n),<span class="string">'})?'</span>],<span class="keyword">...</span><span class="comment"> %optional minus and any of 0-9, n times</span>
+0044         &quot;status&quot;,<span class="string">'[AV]?'</span>,<span class="keyword">...</span><span class="comment"> % A or V</span>
+0045         &quot;lat&quot;,<span class="string">'(?:\d{4}\.?\d*)?,[NS]?'</span>,<span class="keyword">...</span><span class="comment"> %four digits, 0 or 1 dot, 0 or mor digits, N or S</span>
+0046         &quot;long&quot;,<span class="string">'(?:\d{5}\.?\d*)?,[EW]?'</span>) <span class="comment">%four digits, 0 or 1 dot, 0 or mor digits, E or W</span>
+0047     <span class="keyword">end</span>
+0048 
+0049     properties
+0050         <span class="comment">% nmea.Field/name property</span>
+0051         <span class="comment">%</span>
+0052         <span class="comment">%   scalar string holding name of field in output structure</span>
+0053         <span class="comment">%   produced by nmea.Message.parse. Default: &quot;field&quot;</span>
+0054         <span class="comment">%</span>
+0055         <span class="comment">% see also: nmea, nmea.Field, nmea.Message</span>
+0056         name (1,1) string = &quot;field&quot;
+0057         
+0058         <span class="comment">% nmea.Field/format property</span>
+0059         <span class="comment">%</span>
+0060         <span class="comment">%   scalar or row vector of strings holding fields to be read from</span>
+0061         <span class="comment">%   NMEA message. See textscan for how the format of these strings.</span>
+0062         <span class="comment">%   Default: &quot;%s&quot;</span>
+0063         <span class="comment">%</span>
+0064         <span class="comment">%   see also: nmea, nmea.Field, nmea.Message, textscan</span>
+0065         format (1,:) string = &quot;<span class="comment">%s&quot;</span>
+0066 
+0067         pattern (1,:) string = &quot;&quot;
+0068         
+0069         <span class="comment">% nmea.Field/post_process property</span>
+0070         <span class="comment">%</span>
+0071         <span class="comment">%   scalar function handle of function to be called to post-process</span>
+0072         <span class="comment">%   data after reading. This function should accept one input which</span>
+0073         <span class="comment">%   holds a cell array with one cell element for each format string</span>
+0074         <span class="comment">%   given. The function returns the processed data. Default:</span>
+0075         <span class="comment">%   @nmea.Field.default_postproc</span>
+0076         <span class="comment">%</span>
+0077         <span class="comment">%   see also: nmea, nmea.Field, nmea.Field.default_postproc</span>
+0078         post_process (1,1) function_handle = @nmea.Field.default_postproc
+0079     <span class="keyword">end</span>
+0080     properties (Dependent, SetAccess = private)
+0081         <span class="comment">% nmea.Field/n_formats dependent, read only property</span>
+0082         <span class="comment">%</span>
+0083         <span class="comment">%   n=obj.n_formats()</span>
+0084         <span class="comment">%   returns the total number of format fields defined in the Field</span>
+0085         <span class="comment">%   objects obj from which the function is called.</span>
+0086         <span class="comment">%</span>
+0087         <span class="comment">%   see also: nmea, format, nmea.Field</span>
+0088         n_formats
+0089 
+0090         named_pattern
+0091     <span class="keyword">end</span>
+0092     methods
+0093         <a name="_sub0" href="#_subfunctions" class="code">function obj = Field(name, format, pattern, post_process)</a>
+0094             <span class="keyword">if</span> nargin &gt; 0
+0095                 obj.name = name;
+0096             <span class="keyword">end</span>
+0097             <span class="keyword">if</span> nargin &gt; 1
+0098                 obj.format = format;
+0099             <span class="keyword">end</span>
+0100             <span class="keyword">if</span> nargin &gt; 2
+0101                 obj.pattern = pattern;
+0102             <span class="keyword">end</span>
+0103             <span class="keyword">if</span> nargin &gt; 3
+0104                 obj.post_process = post_process;
+0105             <span class="keyword">end</span>
+0106         <span class="keyword">end</span>
+0107         <a name="_sub1" href="#_subfunctions" class="code">function val=get.n_formats(obj)</a>
+0108             val=numel(obj.format);
+0109         <span class="keyword">end</span>
+0110         <a name="_sub2" href="#_subfunctions" class="code">function val = get.named_pattern(obj)</a>
+0111             val = obj.get_named_pattern;
+0112         <span class="keyword">end</span>
+0113     <span class="keyword">end</span>
+0114     methods(Access = protected)
+0115         <a name="_sub3" href="#_subfunctions" class="code">function val = get_named_pattern(obj)</a>
+0116             val = &quot;(?&lt;&quot; + obj.name + &quot;&gt;&quot; + obj.pattern + &quot;)&quot;;
+0117         <span class="keyword">end</span>
+0118     <span class="keyword">end</span>
+0119     methods(Static)
+0120         <a name="_sub4" href="#_subfunctions" class="code">function out=default_postproc(in)</a>
+0121 <span class="comment">% returns content of scalar cell, or cell itself when non scalar</span>
+0122 <span class="comment">%</span>
+0123 <span class="comment">%   Default post-processing function. If input is a scalar cell, returns</span>
+0124 <span class="comment">%   the content of the cell. Otherwise returns the cell itself (no change).</span>
+0125 <span class="comment">%</span>
+0126 <span class="comment">%   see also: nmea, nmea.Field, latlong_postproc, utc_postproc,</span>
+0127 <span class="comment">%   mode_postproc</span>
+0128             <span class="keyword">if</span> isscalar(in)
+0129                 out=in{1};
+0130             <span class="keyword">else</span>
+0131                 out=in;
+0132             <span class="keyword">end</span>
+0133         <span class="keyword">end</span>
+0134 
+0135         <a name="_sub5" href="#_subfunctions" class="code">function out=mode_postproc(in)</a>
+0136 <span class="comment">% Returns GPSMode array from string input representing the GPS mode</span>
+0137 <span class="comment">%</span>
+0138 <span class="comment">%   out = mode_postproc(in) returns an array of type nmea.GPSMode holding</span>
+0139 <span class="comment">%   the type of GPS fix, given the characters in the input cell in.</span>
+0140 <span class="comment">%</span>
+0141 <span class="comment">%   see also: nmea, nmea.Field, latlong_postproc, utc_postproc,</span>
+0142 <span class="comment">%   mode_postproc, nmea.GPSMode</span>
+0143             out=nmea.GPSMode(ones(size(in{1}),<span class="string">'uint8'</span>)*255);
+0144             out(cellfun(@(x) ~isempty(x),in{1}))=nmea.GPSMode(uint8([in{1}{:}]));
+0145         <span class="keyword">end</span>
+0146     <span class="keyword">end</span>
+0147 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

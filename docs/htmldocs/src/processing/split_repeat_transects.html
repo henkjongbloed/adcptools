@@ -1,0 +1,110 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of split_repeat_transects</title>
+  <meta name="keywords" content="split_repeat_transects">
+  <meta name="description" content="splits data in a cross-section to different repeat transects">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="index.html">processing</a> &gt; split_repeat_transects.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../index.html"><img alt="<" border="0" src="../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\processing&nbsp;<img alt=">" border="0" src="../../right.png"></a></td></tr></table>-->
+
+<h1>split_repeat_transects
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong>splits data in a cross-section to different repeat transects</strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong>function ef_out=split_repeat_transects(v,xs,varargin) </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"> splits data in a cross-section to different repeat transects
+
+   ef_out = split_repeat_transects(v,xs) returns a vector of
+   ensemblefilter object. Each object indicates the ensembles in the
+   VMADCP object v that belong a specific repeat transect on the 
+   cross-section xs. The algorithm detects peaks in the n-coordinate of 
+   the track, when the peak is spaced at least the scale of the 
+   cross-section (xs.scale) from the previous peak.
+
+   split_repeat_transects(..., scale) optionally specify scale for peak
+   detection algorithm.
+
+   split_repeat_transect(..., ef) optionally specify an ensemble filter
+   object to exclude part of the data
+
+   see also: <a href="cross_section_selector.html" class="code" title="function [ef, xs]=cross_section_selector(vmadcp)">cross_section_selector</a>, helpers.peakdet, <a href="VMADCP.html" class="code" title="">VMADCP</a>,
+   CrossSection, <a href="EnsembleFilter.html" class="code" title="">EnsembleFilter</a></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="EnsembleFilter.html" class="code" title="">EnsembleFilter</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+</ul>
+<!-- crossreference -->
+
+
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre>0001 <a name="_sub0" href="#_subfunctions" class="code">function ef_out=split_repeat_transects(v,xs,varargin)</a>
+0002 <span class="comment">% splits data in a cross-section to different repeat transects</span>
+0003 <span class="comment">%</span>
+0004 <span class="comment">%   ef_out = split_repeat_transects(v,xs) returns a vector of</span>
+0005 <span class="comment">%   ensemblefilter object. Each object indicates the ensembles in the</span>
+0006 <span class="comment">%   VMADCP object v that belong a specific repeat transect on the</span>
+0007 <span class="comment">%   cross-section xs. The algorithm detects peaks in the n-coordinate of</span>
+0008 <span class="comment">%   the track, when the peak is spaced at least the scale of the</span>
+0009 <span class="comment">%   cross-section (xs.scale) from the previous peak.</span>
+0010 <span class="comment">%</span>
+0011 <span class="comment">%   split_repeat_transects(..., scale) optionally specify scale for peak</span>
+0012 <span class="comment">%   detection algorithm.</span>
+0013 <span class="comment">%</span>
+0014 <span class="comment">%   split_repeat_transect(..., ef) optionally specify an ensemble filter</span>
+0015 <span class="comment">%   object to exclude part of the data</span>
+0016 <span class="comment">%</span>
+0017 <span class="comment">%   see also: cross_section_selector, helpers.peakdet, VMADCP,</span>
+0018 <span class="comment">%   CrossSection, EnsembleFilter</span>
+0019 
+0020 scale=xs.scale;
+0021 ef=<a href="EnsembleFilter.html" class="code" title="">EnsembleFilter</a>(v);
+0022 <span class="keyword">for</span> ca=1:numel(varargin)
+0023     cur_arg=varargin{ca};
+0024     <span class="keyword">if</span> isa(cur_arg,<span class="string">'double'</span>) &amp;&amp; isscalar(cur_arg) &amp;&amp; isfinite(cur_arg)
+0025         scale=cur_arg;
+0026     <span class="keyword">elseif</span> isa(cur_arg,<span class="string">'EnsembleFilter'</span>) &amp;&amp; isscalar(cur_arg)
+0027         ef=cur_arg;
+0028     <span class="keyword">else</span>
+0029         warning([<span class="string">'Unhandled input number '</span>, num2str(ca+2), <span class="string">'of type: '</span>, class(cur_arg)])
+0030     <span class="keyword">end</span>
+0031 <span class="keyword">end</span>
+0032 
+0033 fgood=~ef.bad_ensembles; <span class="comment">% get which ensembles to include</span>
+0034 hpos=v.horizontal_position; <span class="comment">% get horizontal position of ADCP</span>
+0035 [~,n]=xs.xy2sn(hpos(1,fgood),hpos(2,fgood)); <span class="comment">% transform to direction along cross-section</span>
+0036 [maxidx,minidx]=helpers.peakdet(n,scale); <span class="comment">% detect minima and maxima in n-coordinate with scale of the cross-section</span>
+0037 idx=sort([maxidx(:,1); minidx(:,1)]); <span class="comment">% lump and sort minima and maxima</span>
+0038 
+0039 nrp=size(idx,1)-1; <span class="comment">% number of repeat transects</span>
+0040 ef_out(nrp,1)=<a href="EnsembleFilter.html" class="code" title="">EnsembleFilter</a>; <span class="comment">% initialize output ensemble filter array</span>
+0041 fgood=find(fgood); <span class="comment">% get indices of ensembles included in repeat transect detection (to transform peakdet indices to adcp indices)</span>
+0042 <span class="keyword">for</span> cc=1:nrp <span class="comment">% loop over all repeat transects</span>
+0043     cfilt=true(1,v.nensembles); <span class="comment">% initialize filter to filter out eveything</span>
+0044     cfilt(fgood(idx(cc)):fgood(idx(cc+1)))=false; <span class="comment">% set current repeat to false</span>
+0045     cfilt=cfilt | ef.bad_ensembles; <span class="comment">% make sure no ensembles get included that where filtered out by given ensemble filter</span>
+0046     ef_out(cc)=<a href="EnsembleFilter.html" class="code" title="">EnsembleFilter</a>(v,cfilt); <span class="comment">% create output ensemble filter object.</span>
+0047 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

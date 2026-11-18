@@ -1,0 +1,66 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of elementwise_output_size</title>
+  <meta name="keywords" content="elementwise_output_size">
+  <meta name="description" content="Returns output size of elementwise operation on input arrays">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="index.html">+helpers</a> &gt; elementwise_output_size.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../index.html"><img alt="<" border="0" src="../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\+helpers&nbsp;<img alt=">" border="0" src="../../right.png"></a></td></tr></table>-->
+
+<h1>elementwise_output_size
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong>Returns output size of elementwise operation on input arrays</strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong>function siz_out=elementwise_output_size(varargin) </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"> Returns output size of elementwise operation on input arrays
+
+ SIZ=elementwise_output_size(A1, A2, A3, ...) outputs the size of an 
+   output array resulting from an elementwise computation with the input \
+   arrays. Gives an error if dimensions do not match</pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+</ul>
+This function is called by:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+</ul>
+<!-- crossreference -->
+
+
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre>0001 <a name="_sub0" href="#_subfunctions" class="code">function siz_out=elementwise_output_size(varargin)</a>
+0002 <span class="comment">% Returns output size of elementwise operation on input arrays</span>
+0003 <span class="comment">%</span>
+0004 <span class="comment">% SIZ=elementwise_output_size(A1, A2, A3, ...) outputs the size of an</span>
+0005 <span class="comment">%   output array resulting from an elementwise computation with the input \</span>
+0006 <span class="comment">%   arrays. Gives an error if dimensions do not match</span>
+0007 
+0008 nd=max(cellfun(@ndims,varargin));
+0009 sizes=cellfun(@(x) [size(x) max(0,ones(1,nd-ndims(x)))],varargin,<span class="string">'UniformOutput'</span>,false);
+0010 sizes=vertcat(sizes{:});
+0011 siz=max(sizes,[],1);
+0012 assert(all(all(sizes==siz | sizes==1)),<span class="string">'elementwise_output_size:incompatible'</span>,<span class="string">'Arrays are incompatible for elementwise computation'</span>)
+0013 <span class="keyword">if</span> nargout&gt;0
+0014     siz_out=siz;
+0015 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

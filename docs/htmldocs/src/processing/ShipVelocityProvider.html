@@ -1,0 +1,98 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of ShipVelocityProvider</title>
+  <meta name="keywords" content="ShipVelocityProvider">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="index.html">processing</a> &gt; ShipVelocityProvider.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../index.html"><img alt="<" border="0" src="../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\processing&nbsp;<img alt=">" border="0" src="../../right.png"></a></td></tr></table>-->
+
+<h1>ShipVelocityProvider
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="ShipVelocityProvider.html" class="code" title="">ShipVelocityProvider</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="ShipVelocityFromBT.html" class="code" title="">ShipVelocityFromBT</a>	</li><li><a href="ShipVelocityFromGPS.html" class="code" title="">ShipVelocityFromGPS</a>	</li><li><a href="ShipVelocityProvider.html" class="code" title="">ShipVelocityProvider</a>	</li><li><a href="VMADCP.html" class="code" title="">VMADCP</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function vel=ship_velocity(obj,adcp,dst)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="ShipVelocityProvider.html" class="code" title="">ShipVelocityProvider</a> &lt; matlab.mixin.Heterogeneous &amp; handle
+0002 <span class="comment">% Base class to implement methods that yield the ship's velocity</span>
+0003 <span class="comment">%</span>
+0004 <span class="comment">%   ShipVelocityProvider methods:</span>
+0005 <span class="comment">%   ship_velocity - velocity of the ship in m/s</span>
+0006 <span class="comment">%</span>
+0007 <span class="comment">%   see also: VMADCP, ShipVelocityFromBT, ShipVelocityFromGPS</span>
+0008 
+0009     methods (Sealed)
+0010         <a name="_sub0" href="#_subfunctions" class="code">function vel=ship_velocity(obj,adcp,dst)</a>
+0011 <span class="comment">% Computes ship velocity in m/s</span>
+0012 <span class="comment">%</span>
+0013 <span class="comment">%   vel=ship_velocity(obj, adcp, dst) computes the velocity of the ship in</span>
+0014 <span class="comment">%   m/s. This velocity is used to obtain water velocity from the apparent</span>
+0015 <span class="comment">%   velocity measured by the ADCP, for a moving ADCP.</span>
+0016 <span class="comment">%   Inputs:</span>
+0017 <span class="comment">%   obj: vector of ShipVelocityProvider objects</span>
+0018 <span class="comment">%   adcp: scalar VMADCP object</span>
+0019 <span class="comment">%   dst: CoordinateSystem object defining destination coordinate system</span>
+0020 <span class="comment">%</span>
+0021 <span class="comment">%   When multiple ShipVelocityProvider objects are passed, the function</span>
+0022 <span class="comment">%   will use the first provider to obtain the velocity and then proceed to</span>
+0023 <span class="comment">%   the next provider to fill the missing values, until the last provider</span>
+0024 <span class="comment">%   given.</span>
+0025 <span class="comment">%</span>
+0026 <span class="comment">%   see also: VMADCP, CoordinateSystem</span>
+0027             validateattributes(adcp,{<span class="string">'VMADCP'</span>},{<span class="string">'scalar'</span>})
+0028             <span class="keyword">if</span> nargin &lt; 3
+0029                 dst=CoordinateSystem.Earth;
+0030             <span class="keyword">end</span>
+0031             <span class="keyword">if</span> isscalar(obj)
+0032                 vel=obj.get_ship_velocity(adcp,dst);
+0033             <span class="keyword">else</span>
+0034                 vel=nan(1,adcp.nensembles,max(adcp.nbeams));
+0035                 <span class="keyword">for</span> co=1:numel(obj)
+0036                     isbad=isnan(vel);
+0037                     cvel=obj(co).get_ship_velocity(adcp,dst);
+0038                     vel(isbad)=cvel(isbad);
+0039                 <span class="keyword">end</span>
+0040             <span class="keyword">end</span>
+0041         <span class="keyword">end</span>
+0042     <span class="keyword">end</span>
+0043     methods (Abstract, Access=protected)
+0044         vel=get_ship_velocity(obj, adcp, dst)
+0045         <span class="comment">% Abstract method computing the ship velocity from a scalar</span>
+0046         <span class="comment">% ShipVelocityProvider subclass object. This method must be</span>
+0047         <span class="comment">% implemented in a subclass</span>
+0048     <span class="keyword">end</span>
+0049 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of HeadingFromAHRS</title>
+  <meta name="keywords" content="HeadingFromAHRS">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="../index.html">io</a> &gt; <a href="index.html">+nortek</a> &gt; HeadingFromAHRS.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../../index.html"><img alt="<" border="0" src="../../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\io\+nortek&nbsp;<img alt=">" border="0" src="../../../right.png"></a></td></tr></table>-->
+
+<h1>HeadingFromAHRS
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../../matlabicon.gif)">
+<li><a href="HeadingFromAHRS.html" class="code" title="">HeadingFromAHRS</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../../../matlabicon.gif)">
+<li><a href="HeadingFromAHRS.html" class="code" title="">HeadingFromAHRS</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<ul style="list-style-image:url(../../../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function val = get_has_data(~, adcp)</a></li><li><a href="#_sub2" class="code">function val = get_heading(~, adcp)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="HeadingFromAHRS.html" class="code" title="">HeadingFromAHRS</a> &lt; HeadingProvider
+0002     methods (Access = protected)
+0003         <a name="_sub0" href="#_subfunctions" class="code">function val = get_has_data(~, adcp)</a>
+0004             <span class="keyword">if</span> ~isa(adcp, <span class="string">'nortek.ADCP'</span>)
+0005                 error(<span class="string">'HeadingFromAHRS only works with nortek.ADCP objects'</span>)
+0006             <span class="keyword">end</span>
+0007             val = any(adcp.burst_has_data(nortek.BurstBit.AHRS));
+0008         <span class="keyword">end</span>
+0009         <a name="_sub1" href="#_subfunctions" class="code">function val = get_heading(~, adcp)</a>
+0010             tm_ahrs = adcp.ahrs_matrix;
+0011             val = 90+atan2d(-tm_ahrs(:,:,2,1), tm_ahrs(:,:,1,1));
+0012             val (val &lt; 0 ) = val (val &lt; 0 ) +360;
+0013             val (val &gt;= 360 ) = val (val &gt;=360 ) - 360;
+0014         <span class="keyword">end</span>
+0015     <span class="keyword">end</span>
+0016 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of LatLonToRD</title>
+  <meta name="keywords" content="LatLonToRD">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="index.html">processing</a> &gt; LatLonToRD.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../index.html"><img alt="<" border="0" src="../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\processing&nbsp;<img alt=">" border="0" src="../../right.png"></a></td></tr></table>-->
+
+<h1>LatLonToRD
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="LatLonToProjection.html" class="code" title="">LatLonToProjection</a>	</li><li><a href="LatLonToRD.html" class="code" title="">LatLonToRD</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="LatLonToRD.html" class="code" title="">LatLonToRD</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function obj=LatLonToRD(varargin)</a></li><li><a href="#_sub2" class="code">function [lat, lon]=ll(obj, x, y)</a></li><li><a href="#_sub3" class="code">function [x, y]=xy( obj, lat, lon )</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="LatLonToRD.html" class="code" title="">LatLonToRD</a> &lt; <a href="LatLonToProjection.html" class="code" title="">LatLonToProjection</a>
+0002 <span class="comment">% Rijksdriehoeks (RD) dutch coordinate system</span>
+0003 <span class="comment">%</span>
+0004 <span class="comment">%   LatLonToRD properties:</span>
+0005 <span class="comment">%   description - 'RD' (Constant property)</span>
+0006 <span class="comment">%</span>
+0007 <span class="comment">%   LatLonToRD methods:</span>
+0008 <span class="comment">%   xy - obtain x,y RD coordinates from lat, lon geographic coordinates</span>
+0009 <span class="comment">%   ll - obtain lat, lon geographic coordinates from x,y RD coordinates</span>
+0010 <span class="comment">%</span>
+0011 <span class="comment">%   see also: VMADCP, LatLonToProjection</span>
+0012     properties
+0013         description = <span class="string">'RD'</span>
+0014     <span class="keyword">end</span>
+0015     properties(Access = private, Constant)
+0016     X0      = 155000
+0017     Y0      = 463000
+0018     phi0    = 52.15517440
+0019     lam0    = 5.38720621
+0020     <span class="keyword">end</span>
+0021     methods
+0022         <a name="_sub0" href="#_subfunctions" class="code">function obj=LatLonToRD(varargin)</a>
+0023             obj=obj@<a href="LatLonToProjection.html" class="code" title="">LatLonToProjection</a>(varargin{:});
+0024         <span class="keyword">end</span>
+0025         <a name="_sub1" href="#_subfunctions" class="code">function [lat, lon]=ll(obj, x, y)</a>
+0026             Kp = [0,2,0,2,0,2,1,4,2,4,1];
+0027             Kq = [1,0,2,1,3,2,0,0,3,1,1];
+0028             Kpq = [3235.65389,-32.58297,-0.24750,-0.84978,-0.06550,-0.01709,-0.00738,0.00530,-0.00039,0.00033,-0.00012];
+0029 
+0030             Lp = [1,1,1,3,1,3,0,3,1,0,2,5];
+0031             Lq = [0,1,2,0,3,1,1,2,4,2,0,0];
+0032             Lpq = [5260.52916,105.94684,2.45656,-0.81885,0.05594,-0.05607,0.01199,-0.00256,0.00128,0.00022,-0.00022,0.00026];
+0033 
+0034             dX = 1E-5 * ( x - obj.X0 );
+0035             dY = 1E-5 * ( y - obj.Y0 );
+0036         
+0037         lat = 0;
+0038         lon = 0;
+0039 
+0040         <span class="keyword">for</span> k = 1:numel(Kpq)
+0041             lat = lat + ( Kpq(k) .* dX.^Kp(k) .* dY.^Kq(k) );
+0042         <span class="keyword">end</span>
+0043         lat = obj.phi0 + lat / 3600;
+0044 
+0045         <span class="keyword">for</span> l = 1:numel(Lpq)
+0046             lon = lon + ( Lpq(l) .* dX.^Lp(l) .* dY.^Lq(l) );
+0047         <span class="keyword">end</span>
+0048         lon = obj.lam0 + lon / 3600;
+0049 
+0050         <span class="keyword">end</span>
+0051 
+0052         <a name="_sub2" href="#_subfunctions" class="code">function [x, y]=xy( obj, lat, lon )</a>
+0053         
+0054         Rp = [0,1,2,0,1,3,1,0,2];
+0055         Rq = [1,1,1,3,0,1,3,2,3];
+0056         Rpq = [190094.945,-11832.228,-114.221,-32.391,-0.705,-2.340,-0.608,-0.008,0.148];
+0057 
+0058         Sp = [1,0,2,1,3,0,2,1,0,1];
+0059         Sq = [0,2,0,2,0,1,2,1,4,4];
+0060         Spq = [309056.544,3638.893,73.077,-157.984,59.788,0.433,-6.439,-0.032,0.092,-0.054];
+0061 
+0062         dPhi = 0.36 * ( lat - obj.phi0 );
+0063         dLam = 0.36 * ( lon - obj.lam0 );
+0064 
+0065         x = 0;
+0066         y = 0;
+0067 
+0068         <span class="keyword">for</span> r = 1:numel(Rpq)
+0069             x = x + ( Rpq(r) .* dPhi.^Rp(r) .* dLam.^Rq(r) ); 
+0070         <span class="keyword">end</span>
+0071         x = obj.X0 + x;
+0072 
+0073         <span class="keyword">for</span> s = 1:numel(Spq)
+0074             y = y + ( Spq(s) .* dPhi.^Sp(s) .* dLam.^Sq(s) );
+0075         <span class="keyword">end</span>
+0076         y = obj.Y0 + y;
+0077         <span class="keyword">end</span>
+0078     <span class="keyword">end</span>
+0079 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

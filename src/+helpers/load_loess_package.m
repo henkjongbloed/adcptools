@@ -1,8 +1,8 @@
 function tf = load_loess_package()
 % Load loess package
 %
-%   tf = helpers.load_loess_package() loads the nmea package if it was not 
-%   loaded yet. Returns whether the nmea package is available after the 
+%   tf = helpers.load_loess_package() loads the loess package if it was not 
+%   loaded yet. Returns whether the loess package is available after the 
 %   call to the function.
 
     % Case loess exists and runs
@@ -11,13 +11,14 @@ function tf = load_loess_package()
         return
     end
 
-    adcptools_path = fileparts(which('ADCP'));
-    loess_path = fullfile(adcptools_path, "loess");
+    %adcptools_path = helpers.adcptools_root;
+    loess_path = fullfile(helpers.adcptools_root, 'src', 'processing', 'loess'); 
 
 
     % If loess does not exist, add path
     if ~loess_exists
         addpath(loess_path);
+        cd(loess_path)
     end
 
     % if loess does not exist and run, and the compile script exist,

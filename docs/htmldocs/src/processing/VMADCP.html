@@ -1,0 +1,472 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of VMADCP</title>
+  <meta name="keywords" content="VMADCP">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="index.html">processing</a> &gt; VMADCP.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../index.html"><img alt="<" border="0" src="../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\processing&nbsp;<img alt=">" border="0" src="../../right.png"></a></td></tr></table>-->
+
+<h1>VMADCP
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="ADCP.html" class="code" title="">ADCP</a>	</li><li><a href="ADCPVerticalPositionFromWaterLevel.html" class="code" title="">ADCPVerticalPositionFromWaterLevel</a>	</li><li><a href="ConstantWaterLevel.html" class="code" title="">ConstantWaterLevel</a>	</li><li><a href="EnsembleFilter.html" class="code" title="">EnsembleFilter</a>	</li><li><a href="ShipVelocityFromBT.html" class="code" title="">ShipVelocityFromBT</a>	</li><li><a href="ShipVelocityFromGPS.html" class="code" title="">ShipVelocityFromGPS</a>	</li><li><a href="ShipVelocityProvider.html" class="code" title="">ShipVelocityProvider</a>	</li><li><a href="SideLobeFilter.html" class="code" title="">SideLobeFilter</a>	</li><li><a href="VMADCP.html" class="code" title="">VMADCP</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="HorizontalPositionFromBottomTracking.html" class="code" title="">HorizontalPositionFromBottomTracking</a>	</li><li><a href="VMADCP.html" class="code" title="">VMADCP</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function obj = VMADCP(varargin)</a></li><li><a href="#_sub2" class="code">function val = get.slant_range_to_bed(obj)</a></li><li><a href="#_sub3" class="code">function val = get.bt_vertical_range(obj)</a></li><li><a href="#_sub4" class="code">function out = ne(a,b)</a></li><li><a href="#_sub5" class="code">function out = eq(a,b)</a></li><li><a href="#_sub6" class="code">function plot_orientations(obj)</a></li><li><a href="#_sub7" class="code">function varargout = velocity(obj, varargin)</a></li><li><a href="#_sub8" class="code">function varargout = xform(obj, varargin)</a></li><li><a href="#_sub9" class="code">function varargout = depth_cell_offset(obj, varargin)</a></li><li><a href="#_sub10" class="code">function varargout=water_velocity(obj,varargin)</a></li><li><a href="#_sub11" class="code">function varargout = btvel(obj, varargin)</a></li><li><a href="#_sub12" class="code">function varargout=bed_offset(obj,varargin)</a></li><li><a href="#_sub13" class="code">function varargout=bed_position(obj)</a></li><li><a href="#_sub14" class="code">function varargout=ship_velocity(obj,varargin)</a></li><li><a href="#_sub15" class="code">function handle_track=plot_track(obj,varargin)</a></li><li><a href="#_sub16" class="code">function [handle_scat, handle_cbar]=plot_bed_position(obj,varargin)</a></li><li><a href="#_sub17" class="code">function plot_backscatter(obj)</a></li><li><a href="#_sub18" class="code">function plot_track_velocity(obj)</a></li><li><a href="#_sub19" class="code">function plot_all(obj)</a></li><li><a href="#_sub20" class="code">function add_bed_and_surface(obj,hf,av_beams)</a></li><li><a href="#_sub21" class="code">function plot_velocity(obj,vel)</a></li><li><a href="#_sub22" class="code">function plot_filters(obj, varargin)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="VMADCP.html" class="code" title="">VMADCP</a> &lt; <a href="ADCP.html" class="code" title="">ADCP</a> &amp;<span class="keyword">...</span><span class="comment"> </span>
+0002     matlab.mixin.Heterogeneous
+0003 <span class="comment">% Vessel mounted ADCP wrapper class for adcp structures read with readADCP</span>
+0004 <span class="comment">%</span>
+0005 <span class="comment">%   obj=VMADCP() Constructs default object</span>
+0006 <span class="comment">%</span>
+0007 <span class="comment">%   obj=VMADCP(...) You can pass different objects to the class on</span>
+0008 <span class="comment">%   initialization. Depending on the class of the object it will be</span>
+0009 <span class="comment">%   assigned to a property. On top of those recognized by the ADCP</span>
+0010 <span class="comment">%   superclass, VMADCP also add support for:</span>
+0011 <span class="comment">%   - ShipVelocityProvider to the shipvel_provider property</span>
+0012 <span class="comment">%</span>
+0013 <span class="comment">%</span>
+0014 <span class="comment">%   VMADCP properties (see also inherited properties of ADCP):</span>
+0015 <span class="comment">%   shipvel_provider - configure how to obtain ship velocity</span>
+0016 <span class="comment">%</span>
+0017 <span class="comment">%   VMADCP read-only properties:</span>
+0018 <span class="comment">%</span>
+0019 <span class="comment">%   *Data positioning*</span>
+0020 <span class="comment">%   bt_vertical_range - vertical range to observed bed</span>
+0021 <span class="comment">%   slant_range_to_bed - slant range to observed bed</span>
+0022 <span class="comment">%</span>
+0023 <span class="comment">%   VMADCP methods</span>
+0024 <span class="comment">%   bed_offset - xyz offset to the bed</span>
+0025 <span class="comment">%   bed_position - xyz positions of the bed</span>
+0026 <span class="comment">%   water_velocity - get velocity profile data corrected for ship motions</span>
+0027 <span class="comment">%   btvel - ship velocity detected with  bottom tracking</span>
+0028 <span class="comment">%   plot_bed_position - plot position of detected bed</span>
+0029 <span class="comment">%</span>
+0030 <span class="comment">% see also: ADCP</span>
+0031 
+0032     properties
+0033     <span class="comment">% VMADCP/shipvel_provider</span>
+0034     <span class="comment">%</span>
+0035     <span class="comment">%   Allows to set how ship velocity is estimated. This is a vector with</span>
+0036     <span class="comment">%   ship velocity providers. If ship velocity cannot be obtained from</span>
+0037     <span class="comment">%   the first provider, is obtained from the second, and so forth. The</span>
+0038     <span class="comment">%   order of the objects in the vector sets the order of preference.</span>
+0039     <span class="comment">%   Objects are of class ShipVelocityProvider.</span>
+0040     <span class="comment">%   Default is [ShipVelocityFromBT; ShipVelocityFromGPS]</span>
+0041     <span class="comment">%</span>
+0042     <span class="comment">%   see also: VMADCP, LatLonProvider</span>
+0043         shipvel_provider (:,1) <a href="ShipVelocityProvider.html" class="code" title="">ShipVelocityProvider</a>
+0044 
+0045     <span class="comment">% VMADCP/depth_transducer</span>
+0046     <span class="comment">%</span>
+0047     <span class="comment">%   Sets the depth of the transducer below the water surface. The value</span>
+0048     <span class="comment">%   is always a scalar, non-negative value. The default is 0.</span>
+0049     <span class="comment">%</span>
+0050     <span class="comment">%   see also: VMADCP</span>
+0051         depth_transducer (1,1) double {mustBeFinite, mustBeReal,<span class="keyword">...</span>
+0052             mustBeNonnegative} = 0
+0053     <span class="keyword">end</span>
+0054     properties(Dependent, SetAccess=private)
+0055         <span class="comment">% VMADCP/bt_vertical_range read only property.</span>
+0056         <span class="comment">%</span>
+0057         <span class="comment">% vertical range to the bed detected with bottom tracking.</span>
+0058         <span class="comment">%</span>
+0059         <span class="comment">% see also: VMADCP</span>
+0060         bt_vertical_range
+0061         
+0062         <span class="comment">% VMADCP/slant_range_to_bed</span>
+0063         <span class="comment">%</span>
+0064         <span class="comment">% slant range (i.e. along the acoustic beam) to the bed</span>
+0065         <span class="comment">%</span>
+0066         <span class="comment">% see also: VMADCP</span>
+0067         slant_range_to_bed
+0068 
+0069     <span class="keyword">end</span>
+0070     
+0071     methods
+0072         <a name="_sub0" href="#_subfunctions" class="code">function obj = VMADCP(varargin)</a>
+0073             obj = obj@<a href="ADCP.html" class="code" title="">ADCP</a>(varargin{:})
+0074             obj.water_level_object=<a href="ConstantWaterLevel.html" class="code" title="">ConstantWaterLevel</a>(0);
+0075             obj.vertical_position_provider=<a href="ADCPVerticalPositionFromWaterLevel.html" class="code" title="">ADCPVerticalPositionFromWaterLevel</a>();
+0076             obj.shipvel_provider=[<a href="ShipVelocityFromBT.html" class="code" title="">ShipVelocityFromBT</a>; <a href="ShipVelocityFromGPS.html" class="code" title="">ShipVelocityFromGPS</a>];
+0077             <span class="keyword">if</span> numel(obj.filters)==1 &amp;&amp; isa(obj.filters,<span class="string">'Filter'</span>)
+0078                 obj.filters=<a href="SideLobeFilter.html" class="code" title="">SideLobeFilter</a>;
+0079             <span class="keyword">end</span>
+0080             <span class="keyword">for</span> ca=1:nargin
+0081                 <span class="keyword">if</span> isa(varargin{ca},<span class="string">'ShipVelocityProvider'</span>)
+0082                     obj.shipvel_provider=varargin{ca};
+0083                 <span class="keyword">end</span>
+0084             <span class="keyword">end</span>
+0085         <span class="keyword">end</span>
+0086 
+0087         <a name="_sub1" href="#_subfunctions" class="code">function val = get.slant_range_to_bed(obj)</a>
+0088             tm = obj.xform(CoordinateSystem.Instrument, CoordinateSystem.Earth);
+0089             tm(:,:,:,4) = [];
+0090             tm(:,:,4,:) = [];
+0091             beam_m = obj.instrument_matrix_provider.beam_orientation_matrix(obj);
+0092             tm = helpers.matmult(beam_m,tm,3,4);
+0093             tm(:,:,:,1:2)=[];
+0094             val = -obj.bt_vertical_range ./ tm;
+0095         <span class="keyword">end</span>
+0096 
+0097         <a name="_sub2" href="#_subfunctions" class="code">function val = get.bt_vertical_range(obj)</a>
+0098             val = obj.get_bt_vertical_range;
+0099         <span class="keyword">end</span>
+0100     <span class="keyword">end</span>
+0101 
+0102     methods(Sealed)
+0103         <a name="_sub3" href="#_subfunctions" class="code">function out = ne(a,b)</a>
+0104             out = <a href="#_sub4" class="code" title="subfunction out = ne(a,b)">ne</a>@<a href="ADCP.html" class="code" title="">ADCP</a>(a,b);
+0105         <span class="keyword">end</span>
+0106         <a name="_sub4" href="#_subfunctions" class="code">function out = eq(a,b)</a>
+0107             out = <a href="#_sub5" class="code" title="subfunction out = eq(a,b)">eq</a>@<a href="ADCP.html" class="code" title="">ADCP</a>(a,b);
+0108         <span class="keyword">end</span>
+0109         <a name="_sub5" href="#_subfunctions" class="code">function plot_orientations(obj)</a>
+0110             obj.plot_orientations@<a href="ADCP.html" class="code" title="">ADCP</a>;
+0111         <span class="keyword">end</span>
+0112         <a name="_sub6" href="#_subfunctions" class="code">function varargout = velocity(obj, varargin)</a>
+0113             varargout = cell(1,min(nargout,numel(obj)));
+0114             [varargout{:}] = obj.velocity@<a href="ADCP.html" class="code" title="">ADCP</a>(varargin{:}); 
+0115         <span class="keyword">end</span>
+0116         <a name="_sub7" href="#_subfunctions" class="code">function varargout = xform(obj, varargin)</a>
+0117             varargout = cell(1,min(nargout,numel(obj)));
+0118             [varargout{:}] = obj.xform@<a href="ADCP.html" class="code" title="">ADCP</a>(varargin{:}); 
+0119         <span class="keyword">end</span>
+0120         <a name="_sub8" href="#_subfunctions" class="code">function varargout = depth_cell_offset(obj, varargin)</a>
+0121             varargout = cell(1,min(nargout,numel(obj)));
+0122             [varargout{:}] = obj.depth_cell_offset@<a href="ADCP.html" class="code" title="">ADCP</a>(varargin{:}); 
+0123         <span class="keyword">end</span>        
+0124         <a name="_sub9" href="#_subfunctions" class="code">function varargout=water_velocity(obj,varargin)</a>
+0125         <span class="comment">% VMADCP/water_velocity returns corrected water velocity</span>
+0126         <span class="comment">%</span>
+0127         <span class="comment">%   vel=water_velocity(obj) returns the velocity corrected for ship</span>
+0128         <span class="comment">%   motions in coordinate system specified by obj.coordinate_system</span>
+0129         <span class="comment">%</span>
+0130         <span class="comment">%   vel=water_velocity(obj,dst) allows to specify a destination</span>
+0131         <span class="comment">%   coordinate system</span>
+0132         <span class="comment">%</span>
+0133         <span class="comment">% see also: VMADCP</span>
+0134             <span class="keyword">if</span> ~isscalar(obj)
+0135                 varargout = obj.run_method_single(nargout,<span class="keyword">...</span>
+0136                     <span class="string">'water_velocity'</span>,varargin{:});
+0137                 <span class="keyword">return</span>
+0138             <span class="keyword">end</span>
+0139             <span class="keyword">if</span> nargin &lt; 2
+0140                 varargin{1} = obj.coordinate_system;
+0141             <span class="keyword">end</span>
+0142             varargout{1} = obj.velocity(varargin{1}) +<span class="keyword">...</span>
+0143                 obj.ship_velocity(varargin{1});
+0144         <span class="keyword">end</span>
+0145 
+0146         <a name="_sub10" href="#_subfunctions" class="code">function varargout = btvel(obj, varargin)</a>
+0147         <span class="comment">% VMADCP/btvel returns the bottom tracking based ship velocity</span>
+0148         <span class="comment">%</span>
+0149         <span class="comment">%   btvel=btvel(obj) return the ship velocity as determined with</span>
+0150         <span class="comment">%   the bottom tracking in m/s in the coordinate system specified</span>
+0151         <span class="comment">%   in obj.coordinate_system.</span>
+0152         <span class="comment">%</span>
+0153         <span class="comment">%   btvel=btvel(obj,dst) allows to specify the destination</span>
+0154         <span class="comment">%   coordinate system</span>
+0155         <span class="comment">%</span>
+0156         <span class="comment">% see also: VMADCP</span>
+0157             <span class="keyword">if</span> ~isscalar(obj)
+0158                 varargout = obj.run_method_single(nargout,<span class="keyword">...</span>
+0159                     <span class="string">'btvel'</span>,varargin{:});
+0160                 <span class="keyword">return</span>
+0161             <span class="keyword">end</span>
+0162             <span class="keyword">if</span> nargin &lt; 2
+0163                 varargin{1} = obj.coordinate_system;
+0164             <span class="keyword">end</span>
+0165             varargout{1} = obj.get_btvel(varargin{:});
+0166         <span class="keyword">end</span>
+0167 
+0168         <a name="_sub11" href="#_subfunctions" class="code">function varargout=bed_offset(obj,varargin)</a>
+0169             <span class="comment">% Get the offset from the ADCP to the observed bed in m</span>
+0170             <span class="comment">%</span>
+0171             <span class="comment">%   pos = bed_offset(obj) returns the x,y and z components of the vector</span>
+0172             <span class="comment">%   pointing from the ADCP to the detected bed.</span>
+0173             <span class="comment">%</span>
+0174             <span class="comment">%   pos = bed_offset(obj, dst) allows to additionaly specify the coordinate</span>
+0175             <span class="comment">%   system to get the offsets in as a CoordinateSystem object.</span>
+0176             <span class="comment">%</span>
+0177             <span class="comment">%   see also: VMADCP, CoordinateSystem, slant_range_to_bed, bed_position</span>
+0178             <span class="keyword">if</span> ~isscalar(obj)
+0179                 varargout = obj.run_method_single(nargout,<span class="keyword">...</span>
+0180                     <span class="string">'bed_offset'</span>, varargin{:});
+0181                 <span class="keyword">return</span>
+0182             <span class="keyword">end</span>
+0183             <span class="keyword">if</span> nargin &lt; 2 
+0184                 varargin{1}=CoordinateSystem.Earth;
+0185             <span class="keyword">end</span>
+0186             tm = obj.xform(CoordinateSystem.Instrument,<span class="keyword">...</span>
+0187                 varargin{1}, <span class="string">'Geometry'</span>, true);
+0188             imp = obj.instrument_matrix_provider;
+0189             beam_m = imp.beam_orientation_matrix(obj);
+0190             tm(:,:,:,4)=[];
+0191             tm(:,:,4,:)=[];
+0192             tm = helpers.matmult(beam_m,tm);
+0193             pos=tm.*obj.slant_range_to_bed;
+0194             varargout{1} = pos;
+0195         <span class="keyword">end</span>
+0196 
+0197         <a name="_sub12" href="#_subfunctions" class="code">function varargout=bed_position(obj)</a>
+0198         <span class="comment">% Position of the bed in geographic coordinates</span>
+0199         <span class="comment">%</span>
+0200         <span class="comment">%   pos = bed_position(obj) returns the x,y and z coordinates of the bed as</span>
+0201         <span class="comment">%   detected by the bottom tracking of the ADCP.</span>
+0202         <span class="comment">%</span>
+0203         <span class="comment">% see also: VMADCP, bed_offset</span>
+0204             <span class="keyword">if</span> ~isscalar(obj)
+0205                 varargout = obj.run_method_single(nargout,<span class="string">'bed_position'</span>);
+0206                 <span class="keyword">return</span>
+0207             <span class="keyword">end</span>
+0208             pos = obj.bed_offset(CoordinateSystem.Earth);
+0209             pos(:,:,:,1) = pos(:,:,:,1) + <span class="keyword">...</span>
+0210                 repmat(obj.horizontal_position(1, :), [1, 1, 4]);
+0211             pos(:,:,:,2) = pos(:,:,:,2) + <span class="keyword">...</span>
+0212                 repmat(obj.horizontal_position(2, :), [1, 1, 4]);
+0213             pos(:,:,:,3) = pos(:,:,:,3) + <span class="keyword">...</span>
+0214                 permute(obj.vertical_position, [3, 2, 4, 1]);
+0215             varargout{1} = pos;
+0216         <span class="keyword">end</span>
+0217 
+0218         <a name="_sub13" href="#_subfunctions" class="code">function varargout=ship_velocity(obj,varargin)</a>
+0219             <span class="keyword">if</span> ~isscalar(obj)
+0220                 varargout = obj.run_method_single(nargout,<span class="string">'ship_velocity'</span>,<span class="keyword">...</span>
+0221                     varargin{:});
+0222                 <span class="keyword">return</span>
+0223             <span class="keyword">end</span>
+0224             varargout{1} = <span class="keyword">...</span>
+0225                 obj.shipvel_provider.ship_velocity(obj,varargin{:});
+0226         <span class="keyword">end</span>
+0227  
+0228         <a name="_sub14" href="#_subfunctions" class="code">function handle_track=plot_track(obj,varargin)</a>
+0229             <span class="comment">% plot the track sailed by the vessel</span>
+0230             <span class="comment">%</span>
+0231             <span class="comment">%   plot_track(obj) plots the track sailed by the vessel</span>
+0232             <span class="comment">%</span>
+0233             <span class="comment">%   plot_track(obj, ...) pass additional parameters to the plot function</span>
+0234             <span class="comment">%</span>
+0235             <span class="comment">%   handle_track = plot_track(...) returns the handle to plot object</span>
+0236             <span class="comment">%</span>
+0237             <span class="comment">%   see also: VMADCP, plot, plot_all</span>
+0238             <span class="keyword">for</span> cin=1:numel(varargin)
+0239                 <span class="keyword">if</span> isa(varargin{cin},<span class="string">'matlab.graphics.axis.Axes'</span>)
+0240                     ca=varargin{cin};
+0241                     varargin(cin)=[];
+0242                     <span class="keyword">break</span>
+0243                 <span class="keyword">end</span>
+0244             <span class="keyword">end</span>
+0245             <span class="keyword">if</span> ~exist(<span class="string">'ca'</span>,<span class="string">'var'</span>)
+0246                 ca=gca;
+0247             <span class="keyword">end</span>
+0248             <span class="keyword">if</span> ~isscalar(obj)
+0249                 hold_stat = get(gca,<span class="string">'NextPlot'</span>);
+0250                 isef = cellfun(@(x) isa(x,<span class="string">'EnsebleFilter'</span>),varargin);
+0251                 <span class="keyword">if</span> any(isef)
+0252                     warning(<span class="string">'Ignoring EnsembleFilter input when plotting an array'</span>)
+0253                     varargin(isef)=[];
+0254                 <span class="keyword">end</span>
+0255                 <span class="keyword">for</span> co = 1:numel(obj)
+0256                     obj(co).plot_track(ca,varargin{:})
+0257                 <span class="keyword">end</span>
+0258                 set(gca,<span class="string">'NextPlot'</span>, hold_stat)
+0259                 legend
+0260                 <span class="keyword">return</span>
+0261             <span class="keyword">end</span>
+0262 
+0263             arg_used=false(size(varargin));
+0264             ensfilt=<a href="EnsembleFilter.html" class="code" title="">EnsembleFilter</a>(obj);
+0265             <span class="keyword">for</span> cin=1:numel(varargin)
+0266                 <span class="keyword">if</span> isa(varargin{cin},<span class="string">'EnsembleFilter'</span>)
+0267                     ensfilt=varargin{cin};
+0268                     arg_used(cin)=true;
+0269                 <span class="keyword">end</span>
+0270             <span class="keyword">end</span>
+0271             varargin(arg_used) = [];
+0272             ht = nan(numel(ensfilt), 1);
+0273             hold_stat = get(ca, <span class="string">'NextPlot'</span>);
+0274             hold on
+0275             leg = obj.description;
+0276             trk = <span class="string">''</span>;
+0277             <span class="keyword">for</span> ce = 1 : numel(ensfilt)
+0278                 filt =~ ensfilt(ce).all_cells_bad(obj);
+0279                 <span class="keyword">if</span> numel(ensfilt) &gt; 1
+0280                     trk = [<span class="string">' track '</span>, num2str(ce)];
+0281                 <span class="keyword">end</span>
+0282                 ht(ce) = plot(ca,<span class="keyword">...</span>
+0283                     obj.horizontal_position(1,filt),<span class="keyword">...</span>
+0284                     obj.horizontal_position(2,filt),<span class="keyword">...</span>
+0285                     varargin{:},<span class="string">'DisplayName'</span>,leg + trk);
+0286             <span class="keyword">end</span>
+0287             <span class="keyword">if</span> numel(ensfilt) &gt; 1
+0288                 legend
+0289             <span class="keyword">end</span>
+0290             set(gca,<span class="string">'NextPlot'</span>,hold_stat)
+0291             <span class="comment">% axis equal</span>
+0292             xlabel(ca,<span class="keyword">...</span>
+0293                 [obj.horizontal_position_provider.description, <span class="string">' x (m)'</span>]);
+0294             ylabel(ca,<span class="keyword">...</span>
+0295                 [obj.horizontal_position_provider.description, <span class="string">' y (m)'</span>]);
+0296             <span class="keyword">if</span> nargout &gt; 0
+0297                 handle_track = ht;
+0298             <span class="keyword">end</span>
+0299         <span class="keyword">end</span>
+0300 
+0301         <a name="_sub15" href="#_subfunctions" class="code">function [handle_scat, handle_cbar]=plot_bed_position(obj,varargin)</a>
+0302             pos = obj.cat_property(<span class="string">'bed_position'</span>);
+0303             pos = reshape(pos,[], 3);
+0304             hs=scatter3(pos(:,1),pos(:,2),pos(:,3),10,pos(:,3),<span class="string">'filled'</span>,varargin{:});
+0305             set(gca,<span class="string">'DataAspectRatio'</span>,[1 1 .2])
+0306             view(0,90)
+0307             xlabel([obj(1).horizontal_position_provider.description,<span class="string">' x (m)'</span>]);
+0308             ylabel([obj(1).horizontal_position_provider.description,<span class="string">' y (m)'</span>]);
+0309             zlabel(<span class="string">'z (m)'</span>);
+0310             hc=colorbar;
+0311             ylabel(hc,<span class="string">'Bed elevation (m)'</span>)
+0312             <span class="keyword">if</span> nargout &gt; 0
+0313                 handle_scat=hs;
+0314             <span class="keyword">end</span>
+0315             <span class="keyword">if</span> nargout &gt; 1
+0316                 handle_cbar=hc;
+0317             <span class="keyword">end</span>
+0318         <span class="keyword">end</span>
+0319 
+0320         <a name="_sub16" href="#_subfunctions" class="code">function plot_backscatter(obj)</a>
+0321             hf=<a href="#_sub17" class="code" title="subfunction plot_backscatter(obj)">plot_backscatter</a>@<a href="ADCP.html" class="code" title="">ADCP</a>(obj);
+0322             <a href="#_sub20" class="code" title="subfunction add_bed_and_surface(obj,hf,av_beams)">add_bed_and_surface</a>(obj,hf,false)
+0323         <span class="keyword">end</span>
+0324 
+0325         <a name="_sub17" href="#_subfunctions" class="code">function plot_track_velocity(obj)</a>
+0326             vel = obj.cat_property(<span class="string">'water_velocity'</span>, CoordinateSystem.Earth);
+0327             vel = mean(vel,1,&quot;omitnan&quot;);
+0328             ph = [obj.horizontal_position];
+0329             hold_stat = get(gcf,<span class="string">'NextPlot'</span>);
+0330             plot(ph(1,:), ph(2,:),<span class="string">'Color'</span>,[.2 .2 .2])
+0331             axis equal
+0332             hold on
+0333             xlabel([obj(1).horizontal_position_provider.description,<span class="string">' x (m)'</span>]);
+0334             ylabel([obj(1).horizontal_position_provider.description,<span class="string">' y (m)'</span>]);
+0335             xl = get(gca,<span class="string">'xlim'</span>);
+0336             yl = get(gca,<span class="string">'ylim'</span>);
+0337             xpos = xl(1) + diff(xl) / 10;
+0338             ypos = yl(1) + diff(yl) / 10;
+0339             text(xpos, ypos,<span class="string">'1  m/s'</span>,<span class="string">'HorizontalAlignment'</span>,<span class="string">'left'</span>,<span class="keyword">...</span>
+0340                 VerticalAlignment=<span class="string">'top'</span>,BackgroundColor=<span class="string">'w'</span>)
+0341             hq=quiver([ph(1,:) xpos],<span class="keyword">...</span>
+0342                 [ph(2,:) ypos], [vel(1,:,1) 1], [vel(1,:,2) 0]);
+0343             set(gcf,<span class="string">'NextPlot'</span>,hold_stat)
+0344         <span class="keyword">end</span>
+0345 
+0346         <a name="_sub18" href="#_subfunctions" class="code">function plot_all(obj)</a>
+0347             <a href="#_sub19" class="code" title="subfunction plot_all(obj)">plot_all</a>@<a href="ADCP.html" class="code" title="">ADCP</a>(obj)
+0348             figure
+0349             obj.plot_track
+0350             figure
+0351             obj.plot_bed_position
+0352         <span class="keyword">end</span>
+0353 
+0354         <a name="_sub19" href="#_subfunctions" class="code">function add_bed_and_surface(obj,hf,av_beams)</a>
+0355             no = numel(obj);
+0356             <span class="keyword">if</span> nargin&lt;2
+0357                 hf=gcf;
+0358             <span class="keyword">end</span>
+0359             <span class="keyword">if</span> nargin &lt; 3
+0360                 av_beams=true;
+0361             <span class="keyword">end</span>
+0362             bed_pos = cell(size(obj));
+0363             [bed_pos{:}] = obj.bed_position;
+0364             bed_pos=cellfun(@(x) squeeze(x(:,:,:,3)), bed_pos, <span class="keyword">...</span>
+0365                 <span class="string">'UniformOutput'</span>, false);
+0366             <span class="keyword">if</span> av_beams
+0367                 bed_pos = cellfun(@(x) repmat(mean(x,2,<span class="string">'omitnan'</span>),<span class="keyword">...</span>
+0368                     1,size(x,2)), bed_pos, <span class="string">'UniformOutput'</span>,false);
+0369             <span class="keyword">end</span>
+0370             c=get(hf,<span class="string">'Children'</span>);
+0371             <span class="keyword">if</span> no&gt;1
+0372                 assert(isa(c, <span class="string">'matlab.graphics.layout.TiledChartLayout'</span>),<span class="keyword">...</span>
+0373                     [<span class="string">'Can only add bed and surface for object arrays'</span>,<span class="keyword">...</span>
+0374                     <span class="string">' when figure containes tiled layour.'</span>]);
+0375                 assert(c.GridSize(2) == no, [<span class="string">'For object arrays, '</span>,<span class="keyword">...</span>
+0376                     <span class="string">'grid size of tiled layout should have as many '</span>,<span class="keyword">...</span>
+0377                     <span class="string">'columns as number of objects.'</span>])
+0378             <span class="keyword">end</span>
+0379             <span class="keyword">if</span> isa(c, <span class="string">'matlab.graphics.layout.TiledChartLayout'</span>)
+0380                 c = c.Children;
+0381             <span class="keyword">end</span>
+0382             cb = size(bed_pos{1},2);
+0383             co = no + 1;
+0384             <span class="keyword">for</span> cg=c'
+0385                 <span class="keyword">if</span> isa(cg,<span class="string">'matlab.graphics.axis.Axes'</span>)
+0386                     co = co - 1;
+0387                     <span class="keyword">if</span> co &lt; 1
+0388                         co = no;
+0389                         cb = cb - 1;
+0390                         <span class="keyword">if</span> cb &lt; 1
+0391                             <span class="keyword">break</span>
+0392                         <span class="keyword">end</span>
+0393                     <span class="keyword">end</span>
+0394                     set(cg,<span class="string">'NextPlot'</span>,<span class="string">'add'</span>)
+0395                     plot(cg, obj(co).time, bed_pos{co}(:,cb),<span class="keyword">...</span>
+0396                         <span class="string">'k'</span>,<span class="string">'Linewidth'</span>,2)
+0397                     plot(cg, obj(co).time, obj(co).water_level,<span class="keyword">...</span>
+0398                         <span class="string">'b'</span>,<span class="string">'Linewidth'</span>,2)
+0399                     set(cg, <span class="string">'ylim'</span>,<span class="keyword">...</span>
+0400                         [min(bed_pos{co}(:)) max(obj(co).water_level)])
+0401                 <span class="keyword">end</span>
+0402             <span class="keyword">end</span>
+0403         <span class="keyword">end</span>
+0404 
+0405         <a name="_sub20" href="#_subfunctions" class="code">function plot_velocity(obj,vel)</a>
+0406             <span class="keyword">if</span> nargin &lt; 2
+0407                 vel = cell(1,numel(obj));
+0408                 [vel{:}]=obj.water_velocity(CoordinateSystem.Earth);
+0409             <span class="keyword">end</span>
+0410             hf=<a href="#_sub21" class="code" title="subfunction plot_velocity(obj,vel)">plot_velocity</a>@<a href="ADCP.html" class="code" title="">ADCP</a>(obj,vel);
+0411             <a href="#_sub20" class="code" title="subfunction add_bed_and_surface(obj,hf,av_beams)">add_bed_and_surface</a>(obj,hf)
+0412         <span class="keyword">end</span>
+0413 
+0414         <a name="_sub21" href="#_subfunctions" class="code">function plot_filters(obj, varargin)</a>
+0415             <a href="#_sub22" class="code" title="subfunction plot_filters(obj, varargin)">plot_filters</a>@<a href="ADCP.html" class="code" title="">ADCP</a>(obj, varargin{:})
+0416         <span class="keyword">end</span>
+0417     <span class="keyword">end</span>
+0418     methods(Access = protected, Abstract)
+0419         val = get_bt_vertical_range(obj)
+0420         val = get_btvel(obj, dst)
+0421         val = get_velocity(obj,dst)
+0422     <span class="keyword">end</span>
+0423 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

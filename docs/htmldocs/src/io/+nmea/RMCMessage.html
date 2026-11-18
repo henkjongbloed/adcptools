@@ -1,0 +1,73 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of RMCMessage</title>
+  <meta name="keywords" content="RMCMessage">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="../index.html">io</a> &gt; <a href="index.html">+nmea</a> &gt; RMCMessage.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../../index.html"><img alt="<" border="0" src="../../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\io\+nmea&nbsp;<img alt=">" border="0" src="../../../right.png"></a></td></tr></table>-->
+
+<h1>RMCMessage
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../../matlabicon.gif)">
+<li><a href="RMCMessage.html" class="code" title="">RMCMessage</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../../../matlabicon.gif)">
+<li><a href="RMCMessage.html" class="code" title="">RMCMessage</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<ul style="list-style-image:url(../../../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function obj = RMCMessage()</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="RMCMessage.html" class="code" title="">RMCMessage</a> &lt; nmea.Message
+0002     methods
+0003         <a name="_sub0" href="#_subfunctions" class="code">function obj = RMCMessage()</a>
+0004             obj.msg_id_pattern = <span class="string">'RMC'</span>;
+0005             obj.name = obj.msg_id_pattern;
+0006             cp = nmea.Field.common_patterns;
+0007             obj.fields = [
+0008                 nmea.UTCField;
+0009                 nmea.Field(<span class="string">'status'</span>,&quot;<span class="comment">%1c&quot;,cp.status);</span>
+0010                 nmea.LatitudeField;
+0011                 nmea.LongitudeField;
+0012                 nmea.Field(<span class="string">'ground_speed'</span>,&quot;<span class="comment">%f32&quot;, cp.float);</span>
+0013                 nmea.Field(<span class="string">'track_made_good'</span>,&quot;<span class="comment">%f32&quot;, cp.float);</span>
+0014                 nmea.Field(<span class="string">'date'</span>, [&quot;<span class="comment">%2f32&quot;, &quot;%2f32&quot;, &quot;%2f32&quot;],...</span>
+0015                     cp.ndgt(6),<span class="keyword">...</span>
+0016                     @(x) [x{:}]);
+0017                 nmea.Field(<span class="string">'magnetic_variation'</span>, [&quot;<span class="comment">%f32&quot;, &quot;%1s&quot;],...</span>
+0018                     [cp.float,<span class="string">',[EW]?'</span>],<span class="keyword">...</span>
+0019                     @(x) (strcmp(x{2},<span class="string">'W'</span>)*2-1).*x{1});
+0020                 nmea.Field(<span class="string">'mode'</span>,&quot;<span class="comment">%1c&quot;,'[ADEMSN]?');</span>
+0021             ];
+0022         <span class="keyword">end</span>
+0023     <span class="keyword">end</span>
+0024 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

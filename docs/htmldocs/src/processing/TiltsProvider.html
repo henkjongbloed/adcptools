@@ -1,0 +1,121 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of TiltsProvider</title>
+  <meta name="keywords" content="TiltsProvider">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="index.html">processing</a> &gt; TiltsProvider.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../index.html"><img alt="<" border="0" src="../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\processing&nbsp;<img alt=">" border="0" src="../../right.png"></a></td></tr></table>-->
+
+<h1>TiltsProvider
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="TiltsProvider.html" class="code" title="">TiltsProvider</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="ADCP.html" class="code" title="">ADCP</a>	</li><li><a href="TiltsProvider.html" class="code" title="">TiltsProvider</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function val=has_data(obj,adcp)</a></li><li><a href="#_sub2" class="code">function val=pitch(obj,adcp)</a></li><li><a href="#_sub3" class="code">function val=roll(obj,adcp)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="TiltsProvider.html" class="code" title="">TiltsProvider</a> &lt; matlab.mixin.Heterogeneous &amp; handle
+0002 <span class="comment">% Defines interface for classes providing header data</span>
+0003 <span class="comment">%</span>
+0004 <span class="comment">%   HeadingProvider methods:</span>
+0005 <span class="comment">%   has_data - return whether heading data are available</span>
+0006 <span class="comment">%   pitch - return the pitch data</span>
+0007 <span class="comment">%   roll - return the roll data</span>
+0008 <span class="comment">%</span>
+0009 <span class="comment">%   This class allows mixing subclasses in an array. This allows to define</span>
+0010 <span class="comment">%   a priority of which source of heading is preferred. The first to</span>
+0011 <span class="comment">%   provide data is used.</span>
+0012 <span class="comment">%</span>
+0013 <span class="comment">%   Subclasses must implement the get_has_data and the get_heading methods.</span>
+0014 <span class="comment">%</span>
+0015 <span class="comment">%   see also: TiltsProviderInternal</span>
+0016 
+0017     methods (Sealed)
+0018         <a name="_sub0" href="#_subfunctions" class="code">function val=has_data(obj,adcp)</a>
+0019     <span class="comment">% return whether pitch and roll data are available</span>
+0020     <span class="comment">%</span>
+0021     <span class="comment">%   val=has_data(obj,adcp) returns a logical array with the same size</span>
+0022     <span class="comment">%       as obj which is true if corresponding object can return heading</span>
+0023     <span class="comment">%       data. adcp must be a scalar ADCP object</span>
+0024     <span class="comment">%</span>
+0025     <span class="comment">%   see also: HeadingProvider</span>
+0026             <span class="keyword">if</span> isscalar(obj)
+0027                 val=obj.get_has_data(adcp);
+0028             <span class="keyword">else</span>
+0029                 val=false(size(obj));
+0030                 <span class="keyword">for</span> cel=1:numel(obj)
+0031                     val(cel)=obj(cel).get_has_data(adcp);
+0032                 <span class="keyword">end</span>
+0033             <span class="keyword">end</span>
+0034         <span class="keyword">end</span>
+0035        
+0036         <a name="_sub1" href="#_subfunctions" class="code">function val=pitch(obj,adcp)</a>
+0037     <span class="comment">% returns the pitch from the adcp object</span>
+0038     <span class="comment">%</span>
+0039     <span class="comment">%   val=heading(obj,adcp) return the pitch from the provider in the</span>
+0040     <span class="comment">%       TiltsProvider array obj. The first object that can provide</span>
+0041     <span class="comment">%       pitch data will be used.</span>
+0042     <span class="comment">%</span>
+0043     <span class="comment">% see also: TiltsProvider, ADCP</span>
+0044             <span class="keyword">if</span> isscalar(obj)
+0045                 val=obj.get_pitch(adcp);
+0046             <span class="keyword">else</span>
+0047                 idx=find(obj.has_data(adcp),1,&quot;first&quot;);
+0048                 val=obj(idx).get_pitch(adcp);
+0049             <span class="keyword">end</span>
+0050         <span class="keyword">end</span>
+0051         <a name="_sub2" href="#_subfunctions" class="code">function val=roll(obj,adcp)</a>
+0052     <span class="comment">% returns the roll from the adcp object</span>
+0053     <span class="comment">%</span>
+0054     <span class="comment">%   val=roll(obj,adcp) return the heading from the provider in the</span>
+0055     <span class="comment">%       TiltsProvider array obj. The first object that can provide</span>
+0056     <span class="comment">%       roll data will be used.</span>
+0057     <span class="comment">%</span>
+0058     <span class="comment">% see also: TiltsProvider, ADCP</span>
+0059             <span class="keyword">if</span> isscalar(obj)
+0060                 val=obj.get_roll(adcp);
+0061             <span class="keyword">else</span>
+0062                 idx=find(obj.has_data(adcp),1,&quot;first&quot;);
+0063                 val=obj(idx).get_roll(adcp);
+0064             <span class="keyword">end</span>
+0065         <span class="keyword">end</span>
+0066     <span class="keyword">end</span>
+0067     methods (Abstract, Access=protected)
+0068         val=get_pitch(obj,adcp)
+0069         val=get_roll(obj,adcp)
+0070         val=get_has_data(obj,adcp)
+0071     <span class="keyword">end</span>
+0072 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

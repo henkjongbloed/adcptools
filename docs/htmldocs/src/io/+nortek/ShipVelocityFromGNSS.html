@@ -1,0 +1,70 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of ShipVelocityFromGNSS</title>
+  <meta name="keywords" content="ShipVelocityFromGNSS">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="../index.html">io</a> &gt; <a href="index.html">+nortek</a> &gt; ShipVelocityFromGNSS.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../../index.html"><img alt="<" border="0" src="../../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\io\+nortek&nbsp;<img alt=">" border="0" src="../../../right.png"></a></td></tr></table>-->
+
+<h1>ShipVelocityFromGNSS
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../../matlabicon.gif)">
+<li><a href="ShipVelocityFromGNSS.html" class="code" title="">ShipVelocityFromGNSS</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../../../matlabicon.gif)">
+<li><a href="ShipVelocityFromGNSS.html" class="code" title="">ShipVelocityFromGNSS</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<ul style="list-style-image:url(../../../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function vel=get_ship_velocity(~,adcp,dst)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="ShipVelocityFromGNSS.html" class="code" title="">ShipVelocityFromGNSS</a> &lt; ShipVelocityProvider
+0002     methods(Access=protected)
+0003         <a name="_sub0" href="#_subfunctions" class="code">function vel=get_ship_velocity(~,adcp,dst)</a>
+0004             <span class="keyword">if</span> ~isa(adcp,<span class="string">'nortek.VMADCP'</span>)
+0005                 vel = nan(1,adcp.nensembles,3);
+0006                 <span class="keyword">return</span>
+0007             <span class="keyword">end</span>
+0008             t_gnss = adcp.gnss_time;
+0009             t_adcp = adcp.time;
+0010             u_gnss = adcp.gnss_vel_east;
+0011             v_gnss = adcp.gnss_vel_north;
+0012             w_gnss = adcp.gnss_vel_down;
+0013             vel = cat(3,<span class="keyword">...</span>
+0014                 interp1(t_gnss, u_gnss, t_adcp, <span class="string">'linear'</span>),<span class="keyword">...</span>
+0015                 interp1(t_gnss, v_gnss, t_adcp, <span class="string">'linear'</span>),<span class="keyword">...</span>
+0016                 interp1(t_gnss, w_gnss, t_adcp, <span class="string">'linear'</span>)*0,<span class="keyword">...</span><span class="comment"> % for now not applying vertical velocity correction</span>
+0017                 zeros(size(t_adcp)));
+0018             vel=helpers.matmult(adcp.xform(dst, CoordinateSystem.Earth),vel);
+0019         <span class="keyword">end</span>
+0020     <span class="keyword">end</span>
+0021 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

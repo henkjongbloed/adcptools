@@ -1,0 +1,543 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of ArraySupport</title>
+  <meta name="keywords" content="ArraySupport">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="index.html">+helpers</a> &gt; ArraySupport.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../index.html"><img alt="<" border="0" src="../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\+helpers&nbsp;<img alt=">" border="0" src="../../right.png"></a></td></tr></table>-->
+
+<h1>ArraySupport
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="ArraySupport.html" class="code" title="">ArraySupport</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="ArraySupport.html" class="code" title="">ArraySupport</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function obj = ArraySupport(varargin)</a></li><li><a href="#_sub2" class="code">function init_handle_properties(obj)</a></li><li><a href="#_sub3" class="code">function propnames = find_assignable_properties(obj, access_class)</a></li><li><a href="#_sub4" class="code">function [propnames, props_class] =</a></li><li><a href="#_sub5" class="code">function fpars = find_paramname_paramvalue(obj,varargin)</a></li><li><a href="#_sub6" class="code">function fpars = find_name_value(obj,varargin)</a></li><li><a href="#_sub7" class="code">function [f_handle, assignable, prop_names] = find_handle(obj,varargin)</a></li><li><a href="#_sub8" class="code">function [f_cell, assignable, prop_names] = find_cell(obj, varargin)</a></li><li><a href="#_sub9" class="code">function warn_unprocessed(obj)</a></li><li><a href="#_sub10" class="code">function assign_property(obj, var_name, var, varargin)</a></li><li><a href="#_sub11" class="code">function val = cat_property(obj, var_name, varargin)</a></li><li><a href="#_sub12" class="code">function out = run_method_single(obj, narg, method_name, varargin)</a></li><li><a href="#_sub13" class="code">function varargout = run_method(obj, method_name, varargin)</a></li><li><a href="#_sub14" class="code">function ax = generate_tiles(obj)</a></li><li><a href="#_sub15" class="code">function arg = reshape_output(arg,siz_out)</a></li><li><a href="#_sub16" class="code">function val = get_size(x)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="ArraySupport.html" class="code" title="">ArraySupport</a> &lt; handle
+0002 <span class="comment">% Class to help onstruct object arrays based on array input to constructor</span>
+0003 <span class="comment">%</span>
+0004 <span class="comment">%   obj = ArraySupport(...) constructs the object array obj. The size of</span>
+0005 <span class="comment">%   the object array is determined based on the inputs, and the inputs are</span>
+0006 <span class="comment">%   assigned to the objects in the array. Which inputs are considered to</span>
+0007 <span class="comment">%   determine the size and how they are assigned to the array depends on</span>
+0008 <span class="comment">%   the type of inputs:</span>
+0009 <span class="comment">%   name = value inputs are not included in determining the size of the</span>
+0010 <span class="comment">%       output array. The given value is assigned as is to each of the</span>
+0011 <span class="comment">%       objects in the array.</span>
+0012 <span class="comment">%   'ParamName', paramValue input pairs are considered in determining the</span>
+0013 <span class="comment">%       size only if 'ParamName' is an assignable property of the class and</span>
+0014 <span class="comment">%       the pair is not given after the 'NoExpand' input argument (see</span>
+0015 <span class="comment">%       below). The paramValue is assigned to object property by assigning</span>
+0016 <span class="comment">%       each element of paramValue to the property with name 'ParamName' of</span>
+0017 <span class="comment">%       the element in the object array.</span>
+0018 <span class="comment">%   handleClasses are used to determine the output array size only if they</span>
+0019 <span class="comment">%       are assignable based on their class, i.e. there is only one</span>
+0020 <span class="comment">%       property with that particular handle class. The elements in the</span>
+0021 <span class="comment">%       input array are assigned to the property with corresponding class</span>
+0022 <span class="comment">%       of the corresponding element in the output array</span>
+0023 <span class="comment">%   cell inputs are used to determine the size of the output array only if</span>
+0024 <span class="comment">%       all the values held by the cell are of the same assignable handle</span>
+0025 <span class="comment">%       class.</span>
+0026 <span class="comment">%   All inputs that determine the size of the output array must all be</span>
+0027 <span class="comment">%   scalar or have matching size.</span>
+0028 <span class="comment">%</span>
+0029 <span class="comment">%   obj = ArraySupport('NoExpand',...) any input given after this argument</span>
+0030 <span class="comment">%   is not used to determine size of constructed array. All name=value</span>
+0031 <span class="comment">%   pairs cannot be given before the 'NoExpand' argument and therefor will</span>
+0032 <span class="comment">%   never be expanded.</span>
+0033 <span class="comment">%</span>
+0034 <span class="comment">%</span>
+0035 <span class="comment">%   ArraySupport methods:</span>
+0036 <span class="comment">%   assign_property - Assign elements of an array to property of obj array</span>
+0037 <span class="comment">%   cat_property - Concatenate and return properties from objects</span>
+0038 <span class="comment">%   run_method - Run method, spreading inputs over obect calls</span>
+0039 <span class="comment">%   run_method_single - Run method, with same input on object calls</span>
+0040 <span class="comment">%</span>
+0041 <span class="comment">%</span>
+0042 <span class="comment">%   Example construction:</span>
+0043 <span class="comment">%   classdef MyClass &lt; helpers.ArraySupport</span>
+0044 <span class="comment">%       methods</span>
+0045 <span class="comment">%           function obj = MyClass(varargin)</span>
+0046 <span class="comment">%               obj = obj@helpers.ArraySupport(varargin{:});</span>
+0047 <span class="comment">%           end</span>
+0048 <span class="comment">%</span>
+0049     properties(Access = protected, Transient)
+0050         unprocessed_construction_inputs (1,:) cell = {};
+0051         unassigned_properties (1,:) cell = {};
+0052     <span class="keyword">end</span>
+0053     methods
+0054         <a name="_sub0" href="#_subfunctions" class="code">function obj = ArraySupport(varargin)</a>
+0055             <span class="keyword">if</span> isempty(varargin)
+0056                 <span class="keyword">return</span>
+0057             <span class="keyword">end</span>
+0058 
+0059             <span class="comment">% inputs to use to determine size</span>
+0060             expand_inputs = false(size(varargin)); <span class="comment">% variables to expand</span>
+0061             processed_inputs = false(size(varargin)); <span class="comment">% used inputs</span>
+0062             propname = cell(size(varargin)); <span class="comment">% property name to assign</span>
+0063                        
+0064             <span class="comment">% keep value of all assignable 'ParamName', paramValue pairs</span>
+0065             f_unprocessed_inputs = find(~processed_inputs);
+0066             f_pnampval = obj.find_paramname_paramvalue(<span class="keyword">...</span>
+0067                 varargin{~ processed_inputs});
+0068             f_pnampval = f_unprocessed_inputs(f_pnampval);
+0069             propname(f_pnampval+1) = varargin(f_pnampval);
+0070             processed_inputs(f_pnampval) = true;
+0071             processed_inputs(f_pnampval + 1) = true;
+0072             expand_inputs(f_pnampval + 1) = true;
+0073 
+0074             <span class="comment">% keep value of all assignable name=value pairs</span>
+0075             f_unprocessed_inputs = find(~processed_inputs);
+0076             f_namval = obj.find_name_value(varargin{~processed_inputs});
+0077             f_namval = f_unprocessed_inputs(f_namval);
+0078             processed_inputs(f_namval) = true;
+0079             processed_inputs(f_namval + 1) = true;
+0080             propname(f_namval + 1) = varargin(f_namval);
+0081             propname(f_namval + 1) = cellfun(@char,<span class="keyword">...</span>
+0082                 propname(f_namval + 1), UniformOutput=false);
+0083 
+0084             <span class="comment">% cell inputs</span>
+0085             f_unprocessed_inputs = find(~processed_inputs);
+0086             [f_cell_inputs, assignable, cell_names] = <span class="keyword">...</span>
+0087                 obj.find_cell(varargin{~processed_inputs});
+0088             f_cell_inputs = f_unprocessed_inputs(f_cell_inputs);
+0089             expand_inputs(f_cell_inputs) = true;
+0090             processed_inputs(f_cell_inputs(assignable)) = true;
+0091             propname(f_cell_inputs(assignable)) = cell_names;
+0092 
+0093             <span class="comment">% handle class inputs</span>
+0094             f_unprocessed_inputs = find(~processed_inputs);
+0095             [f_handle_inputs, assignable, handle_names] =<span class="keyword">...</span>
+0096                 obj.find_handle(varargin{~processed_inputs});
+0097             f_handle_inputs = f_unprocessed_inputs(f_handle_inputs);
+0098             expand_inputs(f_handle_inputs) = true;
+0099             processed_inputs(f_handle_inputs(assignable)) = true;
+0100             propname(f_handle_inputs(assignable)) = handle_names(assignable);
+0101 
+0102             <span class="comment">% remove all inputs given after 'NoExpand'</span>
+0103             f_expand = find(strcmp(<span class="string">'NoExpand'</span>,varargin),1,<span class="string">'first'</span>);
+0104             <span class="keyword">if</span> ~isempty(f_expand) 
+0105                 expand_inputs(f_expand:end) = false;
+0106             <span class="keyword">end</span>
+0107 
+0108             <span class="comment">% don't expand scalar inputs</span>
+0109             f_scalar = cellfun(@isscalar, varargin);
+0110             expand_inputs(f_scalar) = false;
+0111     
+0112             <span class="comment">%%% create object array</span>
+0113             <span class="keyword">if</span> any(expand_inputs)
+0114                 <span class="comment">% get size of expanded variables</span>
+0115                 siz_nscal = cellfun(@size,varargin(expand_inputs), <span class="keyword">...</span>
+0116                     <span class="string">'UniformOutput'</span>, false);
+0117                 <span class="comment">% make sure their sizes match</span>
+0118                 assert(isscalar(siz_nscal) || isequal(siz_nscal{:}),<span class="keyword">...</span>
+0119                     <span class="string">'Solver:NonMatchingInputSize'</span>,<span class="keyword">...</span>
+0120                     <span class="string">'Size of all non-scalar input should match'</span>)
+0121                 siz_obj = num2cell(siz_nscal{1});
+0122                 obj(siz_obj{:}) = feval(class(obj(1)));
+0123                 <span class="keyword">for</span> co = 2:numel(obj)-1 <span class="comment">% needed for heterogeneous classes</span>
+0124                     obj(co) = feval(class(obj(1)));
+0125                 <span class="keyword">end</span>
+0126             <span class="keyword">end</span>
+0127 
+0128             <span class="comment">%%% assign inputs</span>
+0129             f_remove = cellfun(@isempty, propname);
+0130             propname(f_remove) = [];
+0131             assign_vars = varargin;
+0132             assign_vars(f_remove)=[];
+0133             expand_inputs(f_remove) = [];
+0134             exp_states = {<span class="string">'NoExpand'</span>,[]};
+0135             expand_inputs = exp_states(expand_inputs + 1);
+0136             <span class="keyword">for</span> ci = 1:numel(propname)
+0137                 obj.assign_property(propname{ci}, assign_vars{ci},<span class="keyword">...</span>
+0138                     expand_inputs{ci})
+0139             <span class="keyword">end</span>
+0140             allprops = obj.find_assignable_properties();
+0141             obj(1).unassigned_properties = setdiff(allprops, propname);
+0142             obj(1).unprocessed_construction_inputs = <span class="keyword">...</span>
+0143                 varargin(~ processed_inputs);
+0144 
+0145             obj.init_handle_properties();
+0146         <span class="keyword">end</span>
+0147     <span class="keyword">end</span>
+0148     methods(Access = public, Sealed)
+0149         <a name="_sub1" href="#_subfunctions" class="code">function init_handle_properties(obj)</a>
+0150             <span class="keyword">if</span> isscalar(obj)
+0151                 <span class="keyword">return</span>
+0152             <span class="keyword">end</span>
+0153             propnames = obj(1).unassigned_properties;
+0154             f_handle = cellfun(@(x) isa(obj(1).(x), <span class="string">'handle'</span>), propnames);
+0155             propnames = propnames(f_handle);
+0156             <span class="keyword">for</span> co=2:numel(obj)
+0157                 <span class="keyword">for</span> cp=1:numel(propnames)
+0158                     obj(co).(propnames{cp}) =<span class="keyword">...</span>
+0159                         feval(class(obj(1).(propnames{cp})));
+0160                 <span class="keyword">end</span>
+0161             <span class="keyword">end</span>
+0162         <span class="keyword">end</span>
+0163         <a name="_sub2" href="#_subfunctions" class="code">function propnames = find_assignable_properties(obj, access_class)</a>
+0164             <span class="keyword">if</span> nargin &lt; 2 <span class="comment">% if access object is given</span>
+0165                 access_class = obj; <span class="comment">% if no access class is given check for</span>
+0166                     <span class="comment">% itself</span>
+0167             <span class="keyword">end</span>
+0168 
+0169             mc = metaclass(obj);
+0170             propnames = {mc.PropertyList.Name};
+0171             f_props =<span class="keyword">...</span>
+0172                 <span class="keyword">...</span><span class="comment"> access is one stated in access_list</span>
+0173                 (cellfun(@(x) ischar(x) &amp;&amp;<span class="keyword">...</span>
+0174                 ismember(x, {<span class="string">'public'</span>}),<span class="keyword">...</span>
+0175                 {mc.PropertyList.SetAccess}) | <span class="keyword">...</span><span class="comment"> </span>
+0176                 <span class="keyword">...</span><span class="comment"> obj is of class that has access</span>
+0177                 cellfun(@(x) iscell(x) &amp;&amp;<span class="keyword">...</span>
+0178                 any(cellfun(@(y) isa(access_class,y.Name), x)),<span class="keyword">...</span>
+0179                 {mc.PropertyList.SetAccess})) &amp; <span class="keyword">...</span>
+0180                 <span class="keyword">...</span><span class="comment"> properties are not dependent</span>
+0181                 ~[mc.PropertyList.Dependent] &amp; <span class="keyword">...</span>
+0182                 <span class="keyword">...</span><span class="comment"> properties are not constant</span>
+0183                 ~[mc.PropertyList.Constant] ;
+0184             propnames = propnames(f_props);
+0185         <span class="keyword">end</span>
+0186         <a name="_sub3" href="#_subfunctions" class="code">function [propnames, props_class] =</a><span class="keyword">...</span>
+0187             find_assignable_handle_properties(obj)
+0188             propnames = obj.find_assignable_properties();
+0189             <span class="keyword">if</span> isempty(propnames)
+0190                 props_class ={};
+0191                 <span class="keyword">return</span>
+0192             <span class="keyword">end</span>
+0193             mc = metaclass(obj);
+0194             plist = mc.PropertyList;
+0195             allprops = {plist.Name};
+0196             [~, f_assignable] = intersect(allprops,propnames,<span class="string">'stable'</span>);
+0197             plist = plist(sort(f_assignable));
+0198             val = [plist.Validation];
+0199             val_class = [val.Class];
+0200             props_class = {val_class.Name};
+0201             [props_class,idx] = unique(props_class,<span class="string">'stable'</span>);
+0202             propnames = propnames(idx);
+0203         <span class="keyword">end</span>
+0204         <a name="_sub4" href="#_subfunctions" class="code">function fpars = find_paramname_paramvalue(obj,varargin)</a>
+0205             propnames = obj.find_assignable_properties;
+0206 
+0207             <span class="comment">% find string or character inputs that match assignable</span>
+0208             <span class="comment">% property names</span>
+0209             fpars = find(cellfun(@(x) ischar(x) &amp;&amp;<span class="keyword">...</span>
+0210                 any(strcmp(x,propnames)),varargin));
+0211 
+0212             <span class="comment">% check paramter names are not consecutive</span>
+0213             fpars(diff(fpars)&lt;2) = [];
+0214 
+0215             <span class="comment">% check parameter name is not last input</span>
+0216             fpars(fpars == numel(varargin))=[];
+0217         <span class="keyword">end</span>
+0218 
+0219         <a name="_sub5" href="#_subfunctions" class="code">function fpars = find_name_value(obj,varargin)</a>
+0220             propnames = obj.find_assignable_properties;
+0221 
+0222             <span class="comment">% find string or character inputs that match assignable</span>
+0223             <span class="comment">% property names</span>
+0224             fpars = find(cellfun(@(x) isstring(x) &amp;&amp;<span class="keyword">...</span>
+0225                 any(strcmp(x,propnames)),varargin));
+0226 
+0227             <span class="comment">% check paramter names are not consecutive</span>
+0228             fpars(diff(fpars)&lt;2) = [];
+0229 
+0230             <span class="comment">% check parameter name is not last input</span>
+0231             fpars(fpars == numel(varargin))=[];
+0232         <span class="keyword">end</span>
+0233         
+0234         <a name="_sub6" href="#_subfunctions" class="code">function [f_handle, assignable, prop_names] = find_handle(obj,varargin)</a>
+0235             [hpropnames, hpropclass] = obj.find_assignable_handle_properties();
+0236             f_handle = find(cellfun(@(x) isa(x,<span class="string">'handle'</span>), varargin));
+0237             handle_inputs = varargin(f_handle);
+0238             assignable = false(size(handle_inputs));
+0239             prop_names = cell(size(handle_inputs));
+0240             <span class="keyword">for</span> ci = 1:numel(handle_inputs)
+0241                 fprop=cellfun(@(x) isa(handle_inputs{ci},x), hpropclass);
+0242                 <span class="keyword">if</span> any(fprop)
+0243                     assignable(ci) = true;
+0244                     fprop = find(fprop,1,<span class="string">'first'</span>);
+0245                     prop_names(ci) = hpropnames(fprop);
+0246                 <span class="keyword">end</span>
+0247             <span class="keyword">end</span>
+0248         <span class="keyword">end</span>
+0249         <a name="_sub7" href="#_subfunctions" class="code">function [f_cell, assignable, prop_names] = find_cell(obj, varargin)</a>
+0250             [hpropnames, hpropclass] = obj.find_assignable_handle_properties();
+0251             f_cell = find(cellfun(@iscell, varargin));
+0252             cell_inputs = varargin(f_cell);
+0253             prop_names = cell(size(cell_inputs));
+0254             cell_is_assignable = false(size(cell_inputs));
+0255             <span class="keyword">for</span> cc = 1:numel(f_cell)
+0256                 cur_cell = cell_inputs{cc};
+0257                 <span class="keyword">if</span> ~all(cellfun(@(x) isa(x,<span class="string">'handle'</span>), cur_cell))
+0258                     <span class="keyword">continue</span>
+0259                 <span class="keyword">end</span>
+0260                 cell_classes = cellfun(@class, cur_cell,<span class="keyword">...</span>
+0261                     <span class="string">'UniformOutput'</span>,false);
+0262                 <span class="keyword">if</span> ~isequal(cell_classes{:})
+0263                     <span class="keyword">continue</span>
+0264                 <span class="keyword">end</span>
+0265                 <span class="comment">% cur_class = cell_classes{1};</span>
+0266                 fmatch = cellfun(@(x) isa(cur_cell{1}, x), hpropclass);
+0267                 <span class="keyword">if</span> any(fmatch)
+0268                     prop_names(cc) = hpropnames(fmatch);
+0269                     cell_is_assignable(cc) = true;
+0270                 <span class="keyword">end</span>
+0271             <span class="keyword">end</span>
+0272             assignable = cell_is_assignable;
+0273             prop_names = prop_names(cell_is_assignable);
+0274         <span class="keyword">end</span>
+0275         <a name="_sub8" href="#_subfunctions" class="code">function warn_unprocessed(obj)</a>
+0276             unhandled = obj(1).unprocessed_construction_inputs;
+0277             <span class="keyword">if</span> ~isempty(unhandled)
+0278                 <span class="keyword">if</span> numel(unhandled) == 1
+0279                     inp_num_str = sprintf(<span class="string">'%d'</span>,unhandled);
+0280                 <span class="keyword">else</span>
+0281                     inp_num_str = sprintf(<span class="string">'%d, '</span>,unhandled(1:end-1));
+0282                     inp_num_str(end-1:end)=[];
+0283                     inp_num_str = [inp_num_str <span class="string">' and '</span> sprintf(<span class="string">'%d'</span>,unhandled(end))];
+0284                 <span class="keyword">end</span>
+0285                 msg_id = <span class="string">'ClassParamsInputHandling:unhadled_inputs'</span>;
+0286                 msg = [<span class="string">'Could not handle inputs number '</span>, inp_num_str];
+0287                 warning(msg_id, msg)
+0288             <span class="keyword">end</span>
+0289         <span class="keyword">end</span>
+0290 
+0291         <a name="_sub9" href="#_subfunctions" class="code">function assign_property(obj, var_name, var, varargin)</a>
+0292 <span class="comment">% Assign elements of an array to property of object array</span>
+0293 <span class="comment">%</span>
+0294 <span class="comment">%   obj.assign_var(var_name, var) assign the variable var to the property</span>
+0295 <span class="comment">%   'var_name' of obj. If var is scalar, var is assigned to the propery of</span>
+0296 <span class="comment">%   each object in the array. If var matches the size of the object array</span>
+0297 <span class="comment">%   each element in var is assigned to the property of the corresponding</span>
+0298 <span class="comment">%   object in the array.</span>
+0299 <span class="comment">%   If var is a cell, the cell content is assigned and not the cell itself.</span>
+0300 <span class="comment">%</span>
+0301 <span class="comment">%   obj.assign_var(...,'NoExpand') the variable is assigned as is to each</span>
+0302 <span class="comment">%   of the array elements</span>
+0303 <span class="comment">%</span>
+0304 <span class="comment">%   'NoExpand'</span>
+0305 <span class="comment">%   see also:</span>
+0306 <span class="comment">%   ArraySupport, run_method</span>
+0307 
+0308             assert(isscalar(obj) || isscalar(var) || isequal(size(var), size(obj)),<span class="keyword">...</span>
+0309                 <span class="string">'ArrayOnConstruct:WrongInputSize'</span>,<span class="keyword">...</span>
+0310                  [<span class="string">'Input variable should either be scalar or match the'</span>,<span class="keyword">...</span>
+0311                  <span class="string">'size of object array.'</span>])
+0312 
+0313             <span class="keyword">if</span> isscalar(obj)
+0314                 <span class="keyword">if</span> iscell(var) &amp;&amp; isscalar(var)
+0315                     var = var{1};
+0316                 <span class="keyword">end</span>
+0317                 obj.(var_name) = var;
+0318                 <span class="keyword">return</span>
+0319             <span class="keyword">end</span>
+0320             
+0321             <span class="keyword">if</span> nargin &gt; 3 &amp;&amp; strcmp(varargin{1}, <span class="string">'NoExpand'</span>)
+0322                 [obj.(var_name)] = deal(var);
+0323             <span class="keyword">else</span>   
+0324                 <span class="keyword">if</span> ~iscell(var)
+0325                     var=num2cell(var);
+0326                 <span class="keyword">end</span>
+0327                 [obj.(var_name)] = deal(var{:});
+0328             <span class="keyword">end</span>
+0329 
+0330         <span class="keyword">end</span>
+0331 
+0332         <a name="_sub10" href="#_subfunctions" class="code">function val = cat_property(obj, var_name, varargin)</a>
+0333 <span class="comment">% Concatenate and return property of objects in array</span>
+0334 <span class="comment">%</span>
+0335 <span class="comment">%   val = obj.cat_property(var_name) concatenates the property with</span>
+0336 <span class="comment">%   name 'var_name' along the 2nd dimension. If sizes along dimension dim</span>
+0337 <span class="comment">%   are not consistent, output variables are grown along dimension dim to</span>
+0338 <span class="comment">%   match the variable with the largest size along dim.</span>
+0339 <span class="comment">%</span>
+0340 <span class="comment">%   val = obj.cat_property(...,'PropName', PropValue) allows to specify</span>
+0341 <span class="comment">%   PropertyName, PropertyValue pairs as follows:</span>
+0342 <span class="comment">%       'FillVal'</span>
+0343 <span class="comment">%       Specify the value to grow the arrays with. For handle arrays, the</span>
+0344 <span class="comment">%       object is grown with unique new objects. If 'FillVal' is specified,</span>
+0345 <span class="comment">%       it will be filled with copies of 'FillVal'</span>
+0346 <span class="comment">%</span>
+0347 <span class="comment">%       'Dimension'</span>
+0348 <span class="comment">%       Modify the dimension to concatenate along.</span>
+0349 <span class="comment">%</span>
+0350 <span class="comment">%   val = obj.cat_property(...) if var_name is a method, any other input</span>
+0351 <span class="comment">%       passed to function is passed on the method.</span>
+0352 <span class="comment">%</span>
+0353             <span class="comment">% Handle FillVal argument to be passed to grow_array function</span>
+0354             ga_args={};
+0355             fval_pos = find(strcmp(varargin,<span class="string">'FillVal'</span>));
+0356             <span class="keyword">if</span> ~isempty(fval_pos) &amp;&amp; numel(varargin) &gt; fval_pos(1)
+0357                 ga_args = varargin(fval_pos(1)+[0 1]);
+0358                 varargin(fval_pos(1)+[0 1]) = [];
+0359             <span class="keyword">end</span>
+0360             
+0361             <span class="comment">% Handle Dimension</span>
+0362             dim = 2;
+0363             fval_dim = find(strcmp(varargin,<span class="string">'Dimension'</span>));
+0364             <span class="keyword">if</span> ~isempty(fval_dim) &amp;&amp; numel(varargin) &gt; fval_dim(1)
+0365                 dim = varargin(fval_dim(1)+1);
+0366             <span class="keyword">end</span>
+0367 
+0368 
+0369             <span class="comment">% scalar case</span>
+0370             <span class="keyword">if</span> isscalar(obj)
+0371                 <span class="keyword">if</span> isprop(obj,var_name)
+0372                     val = obj.(var_name);
+0373                 <span class="keyword">else</span>
+0374                     val = obj.(var_name)(varargin{:});
+0375                 <span class="keyword">end</span>
+0376                 <span class="keyword">return</span>
+0377             <span class="keyword">end</span>
+0378 
+0379             <span class="comment">% differentiate call for property or method</span>
+0380             <span class="keyword">if</span> isprop(obj, var_name)
+0381                 val = {obj.(var_name)};
+0382             <span class="keyword">else</span>
+0383                 val = cell(size(obj));
+0384                 [val{:}] = obj.(var_name)(varargin{:});
+0385             <span class="keyword">end</span>
+0386 
+0387             <span class="comment">% grow and concatenate ouput</span>
+0388             [val{:}] = helpers.grow_array(val{:},<span class="string">'SkipDims'</span>,dim, ga_args{:});
+0389             val = cat(dim, val{:});
+0390         <span class="keyword">end</span>
+0391 
+0392         <a name="_sub11" href="#_subfunctions" class="code">function out = run_method_single(obj, narg, method_name, varargin)</a>
+0393 <span class="comment">%   run method for each object in array and return in cell with outputs</span>
+0394 <span class="comment">%</span>
+0395 <span class="comment">%   Only works for single output methods!</span>
+0396 <span class="comment">%</span>
+0397 <span class="comment">%  returns a cell holding each of the outputs of 'method_name' returned for</span>
+0398 <span class="comment">%  each element in the object array.</span>
+0399             nout = min(numel(obj),narg);
+0400             out = cell(nargout, nout);
+0401             <span class="keyword">for</span> co = 1:numel(obj)
+0402                 [out{:,co}] = feval(method_name, obj(co), varargin{:});
+0403             <span class="keyword">end</span>
+0404         <span class="keyword">end</span>
+0405 
+0406         <a name="_sub12" href="#_subfunctions" class="code">function varargout = run_method(obj, method_name, varargin)</a>
+0407 <span class="comment">%   Run a method for all objects in object array obj</span>
+0408 <span class="comment">%</span>
+0409 <span class="comment">%   [...] = obj.run_method(method_name, ...) runs the method</span>
+0410 <span class="comment">%   specified by method_name for each object in the object array obj. The</span>
+0411 <span class="comment">%   input arguments should have the same size as the object array. Each</span>
+0412 <span class="comment">%   input element is passed to the function and the outputs returned are</span>
+0413 <span class="comment">%   cells holding the output of the function. The cells have the same size</span>
+0414 <span class="comment">%   as the object array. If all the outputs of the function are scalars, an</span>
+0415 <span class="comment">%   array is produced instead of a cell</span>
+0416 <span class="comment">%</span>
+0417 <span class="comment">%   [...] = obj.run_method(method_name, ..., 'NoExpand', ...) Anything</span>
+0418 <span class="comment">%   passed after the 'NoExpand' word is not expanded but passed as is to</span>
+0419 <span class="comment">%   each call of the function.</span>
+0420 <span class="comment">%</span>
+0421 <span class="comment">%   See also:</span>
+0422 <span class="comment">%   ArraySupport, assign_paramater</span>
+0423                 siz_out = size(obj);
+0424                 argout = cell(numel(obj),nargout);
+0425                 <span class="keyword">if</span> ~isempty(varargin)
+0426                     <span class="comment">% handle inputs that should not be extended</span>
+0427                     fnoexp = find(cellfun(@(x) ischar(x) &amp;&amp;<span class="keyword">...</span>
+0428                         strcmp(x, <span class="string">'NoExpand'</span>), varargin),<span class="keyword">...</span>
+0429                         1, <span class="string">'first'</span>);
+0430                     no_exp_in = varargin(fnoexp+1:end);
+0431                     varargin(fnoexp:end) = [];
+0432 
+0433                     <span class="comment">% handle scalar inputs</span>
+0434                     fscalar = cellfun(@(x) isequal(obj.get_size(x),[1,1]),varargin);
+0435                     scal_in =  varargin(fscalar);
+0436                     varargin(fscalar)=[];
+0437 
+0438                     <span class="comment">% handle other input</span>
+0439                     <span class="keyword">if</span> ~isempty(varargin)
+0440                         siz_in = cellfun(@obj.get_size, varargin, <span class="keyword">...</span>
+0441                             &quot;UniformOutput&quot;,false);
+0442                         assert(isempty(siz_in) || isequal(size(obj),<span class="keyword">...</span>
+0443                             siz_in{:}),<span class="keyword">...</span>
+0444                             <span class="string">'helper.ArraySupport:NonMatchingInputSize'</span>,<span class="keyword">...</span>
+0445                             [<span class="string">'Size of non-scalar inputs must match'</span>, <span class="keyword">...</span>
+0446                             <span class="string">' size of object array'</span>])
+0447                         varargin = cellfun(@(x) reshape(x,[],1),<span class="keyword">...</span>
+0448                             varargin, <span class="keyword">...</span>
+0449                             <span class="string">'UniformOutput'</span>,false);
+0450                         not_cell = ~cellfun(@iscell,varargin);
+0451                         varargin(not_cell) = cellfun(@num2cell, <span class="keyword">...</span>
+0452                             varargin(not_cell),<span class="string">'UniformOutput'</span>,false);
+0453                         varargin = [varargin{:}];
+0454                     <span class="keyword">else</span>
+0455                         varargin = cell.empty(numel(obj),0);
+0456                     <span class="keyword">end</span>
+0457                 <span class="keyword">else</span> 
+0458                     varargin = cell.empty(numel(obj),0);
+0459                     scal_in = {};
+0460                     no_exp_in = {};
+0461                 <span class="keyword">end</span>
+0462                 <span class="keyword">for</span> co = 1:numel(obj)
+0463                     [argout{co,:}] = feval(method_name, obj(co),<span class="keyword">...</span>
+0464                         varargin{co,:}, scal_in{:}, no_exp_in{:});
+0465                 <span class="keyword">end</span>
+0466 
+0467                 argout = num2cell(argout,1);
+0468                 varargout = cellfun(@(x) obj.reshape_output(x,siz_out), <span class="keyword">...</span>
+0469                     argout, <span class="string">'UniformOutput'</span>,false);
+0470         <span class="keyword">end</span>
+0471     <span class="keyword">end</span>
+0472     methods
+0473         <a name="_sub13" href="#_subfunctions" class="code">function ax = generate_tiles(obj)</a>
+0474             <span class="keyword">for</span> ct = 1:numel(obj)
+0475                 ax(ct) = nexttile; <span class="comment">%#ok&lt;AGROW&gt;</span>
+0476             <span class="keyword">end</span>
+0477         <span class="keyword">end</span>
+0478     <span class="keyword">end</span>
+0479     methods(Access = protected, Static)
+0480         <a name="_sub14" href="#_subfunctions" class="code">function arg = reshape_output(arg,siz_out)</a>
+0481             <span class="keyword">if</span> all(cellfun(@isscalar,arg))
+0482                 arg = [arg{:}];
+0483             <span class="keyword">end</span>
+0484             arg = reshape(arg,siz_out);
+0485         <span class="keyword">end</span>
+0486         <a name="_sub15" href="#_subfunctions" class="code">function val = get_size(x)</a>
+0487             <span class="keyword">if</span> ischar(x)
+0488                 val = [1, 1];
+0489             <span class="keyword">else</span>
+0490                 val = size(x);
+0491             <span class="keyword">end</span>
+0492         <span class="keyword">end</span>
+0493     <span class="keyword">end</span>
+0494 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

@@ -1,0 +1,949 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of ADCP</title>
+  <meta name="keywords" content="ADCP">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="../index.html">io</a> &gt; <a href="index.html">+rdi</a> &gt; ADCP.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../../index.html"><img alt="<" border="0" src="../../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\io\+rdi&nbsp;<img alt=">" border="0" src="../../../right.png"></a></td></tr></table>-->
+
+<h1>ADCP
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../../matlabicon.gif)">
+<li><a href="ADCP.html" class="code" title="">ADCP</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../../../matlabicon.gif)">
+<li><a href="ADCP.html" class="code" title="">ADCP</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<ul style="list-style-image:url(../../../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function obj=ADCP(varargin)</a></li><li><a href="#_sub2" class="code">function file_id=get.fileid(obj)</a></li><li><a href="#_sub3" class="code">function ha=get.headalign(obj)</a></li><li><a href="#_sub4" class="code">function conv=get.convexity(obj)</a></li><li><a href="#_sub5" class="code">function up=get.is_upward(obj)</a></li><li><a href="#_sub6" class="code">function tf=get.tilts_used_in_transform(obj)</a></li><li><a href="#_sub7" class="code">function tf=get.bin_mapping_used(obj)</a></li><li><a href="#_sub8" class="code">function tf=get.three_beam_solutions_used(obj)</a></li><li><a href="#_sub9" class="code">function blank=get.blanking(obj)</a></li><li><a href="#_sub10" class="code">function l=get.lengthxmitpulse(obj)</a></li><li><a href="#_sub11" class="code">function val=get.bandwidth(obj)</a></li><li><a href="#_sub12" class="code">function val = get.frequency(obj)</a></li><li><a href="#_sub13" class="code">function val = get.voltage_offset(obj)</a></li><li><a href="#_sub14" class="code">function val=get.voltage_factor(obj)</a></li><li><a href="#_sub15" class="code">function val=get.current(obj)</a></li><li><a href="#_sub16" class="code">function val=get.voltage(obj)</a></li><li><a href="#_sub17" class="code">function val=get.power(obj)</a></li><li><a href="#_sub18" class="code">function val=get.attitude_temperature(obj)</a></li><li><a href="#_sub19" class="code">function val=get.intensity_scale(obj)</a></li><li><a href="#_sub20" class="code">function val=get.noise_level(obj)</a></li><li><a href="#_sub21" class="code">function val = get.typical_pdbw(obj)</a></li><li><a href="#_sub22" class="code">function val=get.backscatter_constant(obj)</a></li><li><a href="#_sub23" class="code">function val=get.type(obj)</a></li><li><a href="#_sub24" class="code">function val=get.transducer_radius(obj)</a></li><li><a href="#_sub25" class="code">function val=get.current_factor(obj)</a></li><li><a href="#_sub26" class="code">function tf=is_workhorse(obj)</a></li><li><a href="#_sub27" class="code">function tm=get_xform(obj,dst, src,varargin)</a></li><li><a href="#_sub28" class="code">function vel=get_velocity(obj,dst,filter)</a></li><li><a href="#_sub29" class="code">function cs=get_coordinate_system(obj)</a></li><li><a href="#_sub30" class="code">function ang=get_beam_angle(obj)</a></li><li><a href="#_sub31" class="code">function nens=get_nensembles(obj)</a></li><li><a href="#_sub32" class="code">function nb=get_nbeams(obj)</a></li><li><a href="#_sub33" class="code">function c=get_cellsize(obj)</a></li><li><a href="#_sub34" class="code">function val=get_temperature(obj)</a></li><li><a href="#_sub35" class="code">function val=get_salinity(obj)</a></li><li><a href="#_sub36" class="code">function val=get_pressure(obj)</a></li><li><a href="#_sub37" class="code">function t=get_time(obj)</a></li><li><a href="#_sub38" class="code">function db1=get_distmidfirstcell(obj)</a></li><li><a href="#_sub39" class="code">function n=get_ncells(obj)</a></li><li><a href="#_sub40" class="code">function val=get_echo(obj)</a></li><li><a href="#_sub41" class="code">function [C, Pdbw, rayl] = get_instrument_characteristics(obj, bat)</a></li><li><a href="#_sub42" class="code">function pt = get_transducer(obj, varargin)</a></li><li><a href="#_sub43" class="code">function val=get_backscatter(obj)</a></li><li><a href="#_sub44" class="code">function tm=head_tilt(heading,pitch,roll)</a></li><li><a href="#_sub45" class="code">function d=int16_to_double(i)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="ADCP.html" class="code" title="">ADCP</a> &lt; <a href="ADCP.html" class="code" title="">ADCP</a>
+0002     <span class="comment">% Wrapper class for adcp structures</span>
+0003     <span class="comment">%</span>
+0004     <span class="comment">%   obj=ADCP() Constructs default object</span>
+0005     <span class="comment">%</span>
+0006     <span class="comment">%   obj=ADCP(...) You can pass different objects to the class on</span>
+0007     <span class="comment">%   initialization. Depending on the class of the object it will be</span>
+0008     <span class="comment">%   assigned to a property:</span>
+0009     <span class="comment">%   - Filter objects are appended to the filters property</span>
+0010     <span class="comment">%   - acoustics.Water is assigned to the water property</span>
+0011     <span class="comment">%   - acoustics.PistonTransducer is assigned to the transducer property</span>
+0012     <span class="comment">%   - ADCPHorizontalPosition to horizontal_position_provider</span>
+0013     <span class="comment">%   - ADCPVerticalPosition to vertical_position_provider</span>
+0014     <span class="comment">%   - struct objects are assigned to the raw property</span>
+0015     <span class="comment">%</span>
+0016     <span class="comment">%   ADCP properties:</span>
+0017     <span class="comment">%   raw - adcp structure read by readADCP.m</span>
+0018     <span class="comment">%   filters - filters for profiled data</span>
+0019     <span class="comment">%   timezone - timezone of the data</span>
+0020     <span class="comment">%   type - type of ADCP being used</span>
+0021     <span class="comment">%   transformation_matrix_source - source of instrument matrix</span>
+0022     <span class="comment">%   vertical_position_provider - Class providing vertical positions</span>
+0023     <span class="comment">%   horizontal_position_provider- Class providing horizontal positions</span>
+0024     <span class="comment">%   heading_provider - Class providing headings</span>
+0025     <span class="comment">%</span>
+0026     <span class="comment">%   ADCP read-only properties:</span>
+0027     <span class="comment">%   *Ambient properties*</span>
+0028     <span class="comment">%   temperature - ambient temperature (degrees Celsius)</span>
+0029     <span class="comment">%   salinity - salinity (psu)</span>
+0030     <span class="comment">%   pressure - pressure (Pa)</span>
+0031     <span class="comment">%   water - acoustics.Water object describing water characteristics</span>
+0032     <span class="comment">%</span>
+0033     <span class="comment">%   *Instrument characteristics*</span>
+0034     <span class="comment">%   transducer - object describing transducer characteristics</span>
+0035     <span class="comment">%   is_workhorse - return whether ADCP is a Workhorse ADCP</span>
+0036     <span class="comment">%</span>
+0037     <span class="comment">%   *Sizing*</span>
+0038     <span class="comment">%   fileid - ID of file ensemble was read from</span>
+0039     <span class="comment">%   time - time ensembles were measured</span>
+0040     <span class="comment">%   nensembles - number of ensembles</span>
+0041     <span class="comment">%   nbeams - number of beams</span>
+0042     <span class="comment">%   ncells - number of cells</span>
+0043     <span class="comment">%</span>
+0044     <span class="comment">%   *Coordinate systems properties*</span>
+0045     <span class="comment">%   coordinate_system - coordinate system used</span>
+0046     <span class="comment">%   beam_angle - angle of acoustic beam with vertical</span>
+0047     <span class="comment">%   convexity - convexity of the instrument</span>
+0048     <span class="comment">%   three_beam_solutions_used - whether three beams solutions were used</span>
+0049     <span class="comment">%   tilts_used_in_transform - whether tilts were used in transformations</span>
+0050     <span class="comment">%   bin_mapping_used - wheteher bin mapping was used during measurements</span>
+0051     <span class="comment">%</span>
+0052     <span class="comment">%   *Orientation*</span>
+0053     <span class="comment">%   pitch - pitch rotation angle</span>
+0054     <span class="comment">%   roll - roll rotation</span>
+0055     <span class="comment">%   heading - heading rotation</span>
+0056     <span class="comment">%   headalign - heading alignment</span>
+0057     <span class="comment">%   is_upward - whether instrument was pointing upward</span>
+0058     <span class="comment">%</span>
+0059     <span class="comment">%   *Data positioning*</span>
+0060     <span class="comment">%   cellsize - vertical size of depth cell</span>
+0061     <span class="comment">%   lengthxmitpulse - length of transmitted pulse</span>
+0062     <span class="comment">%   blanking - blanking distance</span>
+0063     <span class="comment">%   distmidfirstcell - vertical distance to the first measured depth cell</span>
+0064     <span class="comment">%   depth_cell_slant_range - slant range to depth cell</span>
+0065     <span class="comment">%   horizontal_position - horizontal position of the ADCP</span>
+0066     <span class="comment">%   vertical_position - vertical position of the ADCP</span>
+0067     <span class="comment">%</span>
+0068     <span class="comment">%   *Backscatter*</span>
+0069     <span class="comment">%   bandwidth - bandwidth used for measurements (0=wide, 1=narrow)</span>
+0070     <span class="comment">%   current - transmit current of transducer (A)</span>
+0071     <span class="comment">%   current_factor - factor for current computation from ADC channel</span>
+0072     <span class="comment">%   voltage - transmit voltage of transducer (V)</span>
+0073     <span class="comment">%   voltage_factor - factor for voltage computation from ADC channel</span>
+0074     <span class="comment">%   power - transmit power of transducer (W)</span>
+0075     <span class="comment">%   attitude_temperature - temperature of transducer (Celsius)</span>
+0076     <span class="comment">%   intensity_scale - intensity scale factor (dB/m)</span>
+0077     <span class="comment">%   echo - Raw echo intennstiy (dB)</span>
+0078     <span class="comment">%   backscatter_constant - Instrument constant (dB)</span>
+0079     <span class="comment">%   backscatter - Volumne backscatter strength (dB)</span>
+0080     <span class="comment">%</span>
+0081     <span class="comment">%   ADCP methods</span>
+0082     <span class="comment">%   bad - filter in use</span>
+0083     <span class="comment">%   xform - coordinate transformation matrices</span>
+0084     <span class="comment">%   depth_cell_offset - xyz offset from transducer to depth cell</span>
+0085     <span class="comment">%   velocity - get velocity profile data</span>
+0086     <span class="comment">%   plot_filters - plot active profile data filters</span>
+0087     <span class="comment">%   plot_orientations - plot orientations of ADCP</span>
+0088     <span class="comment">%   plot_velocity - plot velocity profiling data</span>
+0089     <span class="comment">%</span>
+0090     <span class="comment">%   ADCP static methods:</span>
+0091     <span class="comment">%   beam_2_instrument - beam to instrument transformation matrices</span>
+0092     <span class="comment">%   head_tilt - tilt matrices</span>
+0093     <span class="comment">%   instrument_2_beam - instrument to beam transformation matrices</span>
+0094     <span class="comment">%   int16_to_double - transform int16 to double values</span>
+0095     <span class="comment">%   invert_xform - invert transformation matrices</span>
+0096     <span class="comment">%</span>
+0097     <span class="comment">% see also:VMADCP</span>
+0098     properties(SetObservable, AbortSet)
+0099         <span class="comment">% ADCP/raw</span>
+0100         <span class="comment">%</span>
+0101         <span class="comment">%   raw adcp structure as read with readADCP.m. Setting this</span>
+0102         <span class="comment">%   property will reset the transducer and water properties.</span>
+0103         <span class="comment">%</span>
+0104         <span class="comment">% see also: ADCP, transducer, water</span>
+0105         raw(1,1) struct;
+0106         
+0107         <span class="comment">% ADCP/temperature_offset</span>
+0108         <span class="comment">%</span>
+0109         <span class="comment">%   Specifies the temperature offset for Workhorse ADCPs for ADC</span>
+0110         <span class="comment">%   channels. Default is -0.35. PS0 result</span>
+0111         <span class="comment">%</span>
+0112         <span class="comment">% see also: ADCP</span>
+0113         temperature_offset(1,1) double = -0.35
+0114         
+0115         
+0116 
+0117 
+0118         on_battery(1,1) logical = false;
+0119     <span class="keyword">end</span>
+0120     properties(Dependent, SetAccess=private)     
+0121         <span class="comment">% ADCP/type</span>
+0122         <span class="comment">%</span>
+0123         <span class="comment">%   Get the type of ADCP that is being used.</span>
+0124         <span class="comment">%</span>
+0125         <span class="comment">% see also: ADCP, rdi.ADCP_Type</span>
+0126         type rdi.ADCP_Type 
+0127 
+0128 
+0129         <span class="comment">% ADCP/fileid read only property</span>
+0130         <span class="comment">%</span>
+0131         <span class="comment">% fileid contains a fileid for each ensemble corresponding to the</span>
+0132         <span class="comment">% file from which it was read</span>
+0133         <span class="comment">%</span>
+0134         <span class="comment">% see also: ADCP</span>
+0135         fileid
+0136         
+0137         <span class="comment">% ADCP/convexity read only property</span>
+0138         <span class="comment">%</span>
+0139         <span class="comment">% convexity of the instrument. 1 for convex, -1 for concave</span>
+0140         <span class="comment">%</span>
+0141         <span class="comment">% see also: ADCP</span>
+0142         convexity
+0143         
+0144         <span class="comment">% ADCP/is_upward read only property</span>
+0145         <span class="comment">%</span>
+0146         <span class="comment">% logical value indicating whether instrument is pointing upward.</span>
+0147         <span class="comment">%</span>
+0148         <span class="comment">% see also: ADCP</span>
+0149         is_upward
+0150         
+0151         <span class="comment">% ADCP/tilts_used_in_transform read only property</span>
+0152         <span class="comment">%</span>
+0153         <span class="comment">% logical value indicating whether tilts were used in</span>
+0154         <span class="comment">% transformation</span>
+0155         <span class="comment">%</span>
+0156         <span class="comment">% see also: ADCP</span>
+0157         tilts_used_in_transform
+0158         
+0159         <span class="comment">% ADCP/bin_mapping_used read only property</span>
+0160         <span class="comment">%</span>
+0161         <span class="comment">% logical value indicating whether bin mapping was used.</span>
+0162         <span class="comment">%</span>
+0163         <span class="comment">% see also: ADCP</span>
+0164         bin_mapping_used
+0165         
+0166         <span class="comment">% ADCP/three_beam_solutions_used  read only property</span>
+0167         <span class="comment">%</span>
+0168         <span class="comment">% logical value indicating whether three beam solutions were used</span>
+0169         <span class="comment">%</span>
+0170         <span class="comment">% see also: ADCP</span>
+0171         three_beam_solutions_used
+0172         
+0173         <span class="comment">% ADCP/blanking  read only property</span>
+0174         <span class="comment">%</span>
+0175         <span class="comment">% blanking distance (m), i.e. unmeasured distance near transducer</span>
+0176         <span class="comment">% due to ringing.</span>
+0177         <span class="comment">%</span>
+0178         <span class="comment">% see also: ADCP</span>
+0179         blanking
+0180         
+0181         <span class="comment">% ADCP/lengthxmitpulse  read only property</span>
+0182         <span class="comment">%</span>
+0183         <span class="comment">% length of transmitted pulse (m), length of transmitted pulse</span>
+0184         <span class="comment">%</span>
+0185         <span class="comment">% see also: ADCP</span>
+0186         lengthxmitpulse
+0187         
+0188         <span class="comment">% ADCP/headalign read only property</span>
+0189         <span class="comment">%</span>
+0190         <span class="comment">% heading alignment, i.e. offset between ship heading and ADCP</span>
+0191         <span class="comment">% heading in degrees</span>
+0192         <span class="comment">%</span>
+0193         <span class="comment">% see also: ADCP</span>
+0194         headalign      
+0195 
+0196         <span class="comment">% ADCP/bandwidth read only property</span>
+0197         <span class="comment">%</span>
+0198         <span class="comment">% bandwidth used (0=wide, 1=narrow)</span>
+0199         <span class="comment">%</span>
+0200         <span class="comment">% see also: ADCP</span>
+0201         bandwidth
+0202 
+0203         <span class="comment">% ADCP/current read only property</span>
+0204         <span class="comment">%</span>
+0205         <span class="comment">% current on transducer (A)</span>
+0206         <span class="comment">%</span>
+0207         <span class="comment">% see also: ADCP</span>
+0208         current
+0209         
+0210         <span class="comment">% ADCP/current_factor read only property</span>
+0211         <span class="comment">%</span>
+0212         <span class="comment">% factor to compute current from ADCP's ADC channels</span>
+0213         <span class="comment">%</span>
+0214         <span class="comment">% see also: ADCP</span>
+0215         current_factor
+0216         
+0217         <span class="comment">% ADCP/voltage read only property</span>
+0218         <span class="comment">%</span>
+0219         <span class="comment">% voltage on transducer (V)</span>
+0220         <span class="comment">%</span>
+0221         <span class="comment">% see also: ADCP</span>
+0222         voltage
+0223         
+0224         <span class="comment">% ADCP/voltage_factor read only property</span>
+0225         <span class="comment">%</span>
+0226         <span class="comment">% factor to convert ADC channel value to voltage</span>
+0227         <span class="comment">%</span>
+0228         <span class="comment">% see also: ADCP</span>
+0229         voltage_factor
+0230 
+0231         voltage_offset
+0232 
+0233         frequency
+0234         
+0235         <span class="comment">% ADCP/power read only property</span>
+0236         <span class="comment">%</span>
+0237         <span class="comment">% Power on transducer (W)</span>
+0238         <span class="comment">%</span>
+0239         <span class="comment">% see also: ADCP</span>
+0240         power
+0241         
+0242         <span class="comment">% ADCP/attitude_temperature read only property</span>
+0243         <span class="comment">%</span>
+0244         <span class="comment">% Attitude temperature of transducer (Celsius)</span>
+0245         <span class="comment">%</span>
+0246         <span class="comment">% see also: ADCP</span>
+0247         attitude_temperature
+0248         
+0249         <span class="comment">% ADCP/intensity_scale</span>
+0250         <span class="comment">%</span>
+0251         <span class="comment">% Echo intensity scaling (dB/count)</span>
+0252         <span class="comment">%</span>
+0253         <span class="comment">% see also: ADCP</span>
+0254         intensity_scale
+0255         
+0256         <span class="comment">% ADCP/backscatter_constant</span>
+0257         <span class="comment">%</span>
+0258         <span class="comment">% Instrument specific backscatter constant (dB)</span>
+0259         <span class="comment">%</span>
+0260         <span class="comment">% see also: ADCP</span>
+0261         backscatter_constant
+0262 
+0263         typical_pdbw
+0264 
+0265         transducer_radius
+0266 
+0267         <span class="comment">% ADCP/noise_level</span>
+0268         <span class="comment">%</span>
+0269         <span class="comment">%   Specifies the background noise received by the instrument in</span>
+0270         <span class="comment">%   counts. Default is -40. PT3 command</span>
+0271         <span class="comment">%</span>
+0272         <span class="comment">% see also: ADCP</span>
+0273         noise_level
+0274     <span class="keyword">end</span>
+0275 
+0276     properties(Constant)
+0277         <span class="comment">% frequency for Sentinel ADCPs</span>
+0278         sentinel_freq = [38.4, 76.8, 153.6, 307.2,<span class="keyword">...</span>
+0279             491.52, 983.04, 2457.6]*1e3
+0280 
+0281         <span class="comment">% frequency for Workhorse ADCPs</span>
+0282         workhorse_freq = [38.4, 76.8, 153.6, 307.2,<span class="keyword">...</span>
+0283             614.4, 1228.8, 2457.6]*1e3
+0284 
+0285         <span class="comment">% voltage scaling for workhorse ADCPs (from workhorse command and</span>
+0286         <span class="comment">% output data format manual, Oct 2022, under ADC channels)</span>
+0287         wh_v_scaling = [2092719, 592157, 592157, 380667, 253765, 253765]
+0288 
+0289         <span class="comment">% current scaling for workhorse ADCPs (from workhorse command and</span>
+0290         <span class="comment">% output data format manual, Oct 2022, under ADC channels)</span>
+0291         wh_i_scaling = [43838, 11451, 11451, 11451, 11451, 11451, 11451]
+0292     <span class="keyword">end</span>
+0293 
+0294     methods
+0295         <span class="comment">%%% Constructor method %%%</span>
+0296         <a name="_sub0" href="#_subfunctions" class="code">function obj=ADCP(varargin)</a>
+0297             obj = obj@<a href="ADCP.html" class="code" title="">ADCP</a>(varargin{:});
+0298             obj.instrument_matrix_provider = [
+0299                 rdi.InstrumentMatrixFromCalibration;
+0300                 rdi.InstrumentMatrixFromBAngle
+0301                 ];
+0302             obj.heading_provider = [
+0303                 rdi.HeadingProviderTFiles;
+0304                 rdi.HeadingInternal
+0305                 ];
+0306             <span class="keyword">for</span> ca=1:nargin
+0307                 <span class="keyword">if</span> isstruct(varargin{ca})
+0308                     obj.raw=varargin{1};
+0309                 <span class="keyword">end</span>
+0310             <span class="keyword">end</span>
+0311             t = strsplit(string(obj.type(1)),<span class="string">'_'</span>);
+0312             t = strcat(t(1:end-1));
+0313             t = lower(t);
+0314             <span class="keyword">if</span> ~isscalar(t)
+0315                 t=[t{:}];
+0316             <span class="keyword">end</span>
+0317             obj.description = &quot;RDI&quot; + &quot; &quot; + t + &quot; &quot; +<span class="keyword">...</span>
+0318                 obj.frequency(1)/1000 + &quot; KHz&quot;;
+0319         <span class="keyword">end</span>
+0320 
+0321         <span class="comment">%%% Set and Get methods %%%</span>
+0322         <a name="_sub1" href="#_subfunctions" class="code">function file_id=get.fileid(obj)</a>
+0323             file_id=obj.raw.FileNumber;
+0324         <span class="keyword">end</span>
+0325         <a name="_sub2" href="#_subfunctions" class="code">function ha=get.headalign(obj)</a>
+0326             ha=double(obj.raw.headalign)/100;
+0327         <span class="keyword">end</span>
+0328         <a name="_sub3" href="#_subfunctions" class="code">function conv=get.convexity(obj)</a>
+0329             conv=reshape(bin2dec(obj.raw.sysconf(4,:)'),1,[]);
+0330             conv(conv==0)=-1;
+0331         <span class="keyword">end</span>
+0332         <a name="_sub4" href="#_subfunctions" class="code">function up=get.is_upward(obj)</a>
+0333             up=reshape(bin2dec(obj.raw.sysconf(8,:)')==1,1,[]);
+0334         <span class="keyword">end</span>
+0335 
+0336         <a name="_sub5" href="#_subfunctions" class="code">function tf=get.tilts_used_in_transform(obj)</a>
+0337             tf=reshape(bin2dec(obj.raw.corinfo(3,:)'),1,[])==1;
+0338         <span class="keyword">end</span>
+0339         <a name="_sub6" href="#_subfunctions" class="code">function tf=get.bin_mapping_used(obj)</a>
+0340             tf=reshape(bin2dec(obj.raw.corinfo(1,:)'),1,[])==1;
+0341         <span class="keyword">end</span>
+0342         <a name="_sub7" href="#_subfunctions" class="code">function tf=get.three_beam_solutions_used(obj)</a>
+0343             tf=reshape(bin2dec(obj.raw.corinfo(2,:)'),1,[])==1;
+0344         <span class="keyword">end</span>
+0345         <a name="_sub8" href="#_subfunctions" class="code">function blank=get.blanking(obj)</a>
+0346             blank=double(obj.raw.blnk)/100;
+0347         <span class="keyword">end</span>
+0348         <a name="_sub9" href="#_subfunctions" class="code">function l=get.lengthxmitpulse(obj)</a>
+0349             <span class="keyword">if</span> isfield(obj.raw,<span class="string">'sp_transmit_length'</span>) <span class="comment">% streampro leader support</span>
+0350                 l=double(obj.raw.sp_transmit_length)/1000;
+0351             <span class="keyword">else</span>
+0352                 l=double(obj.raw.lngthtranspulse)/100;
+0353             <span class="keyword">end</span>
+0354         <span class="keyword">end</span>
+0355         <a name="_sub10" href="#_subfunctions" class="code">function val=get.bandwidth(obj)</a>
+0356             val=double(obj.raw.bandwidth);
+0357         <span class="keyword">end</span>
+0358         <a name="_sub11" href="#_subfunctions" class="code">function val = get.frequency(obj)</a>
+0359             val = nan(1,obj.nensembles);
+0360             val(obj.type == rdi.ADCP_Type.STREAMPRO_31) = 2e6;
+0361             val(obj.type == rdi.ADCP_Type.PINNACLE_61) = 44e3;
+0362             id = bin2dec(fliplr(obj.raw.sysconf(1:3,:)'))'+2;
+0363             is_sent = obj.type == rdi.ADCP_Type.SENTINELV_47 |<span class="keyword">...</span>
+0364                 obj.type == rdi.ADCP_Type.SENTINELV_66;
+0365             val(is_sent) = obj.sentinel_freq(id(is_sent));
+0366             val(~is_sent) = obj.workhorse_freq(id(~is_sent));
+0367             val(obj.type == rdi.ADCP_Type.RIVERPRO_56) = <span class="keyword">...</span>
+0368                 obj.workhorse_freq(6); <span class="comment">% riverpro is always 1200 khz</span>
+0369         <span class="keyword">end</span>
+0370         <a name="_sub12" href="#_subfunctions" class="code">function val = get.voltage_offset(obj)</a>
+0371             val = zeros(size(1,obj.nensembles));
+0372             val(obj.type == rdi.ADCP_Type.PINNACLE_61)=24;
+0373         <span class="keyword">end</span>
+0374 
+0375         <a name="_sub13" href="#_subfunctions" class="code">function val=get.voltage_factor(obj) </a><span class="comment">% From workhorse operation manual and PDDecoder software</span>
+0376             val = 1e5*ones(size(obj.type));
+0377             val(obj.type == rdi.ADCP_Type.TASMAN_74 |<span class="keyword">...</span>
+0378                 obj.type == rdi.ADCP_Type.PATHFINDER_67) = 1e6;
+0379             isw = obj.is_workhorse;
+0380             freq = obj.frequency;
+0381             [~, freq_idx] = ismember(freq, obj.workhorse_freq);
+0382             fgood = freq_idx ~= 0;
+0383             val(isw &amp; fgood) = obj.wh_v_scaling(freq_idx(isw &amp; fgood));
+0384         <span class="keyword">end</span>
+0385         <a name="_sub14" href="#_subfunctions" class="code">function val=get.current(obj)</a>
+0386             val=reshape(double(obj.raw.ADC(:,1)),1,[]).*obj.current_factor/1e6;
+0387         <span class="keyword">end</span>
+0388         <a name="_sub15" href="#_subfunctions" class="code">function val=get.voltage(obj)</a>
+0389             val=reshape(double(obj.raw.ADC(:,2)),1,[]).*<span class="keyword">...</span>
+0390                 obj.voltage_factor/1e6+obj.voltage_offset;
+0391         <span class="keyword">end</span>
+0392         <a name="_sub16" href="#_subfunctions" class="code">function val=get.power(obj)</a>
+0393             <span class="comment">%%% Has voltage and current</span>
+0394             has_volt = reshape(obj.raw.ADC(:,2)~=0,1,[]);
+0395             has_curr = reshape(obj.raw.ADC(:,1)~=0,1,[]);
+0396             val = nan(1,obj.nensembles);
+0397 
+0398             has_v_and_c = has_volt &amp; has_curr;
+0399             val(has_v_and_c) = obj.voltage(has_v_and_c) .* <span class="keyword">...</span>
+0400                 obj.current(has_v_and_c);
+0401 
+0402             
+0403             <span class="comment">%%% Has voltage, but no current</span>
+0404             only_v  = has_volt &amp; ~has_curr;
+0405             [~,pdbw_bat] = obj.get_instrument_characteristics(true);
+0406             [~,pdbw_ps] = obj.get_instrument_characteristics(false);
+0407             
+0408             <span class="comment">% workhorses</span>
+0409             iswh = obj.is_workhorse;
+0410             val(iswh &amp; only_v) = 10 .^ ( (pdbw_bat(iswh &amp; only_v) +<span class="keyword">...</span>
+0411                 20 * log10(obj.voltage(iswh &amp; only_v) / 32) ) / 10);
+0412             
+0413             <span class="comment">% pioneer and explorer</span>
+0414             ispe = obj.type == rdi.ADCP_Type.PIONEER_73 |<span class="keyword">...</span>
+0415                 obj.type == rdi.ADCP_Type.EXPLORER_34;
+0416             val(ispe &amp; only_v) = 10 .^ ( (pdbw_ps(ispe &amp; only_v) +<span class="keyword">...</span>
+0417                 20 * log10(obj.voltage(ispe &amp; only_v) / 32) ) / 10);
+0418 
+0419             <span class="comment">% riogrande, channelmaster, riverpro, riverray</span>
+0420             isrg = obj.type == rdi.ADCP_Type.RIO_GRANDE_10 |<span class="keyword">...</span>
+0421                 obj.type == rdi.ADCP_Type.CHANNELMASTER_28 |<span class="keyword">...</span>
+0422                 obj.type == rdi.ADCP_Type.RIVERPRO_56 |<span class="keyword">...</span>
+0423                 obj.type == rdi.ADCP_Type.RIVERRAY_44;
+0424             val(isrg &amp; only_v) = 10 .^ ( (pdbw_ps(isrg &amp; only_v) +<span class="keyword">...</span>
+0425                 20 * log10(obj.voltage(isrg &amp; only_v) / 12) ) / 10);
+0426 
+0427             <span class="comment">% sentinel V</span>
+0428             isst = obj.type == rdi.ADCP_Type.SENTINELV_47 |<span class="keyword">...</span>
+0429                 obj.type == rdi.ADCP_Type.SENTINELV_66;
+0430             val(isst &amp; only_v) = 10 .^ ( (pdbw_bat(isst &amp; only_v) +<span class="keyword">...</span>
+0431                 20 * log10(obj.voltage(isst &amp; only_v) / 14) ) / 10);
+0432 
+0433             <span class="comment">%%% No voltage and no current</span>
+0434             typ = ~has_curr &amp; ~has_volt;
+0435             <span class="keyword">if</span> any(typ)
+0436                 warning([<span class="string">'Make sure you set on_battery property correctly '</span>,<span class="keyword">...</span>
+0437                     <span class="string">'for proper power computation.'</span>])
+0438             <span class="keyword">end</span>
+0439             val(typ) = obj.typical_pdbw(typ);
+0440         <span class="keyword">end</span>
+0441         <a name="_sub17" href="#_subfunctions" class="code">function val=get.attitude_temperature(obj)</a>
+0442             val = obj.temperature;
+0443             DC_COEF = 9.82697464e1;                                                    <span class="comment">% Temperature coefficients</span>
+0444             FIRST_COEF = -5.86074151382e-3;
+0445             SECOND_COEF = 1.60433886495e-7;
+0446             THIRD_COEF = -2.32924716883e-12;
+0447             t_cnts = reshape(double(obj.raw.ADC(obj.is_workhorse,6))*256,1,[]);                 <span class="comment">% Temperature Counts (ADC value)</span>
+0448             val(obj.is_workhorse) = obj.temperature_offset +<span class="keyword">...</span>
+0449                 ((THIRD_COEF.*t_cnts + SECOND_COEF).*<span class="keyword">...</span>
+0450                 t_cnts +<span class="keyword">...</span>
+0451                 FIRST_COEF).*t_cnts + DC_COEF;                                         <span class="comment">% real-time temperature of the transducer (C)</span>
+0452         <span class="keyword">end</span>
+0453         <a name="_sub18" href="#_subfunctions" class="code">function val=get.intensity_scale(obj)</a>
+0454             val=127.3./(obj.attitude_temperature+273); <span class="comment">% From WinRiver manual</span>
+0455             val(obj.type == rdi.ADCP_Type.RIVERRAY_44 |<span class="keyword">...</span>
+0456                 obj.type == rdi.ADCP_Type.RIVERPRO_56 |<span class="keyword">...</span>
+0457                 obj.type == rdi.ADCP_Type.EXPLORER_34 |<span class="keyword">...</span>
+0458                 obj.type == rdi.ADCP_Type.PIONEER_73) = 0.6;
+0459             val(obj.type == rdi.ADCP_Type.SENTINELV_47 |<span class="keyword">...</span>
+0460                 obj.type == rdi.ADCP_Type.SENTINELV_66) = 0.5;
+0461         <span class="keyword">end</span>
+0462         <a name="_sub19" href="#_subfunctions" class="code">function val=get.noise_level(obj)</a>
+0463             val=ones(1,obj.nensembles)*40;
+0464             val(obj.type == rdi.ADCP_Type.RIVERRAY_44 |<span class="keyword">...</span>
+0465                 obj.type == rdi.ADCP_Type.RIVERPRO_56 |<span class="keyword">...</span>
+0466                 obj.type == rdi.ADCP_Type.EXPLORER_34 |<span class="keyword">...</span>
+0467                 obj.type == rdi.ADCP_Type.PIONEER_73) = 50;
+0468             val(obj.type == rdi.ADCP_Type.SENTINELV_47 |<span class="keyword">...</span>
+0469                 obj.type == rdi.ADCP_Type.SENTINELV_66) = 40;
+0470             val = val .*obj.intensity_scale;
+0471         <span class="keyword">end</span>
+0472         <a name="_sub20" href="#_subfunctions" class="code">function val = get.typical_pdbw(obj)</a>
+0473             [~, val] = obj.get_instrument_characteristics;
+0474         <span class="keyword">end</span>
+0475 
+0476         <a name="_sub21" href="#_subfunctions" class="code">function val=get.backscatter_constant(obj)</a>
+0477             val = obj.get_instrument_characteristics;
+0478         <span class="keyword">end</span>
+0479 
+0480         <a name="_sub22" href="#_subfunctions" class="code">function val=get.type(obj)</a>
+0481             val = rdi.ADCP_Type(obj.raw.firmver);
+0482         <span class="keyword">end</span>
+0483         
+0484         <a name="_sub23" href="#_subfunctions" class="code">function val=get.transducer_radius(obj)</a>
+0485             wat = acoustics.Water;
+0486             [~,~,rayl] = obj.get_instrument_characteristics;
+0487             labda = wat.speedsound(0)./obj.frequency;
+0488             val = sqrt(rayl.*labda/pi);
+0489         <span class="keyword">end</span>
+0490 
+0491         <span class="comment">%%% Ordinary methods</span>
+0492         
+0493         <a name="_sub24" href="#_subfunctions" class="code">function val=get.current_factor(obj) </a><span class="comment">% From workhorse operation manual</span>
+0494             val = 1e5*ones(1,obj.nensembles);
+0495             isw = obj.is_workhorse;
+0496             freq = obj.frequency;
+0497             [~, freq_idx] = ismember(freq, obj.workhorse_freq);
+0498             fgood = freq_idx ~= 0;
+0499             val(isw &amp; fgood) = obj.wh_i_scaling(freq_idx(isw &amp; fgood));
+0500         <span class="keyword">end</span>
+0501         
+0502         <a name="_sub25" href="#_subfunctions" class="code">function tf=is_workhorse(obj)</a>
+0503            tf=ismember(obj.type,[<span class="keyword">...</span>
+0504                rdi.ADCP_Type.WORKHORSE_8;<span class="keyword">...</span>
+0505                rdi.ADCP_Type.WORKHORSE_16;<span class="keyword">...</span>
+0506                rdi.ADCP_Type.WORKHORSE_43;<span class="keyword">...</span>
+0507                rdi.ADCP_Type.WORKHORSE_50;<span class="keyword">...</span>
+0508                rdi.ADCP_Type.WORKHORSE_51;<span class="keyword">...</span>
+0509                rdi.ADCP_Type.WORKHORSE_52;<span class="keyword">...</span>
+0510                rdi.ADCP_Type.WORKHORSE_77;<span class="keyword">...</span>
+0511                rdi.ADCP_Type.WORKHORSE_78<span class="keyword">...</span><span class="comment">                                                                      </span>
+0512                ]);
+0513         <span class="keyword">end</span>
+0514     <span class="keyword">end</span>
+0515     methods(Access = protected)
+0516         <a name="_sub26" href="#_subfunctions" class="code">function tm=get_xform(obj,dst, src,varargin)</a>
+0517             <span class="keyword">if</span> nargin &lt; 3
+0518                 src=obj.coordinate_system;
+0519             <span class="keyword">end</span>
+0520             P=inputParser;
+0521             P.addParameter(<span class="string">'Geometry'</span>, false,@(x) isscalar(x) &amp;&amp; islogical(x));
+0522             P.parse(varargin{:});
+0523             
+0524             tm = repmat(shiftdim(eye(4),-2),1,obj.nensembles);
+0525             I=CoordinateSystem.Instrument;
+0526             S=CoordinateSystem.Ship;
+0527             E=CoordinateSystem.Earth;
+0528             B=CoordinateSystem.Beam;
+0529             exp_cfilt=true(1,obj.nensembles); <span class="comment">% dummy filter to expand scalar input</span>
+0530             croll=obj.roll;
+0531             croll(obj.is_upward)=croll(obj.is_upward)+180;
+0532             ha=obj.headalign;
+0533             cpitch=obj.pitch;
+0534             head=obj.heading;
+0535             
+0536             <span class="comment">% FORWARD</span>
+0537             <span class="comment">% from lower than instrument to instrument</span>
+0538             cfilt = exp_cfilt &amp; dst &gt;= I &amp; src &lt; I;
+0539             tmptm=obj.instrument_matrix_provider.b2i_matrix(obj);
+0540             tm(:,cfilt,:,:)=tmptm(:,cfilt,:,:);
+0541             
+0542             <span class="comment">% from lower than ship to ship</span>
+0543             cfilt = exp_cfilt &amp; dst &gt;= S &amp; src &lt; S;
+0544             tm(1,cfilt,:,:)=helpers.matmult(<span class="keyword">...</span>
+0545                 obj.head_tilt(ha(cfilt),cpitch(cfilt), croll(cfilt)),<span class="keyword">...</span>
+0546                 tm(1,cfilt,:,:));
+0547             
+0548             <span class="comment">% from lower than earth to earth</span>
+0549             cfilt = exp_cfilt &amp; dst &gt;= E &amp; src &lt; E;
+0550             tm(:,cfilt,:,:)=helpers.matmult(<span class="keyword">...</span>
+0551                 obj.head_tilt(head(cfilt)),<span class="keyword">...</span>
+0552                 tm(:,cfilt,:,:));
+0553             
+0554             <span class="comment">% INVERSE</span>
+0555             <span class="comment">% from higher than ship to ship</span>
+0556             cfilt = exp_cfilt &amp; dst &lt;= S &amp; src &gt; S;
+0557             tm(:,cfilt,:,:)=permute(obj.head_tilt(head(cfilt)),[1,2,4,3]);
+0558             
+0559             <span class="comment">% from higher than instrument to instrument</span>
+0560             cfilt = exp_cfilt &amp; dst &lt;= I &amp; src &gt; I;
+0561             <span class="keyword">if</span> any(strcmp(P.UsingDefaults,<span class="string">'Geometry'</span>))
+0562                 cpitch(~obj.tilts_used_in_transform)=0; <span class="comment">% Take into account whether tilts where used when transforming back</span>
+0563                 croll(~obj.tilts_used_in_transform)=0; <span class="comment">% Take into account whether tilts where used when transforming back</span>
+0564             <span class="keyword">elseif</span> ~P.Results.Geometry
+0565                 cpitch(:)=0;
+0566                 croll(:)=0;
+0567             <span class="keyword">end</span>
+0568                 
+0569             tm(1,cfilt,:,:)=helpers.matmult(<span class="keyword">...</span>
+0570                 permute(obj.head_tilt(ha(cfilt),cpitch(cfilt), croll(cfilt)),[1,2,4,3]),<span class="keyword">...</span>
+0571                 tm(1,cfilt,:,:));
+0572             
+0573             <span class="comment">% from higher than beam to beam</span>
+0574             cfilt = exp_cfilt &amp; dst == B &amp; src &gt; B;
+0575             tmptm=obj.instrument_matrix_provider.i2b_matrix(obj);
+0576             tm(:,cfilt,:,:)=helpers.matmult(<span class="keyword">...</span>
+0577                 tmptm(:,cfilt,:,:),<span class="keyword">...</span>
+0578                 tm(1,cfilt,:,:));
+0579         <span class="keyword">end</span>
+0580         <a name="_sub27" href="#_subfunctions" class="code">function vel=get_velocity(obj,dst,filter)</a>
+0581             vel=obj.int16_to_double(obj.raw.VEL)/1000;
+0582             B=CoordinateSystem.Beam;
+0583             src=obj.coordinate_system;
+0584             <span class="keyword">if</span> nargin &gt; 1 &amp;&amp; ~all(dst == src)
+0585                 <span class="keyword">if</span> any(dst==B &amp; ~(src==B) &amp; obj.bin_mapping_used)
+0586                     warning(<span class="string">'Bin mapping was used: backward transformation to beam coordinates might be incorrect'</span>)
+0587                 <span class="keyword">end</span>
+0588                 tm=obj.xform(dst);
+0589                 vel=helpers.matmult(tm, vel);
+0590             <span class="keyword">end</span>
+0591             <span class="keyword">if</span> nargin &gt; 2
+0592                 bad=obj.bad(filter);
+0593             <span class="keyword">else</span>
+0594                 bad=obj.bad();
+0595             <span class="keyword">end</span>
+0596             vel(bad)=nan;
+0597         <span class="keyword">end</span>
+0598         <a name="_sub28" href="#_subfunctions" class="code">function cs=get_coordinate_system(obj)</a>
+0599             csnum=reshape(bin2dec(obj.raw.corinfo(4:5,:)'),1,[]);
+0600             cs(1,obj.nensembles)=CoordinateSystem.Beam;
+0601             cs(csnum==2)=CoordinateSystem.Instrument;
+0602             cs(csnum==1)=CoordinateSystem.Ship;
+0603             cs(csnum==3)=CoordinateSystem.Earth;
+0604         <span class="keyword">end</span>
+0605         <a name="_sub29" href="#_subfunctions" class="code">function ang=get_beam_angle(obj)</a>
+0606             <span class="comment">% get beam angle according to PDD_Helper.c (rdi code)</span>
+0607             ang = nan(1,obj.nensembles);
+0608             ang_sys=reshape(bin2dec(obj.raw.sysconf(9:10,:)'),1,[]);
+0609             ang(ang_sys==0)=15;
+0610             ang(ang_sys==2)=20;
+0611             ang(ang_sys==3)=30;
+0612             has_no_ang = ~ismember(ang_sys, [0 2 3]);
+0613             is_horz_or_sent = ismember(obj.type,<span class="keyword">...</span>
+0614                 [rdi.ADCP_Type.WH_HORIZONTAL_11,<span class="keyword">...</span>
+0615                 rdi.ADCP_Type.SENTINELV_66]);
+0616             ang(has_no_ang &amp; is_horz_or_sent) = 25;
+0617             ang(has_no_ang &amp; ~is_horz_or_sent) = 40; 
+0618         <span class="keyword">end</span>
+0619         <a name="_sub30" href="#_subfunctions" class="code">function nens=get_nensembles(obj)</a>
+0620             nens=size(obj.fileid,2);
+0621         <span class="keyword">end</span>
+0622         <a name="_sub31" href="#_subfunctions" class="code">function nb=get_nbeams(obj)</a>
+0623             nb=double(obj.raw.usedbeams);
+0624         <span class="keyword">end</span>
+0625         <a name="_sub32" href="#_subfunctions" class="code">function c=get_cellsize(obj)</a>
+0626             <span class="keyword">if</span> isfield(obj.raw,<span class="string">'sp_bin_space'</span>) <span class="comment">%streampro leader support (space makes more sense than size, for the actual use. These seem always to match btw)</span>
+0627                 c=double(obj.raw.sp_bin_space)/1000;
+0628             <span class="keyword">else</span>
+0629                 c=double(obj.raw.binsize)/100;
+0630             <span class="keyword">end</span>
+0631         <span class="keyword">end</span>
+0632         <a name="_sub33" href="#_subfunctions" class="code">function val=get_temperature(obj)</a>
+0633             val=double(obj.raw.temperature)/100;
+0634         <span class="keyword">end</span>
+0635         <a name="_sub34" href="#_subfunctions" class="code">function val=get_salinity(obj)</a>
+0636             val=double(obj.raw.salinity);
+0637         <span class="keyword">end</span>
+0638         <a name="_sub35" href="#_subfunctions" class="code">function val=get_pressure(obj)</a>
+0639             <span class="keyword">if</span> any(obj.type == rdi.ADCP_Type.STREAMPRO_31)
+0640                 warning(<span class="string">'Streampro does not record pressure'</span>)
+0641             <span class="keyword">end</span>
+0642             funderflow=obj.raw.pressure&gt;3e9;
+0643             val=double(obj.raw.pressure);
+0644             val(funderflow)=val(funderflow)-double(intmax(<span class="string">'uint32'</span>));
+0645             val=val*10;
+0646         <span class="keyword">end</span>
+0647         <a name="_sub36" href="#_subfunctions" class="code">function t=get_time(obj)</a>
+0648             timeV = obj.raw.timeV;
+0649             timeV1C = obj.raw.timeV1C;
+0650             is_streampro = obj.type == rdi.ADCP_Type.STREAMPRO_31;
+0651             timeV(is_streampro, :) =<span class="keyword">...</span>
+0652                 timeV1C(is_streampro, :) + [2000 0 0 0 0 0];
+0653             t=reshape(datetime(timeV,<span class="string">'TimeZone'</span>,obj.timezone),1,[]);
+0654         <span class="keyword">end</span>
+0655         <a name="_sub37" href="#_subfunctions" class="code">function db1=get_distmidfirstcell(obj)</a>
+0656             <span class="keyword">if</span> isfield(obj.raw,<span class="string">'sp_mid_bin1'</span>) <span class="comment">% streampro leader support (more accurate)</span>
+0657                 db1=double(obj.raw.sp_mid_bin1)/1000;
+0658             <span class="keyword">else</span>
+0659                 db1=double(obj.raw.distmidbin1)/100;
+0660             <span class="keyword">end</span>
+0661         <span class="keyword">end</span>
+0662 
+0663         <a name="_sub38" href="#_subfunctions" class="code">function n=get_ncells(obj)</a>
+0664             n=double(obj.raw.nbins);
+0665         <span class="keyword">end</span>
+0666         <a name="_sub39" href="#_subfunctions" class="code">function val=get_echo(obj)</a>
+0667             val=double(obj.raw.ECHO).*obj.intensity_scale;
+0668         <span class="keyword">end</span>
+0669 
+0670         <a name="_sub40" href="#_subfunctions" class="code">function [C, Pdbw, rayl] = get_instrument_characteristics(obj, bat)</a>
+0671             <span class="comment">% characteristics from FS031</span>
+0672             tp = obj.type;
+0673             freq = obj.frequency;
+0674             isw = obj.is_workhorse;
+0675             wh_freq = obj.workhorse_freq;
+0676             st_freq = obj.sentinel_freq;
+0677             bw = obj.bandwidth;
+0678             <span class="keyword">if</span> nargin &lt; 2
+0679                 bat = obj.on_battery;
+0680             <span class="keyword">end</span>
+0681             C = nan(1,obj.nensembles);
+0682             Pdbw = nan(1,obj.nensembles);
+0683             rayl = nan(1,obj.nensembles);
+0684 
+0685             iscm = tp == rdi.ADCP_Type.CHANNELMASTER_28;
+0686             C(iscm &amp; freq == wh_freq(4) &amp; bw == 0) = -143.4; <span class="comment">% 300 high</span>
+0687             C(iscm &amp; freq == wh_freq(4) &amp; bw == 1) = -152.26; <span class="comment">% 300 low</span>
+0688             C(iscm &amp; freq == wh_freq(5) &amp; bw == 0) = -139.08; <span class="comment">% 600 high</span>
+0689             C(iscm &amp; freq == wh_freq(5) &amp; bw == 1) = -147.28; <span class="comment">% 600 low</span>
+0690             C(iscm &amp; freq == wh_freq(6) &amp; bw == 0) = -127.13; <span class="comment">% 1200 high</span>
+0691             C(iscm &amp; freq == wh_freq(6) &amp; bw == 1) = -137.17; <span class="comment">% 1200 low</span>
+0692 
+0693             Pdbw(iscm &amp; freq == wh_freq(4)) = 15.1; <span class="comment">% 300 high</span>
+0694             Pdbw(iscm &amp; freq == wh_freq(5)) = 12.0; <span class="comment">% 600 high</span>
+0695             Pdbw(iscm &amp; freq == wh_freq(6)) = 9.0; <span class="comment">% 1200 high</span>
+0696 
+0697             rayl(iscm &amp; freq == wh_freq(4)) = 2.69; <span class="comment">% 300 high</span>
+0698             rayl(iscm &amp; freq == wh_freq(5)) = 2.96; <span class="comment">% 600 high</span>
+0699             rayl(iscm &amp; freq == wh_freq(6)) = 1.71; <span class="comment">% 1200 high</span>
+0700 
+0701 
+0702             isex = tp == rdi.ADCP_Type.EXPLORER_34;
+0703             <span class="keyword">if</span> any(isex)
+0704                 obj.warning(<span class="keyword">...</span>
+0705                     <span class="string">'Assuming Explorer ADCP with piston transducer'</span>)
+0706             <span class="keyword">end</span>
+0707             C(isex &amp; bw == 0) = -132.73; <span class="comment">% high</span>
+0708             C(isex &amp; bw == 1) = -140.95; <span class="comment">% low</span>
+0709             Pdbw(isex) = 3;
+0710             rayl(isex) = 1.35;
+0711             
+0712             <span class="comment">% long ranger (only workhorse with 75 KHz)</span>
+0713             islr = isw &amp; freq == wh_freq(2);
+0714             C(islr &amp; bw == 0) = -161.19;
+0715             C(islr &amp; bw == 1) = -166.94;
+0716             Pdbw(islr &amp; bat) = 23.8;
+0717             Pdbw(islr &amp; ~bat) = 27.3;
+0718             rayl(islr) = 1.26;
+0719 
+0720 
+0721             isos = tp == rdi.ADCP_Type.OCEAN_SURVEYOR_14 |<span class="keyword">...</span>
+0722                 tp == rdi.ADCP_Type.OCEAN_SURVEYOR_23;
+0723             C(isos &amp; freq == wh_freq(1)) = -172.19; <span class="comment">% 38</span>
+0724             C(isos &amp; freq == wh_freq(2)) = -164.26; <span class="comment">% 75</span>
+0725             C(isos &amp; freq == wh_freq(3)) = -156.01; <span class="comment">% 150</span>
+0726             Pdbw(isos &amp; freq == wh_freq(1)) = 24.0; <span class="comment">% 38</span>
+0727             Pdbw(isos &amp; freq == wh_freq(2)) = 24.0; <span class="comment">% 75</span>
+0728             Pdbw(isos &amp; freq == wh_freq(3)) = 21.0; <span class="comment">% 150</span>
+0729             rayl(isos &amp; freq == wh_freq(1)) = 8.19; <span class="comment">% 38</span>
+0730             rayl(isos &amp; freq == wh_freq(2)) = 3.24; <span class="comment">% 75</span>
+0731             rayl(isos &amp; freq == wh_freq(3)) = 1.62; <span class="comment">% 150</span>
+0732 
+0733             ispi = tp == rdi.ADCP_Type.PIONEER_73;
+0734             C(ispi &amp; freq == wh_freq(4)) = -151.30; <span class="comment">% 300</span>
+0735             C(ispi &amp; freq == wh_freq(5)) = -145.25; <span class="comment">% 600</span>
+0736             Pdbw(ispi &amp; freq == wh_freq(4)) = 14; <span class="comment">% 300</span>
+0737             Pdbw(ispi &amp; freq == wh_freq(5)) = 9; <span class="comment">% 600</span>
+0738             rayl(ispi &amp; freq == wh_freq(4)) = 1.67; <span class="comment">% 300</span>
+0739             rayl(ispi &amp; freq == wh_freq(5)) = 1.31; <span class="comment">% 600</span>
+0740             
+0741             <span class="comment">% quarter master (only workhorse on 150 KHz)</span>
+0742             isqm = isw &amp; freq == wh_freq(3);
+0743             C(isqm &amp; bw == 0) = -153.75;
+0744             C(isqm &amp; bw == 1) = -161.01;
+0745             Pdbw(isqm &amp; bat) = 15.1;
+0746             Pdbw(isqm &amp; ~bat) = 18.6;
+0747             rayl(isqm) = 1.68;
+0748             
+0749 
+0750             isrg = tp == rdi.ADCP_Type.RIO_GRANDE_10;
+0751             C(isrg &amp; freq == wh_freq(5) &amp; bw == 0) = -139.09; <span class="comment">% 600 high</span>
+0752             C(isrg &amp; freq == wh_freq(5) &amp; bw == 1) = -149.14; <span class="comment">% 600 low</span>
+0753             C(isrg &amp; freq == wh_freq(6) &amp; bw == 0) = -129.44; <span class="comment">% 1200 high</span>
+0754             C(isrg &amp; freq == wh_freq(6) &amp; bw == 1) = -139.57; <span class="comment">% 1200 low</span>
+0755             Pdbw(isrg &amp; freq == wh_freq(5)) = 9; <span class="comment">% 600</span>
+0756             Pdbw(isrg &amp; freq == wh_freq(6)) = 4.8; <span class="comment">% 1200</span>
+0757             rayl(isrg &amp; freq == wh_freq(5)) = 1.75; <span class="comment">% 600</span>
+0758             rayl(isrg &amp; freq == wh_freq(6)) = 1.71; <span class="comment">% 1200</span>
+0759 
+0760             <span class="comment">%Riverpro (5b) or RioPro (4b)</span>
+0761             isrp = tp == rdi.ADCP_Type.RIVERPRO_56;
+0762             beamconf = bin2dec(obj.raw.sysconf(13:16,:)')';
+0763             is5b = beamconf == 10 | beamconf == 15;
+0764             <span class="comment">% RioPro</span>
+0765             C(isrp &amp; ~is5b &amp; freq == wh_freq(6) &amp; bw == 0) = -131.36;
+0766             C(isrp &amp; ~is5b &amp; freq == wh_freq(6) &amp; bw == 1) = -141.08;
+0767             Pdbw(isrp &amp; ~is5b &amp; freq == wh_freq(6)) = 7.8;
+0768             rayl(isrp &amp; ~is5b &amp; freq == wh_freq(6)) = 1.71;
+0769             
+0770             <span class="comment">% RiverPro</span>
+0771             C(isrp &amp; is5b &amp; freq == wh_freq(6) &amp; bw == 0) = -128.09;
+0772             C(isrp &amp; is5b &amp; freq == wh_freq(6) &amp; bw == 1) = -137.81;
+0773             Pdbw(isrp &amp; is5b &amp; freq == wh_freq(6)) = 7.8;
+0774             rayl(isrp &amp; is5b &amp; freq == wh_freq(6)) = 0.81;
+0775 
+0776             isrr = tp == rdi.ADCP_Type.RIVERRAY_44;
+0777             C(isrr) = -138.02;
+0778             Pdbw(isrr) = 9;
+0779             rayl(isrr) = 1.31;
+0780 
+0781             isst = tp == rdi.ADCP_Type.SENTINELV_47 |<span class="keyword">...</span>
+0782                 tp == rdi.ADCP_Type.SENTINELV_66;
+0783             <span class="comment">% V100: 300 KHz, V50: 500 KHz, V100: 1000 KHz</span>
+0784             C(isst &amp; freq == st_freq(4) &amp; bw == 0) = -144.74; <span class="comment">%V100 high</span>
+0785             C(isst &amp; freq == st_freq(4) &amp; bw == 1) = -151.24; <span class="comment">%V100 low</span>
+0786             C(isst &amp; freq == st_freq(5) &amp; bw == 0) = -139.18; <span class="comment">%V50 high</span>
+0787             C(isst &amp; freq == st_freq(5) &amp; bw == 1) = -145.73; <span class="comment">%V50 low</span>
+0788             C(isst &amp; freq == st_freq(6) &amp; bw == 0) = -135.49; <span class="comment">%V20 high</span>
+0789             C(isst &amp; freq == st_freq(6) &amp; bw == 1) = -143.32; <span class="comment">%V20 low</span>
+0790             Pdbw(isst &amp; freq == st_freq(4) &amp; bat) = 14; <span class="comment">%V100 bat</span>
+0791             Pdbw(isst &amp; freq == st_freq(4) &amp; ~bat) = 16.2; <span class="comment">%V100 ps</span>
+0792             Pdbw(isst &amp; freq == st_freq(5) &amp; bat) = 10.8; <span class="comment">%V50 bat</span>
+0793             Pdbw(isst &amp; freq == st_freq(5) &amp; ~bat) = 13; <span class="comment">%V50 ps</span>
+0794             Pdbw(isst &amp; freq == st_freq(6) &amp; bat) = 9; <span class="comment">%V20 bat</span>
+0795             Pdbw(isst &amp; freq == st_freq(6) &amp; ~bat) = 11.2; <span class="comment">%V20 ps</span>
+0796             rayl(isst &amp; freq == st_freq(4)) = 0.86; <span class="comment">%V100 bat</span>
+0797             rayl(isst &amp; freq == st_freq(4)) = 1.89; <span class="comment">%V100 ps</span>
+0798             rayl(isst &amp; freq == st_freq(5)) = 1.22; <span class="comment">%V50 bat</span>
+0799 
+0800             <span class="comment">% workhorse</span>
+0801             C(isw &amp; freq == wh_freq(4) &amp; bw == 0) = -140.78; <span class="comment">%WH300 high</span>
+0802             C(isw &amp; freq == wh_freq(4) &amp; bw == 1) = -151.64; <span class="comment">%WH300 low</span>
+0803             C(isw &amp; freq == wh_freq(5) &amp; bw == 0) = -139.09; <span class="comment">%WH600 high</span>
+0804             C(isw &amp; freq == wh_freq(5) &amp; bw == 1) = -149.14; <span class="comment">%WH600 low</span>
+0805             C(isw &amp; freq == wh_freq(6) &amp; bw == 0) = -129.44; <span class="comment">%WH1200 high</span>
+0806             C(isw &amp; freq == wh_freq(6) &amp; bw == 1) = -139.57; <span class="comment">%WH600 low</span>
+0807             Pdbw(isw &amp; freq == wh_freq(4) &amp; bat) = 14; <span class="comment">%WH300 bat</span>
+0808             Pdbw(isw &amp; freq == wh_freq(4) &amp; ~bat) = 17.5; <span class="comment">%WH300 ps</span>
+0809             Pdbw(isw &amp; freq == wh_freq(5) &amp; bat) = 9; <span class="comment">%WH600 bat</span>
+0810             Pdbw(isw &amp; freq == wh_freq(5) &amp; ~bat) = 12.5; <span class="comment">%WH600 ps</span>
+0811             Pdbw(isw &amp; freq == wh_freq(6) &amp; bat) = 4.8; <span class="comment">%WH1200 bat</span>
+0812             Pdbw(isw &amp; freq == wh_freq(6) &amp; ~bat) = 8.3; <span class="comment">%WH600 ps</span>
+0813             rayl(isw &amp; freq == wh_freq(4)) = 0.87; <span class="comment">%WH300</span>
+0814             rayl(isw &amp; freq == wh_freq(5)) = 1.75; <span class="comment">%WH600</span>
+0815             rayl(isw &amp; freq == wh_freq(6)) = 1.71; <span class="comment">%WH1200</span>
+0816         <span class="keyword">end</span>
+0817 
+0818         <a name="_sub41" href="#_subfunctions" class="code">function pt = get_transducer(obj, varargin)</a>
+0819         <span class="comment">% Reset tranducer properties</span>
+0820         <span class="comment">%</span>
+0821         <span class="comment">%   reset_tranducer(obj) assigns the frequency and radius</span>
+0822         <span class="comment">%   properties of the acoustics.Transducer object stored in the</span>
+0823         <span class="comment">%   transducer property</span>
+0824         <span class="comment">%</span>
+0825         <span class="comment">% see also: ADCP, transducer</span>
+0826             
+0827             pt=acoustics.PistonTransducer;
+0828             <span class="comment">% Handle phased array ADCPs</span>
+0829             <span class="keyword">if</span> obj.type==rdi.ADCP_Type.RIVERRAY_44
+0830                 <span class="keyword">if</span> ~isa(pt,<span class="string">'acoustics.PhasedArrayTransducer'</span>)
+0831                     pt=acoustics.PhasedArrayTransducer;
+0832                 <span class="keyword">end</span>
+0833                 pt.frequency=614.4e3; <span class="comment">% from RiverRay manual</span>
+0834                 pt.radius=0.076/2; <span class="comment">% from RiverRay manual</span>
+0835                 <span class="keyword">return</span>
+0836             <span class="keyword">end</span>
+0837             
+0838             <span class="comment">% Piston transducer ADCPs</span>
+0839             <span class="keyword">if</span> ~isa(pt,<span class="string">'acoustics.PistonTransducer'</span>)
+0840                 pt=acoustisc.PistonTransducer;
+0841             <span class="keyword">end</span>
+0842             pt.water=obj.water;
+0843             pt.depth=max(obj.pressure./9.81./pt.water.density,0);
+0844             pt.frequency = obj.frequency;
+0845             pt.radius = obj.transducer_radius;
+0846         <span class="keyword">end</span>
+0847         <a name="_sub42" href="#_subfunctions" class="code">function val=get_backscatter(obj)</a>
+0848             pt=obj.transducer;
+0849             R=obj.depth_cell_slant_range+obj.cellsize/2/cosd(obj.beam_angle); <span class="comment">% slant range to last quarter of cell</span>
+0850             two_alpha_R = 2.*pt.attenuation.*R;                    <span class="comment">% compute 2alphaR</span>
+0851             LDBM=10*log10(obj.lengthxmitpulse);
+0852             PDBW=10*log10(obj.power);
+0853             ec_lev = 10.^((obj.echo-obj.noise_level)/10)-1;
+0854             ec_lev(ec_lev&lt;=0)=nan;
+0855             val = obj.backscatter_constant + 10*log10((obj.attitude_temperature+273.16).*R.^2.*pt.near_field_correction(R).^2) - LDBM - PDBW + two_alpha_R + 10*log10(ec_lev); <span class="comment">% equation according to fsa-031, correcting goustiaus and van haren equation</span>
+0856             val(obj.bad)=nan;
+0857         <span class="keyword">end</span>
+0858     
+0859     <span class="keyword">end</span>
+0860     
+0861     methods (Static)
+0862         <a name="_sub43" href="#_subfunctions" class="code">function tm=head_tilt(heading,pitch,roll)</a>
+0863             <span class="comment">% Return the transformation matrix for the three tilts</span>
+0864             <span class="comment">%</span>
+0865             <span class="comment">%   tm=head_tilt(heading,pitch,roll) computes the rotation matrices</span>
+0866             <span class="comment">%   given the heading, pitch and roll angles in degrees.</span>
+0867             <span class="comment">%</span>
+0868             <span class="comment">%   see also: ADCP, xform</span>
+0869             zr=zeros(size(heading));
+0870             on=ones(size(heading));
+0871             sh=sind(heading);
+0872             ch=cosd(heading);
+0873             <span class="keyword">if</span> nargin &lt; 2
+0874                 pitch = zr;
+0875             <span class="keyword">end</span>
+0876             sp=sind(pitch);
+0877             cp=cosd(pitch);
+0878             <span class="keyword">if</span> nargin &lt; 3
+0879                 roll = zr;
+0880             <span class="keyword">end</span>
+0881             sr=sind(roll);
+0882             cr=cosd(roll);
+0883             tm = cat(3,<span class="keyword">...</span>
+0884                 cat(4,  ch.*cr+sh.*sp.*sr,  sh.*cp, ch.*sr-sh.*sp.*cr, zr),<span class="keyword">...</span>
+0885                 cat(4, -sh.*cr+ch.*sp.*sr,  ch.*cp, -sh.*sr-ch.*sp.*cr, zr),<span class="keyword">...</span>
+0886                 cat(4,            -cp.*sr,      sp,            cp.*cr, zr),<span class="keyword">...</span>
+0887                 cat(4,                 zr,      zr,                zr, on));
+0888         <span class="keyword">end</span>
+0889         <a name="_sub44" href="#_subfunctions" class="code">function d=int16_to_double(i)</a>
+0890             <span class="comment">% Transform 16 bit signed integers to double</span>
+0891             <span class="comment">%</span>
+0892             <span class="comment">%   d=int16_to_double(i) transforms the 16 bit integers in i to</span>
+0893             <span class="comment">%   doubles in d. Integers equal to -32768 are assigned to be NaNs.</span>
+0894             fbad=i==-32768;
+0895             d=double(i);
+0896             d(fbad)=nan;
+0897         <span class="keyword">end</span>
+0898         
+0899     <span class="keyword">end</span>
+0900 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

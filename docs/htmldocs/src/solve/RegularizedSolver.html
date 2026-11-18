@@ -1,0 +1,315 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of RegularizedSolver</title>
+  <meta name="keywords" content="RegularizedSolver">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="index.html">solve</a> &gt; RegularizedSolver.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../index.html"><img alt="<" border="0" src="../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\solve&nbsp;<img alt=">" border="0" src="../../right.png"></a></td></tr></table>-->
+
+<h1>RegularizedSolver
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="RegularizedSolver.html" class="code" title="">RegularizedSolver</a>	</li><li><a href="Solver.html" class="code" title="">Solver</a>	</li><li><a href="SolverOptions.html" class="code" title="">SolverOptions</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="LocationBasedRegularizedSolver.html" class="code" title="">LocationBasedRegularizedSolver</a>	</li><li><a href="RegularizedSolver.html" class="code" title="">RegularizedSolver</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function obj=RegularizedSolver(varargin)</a></li><li><a href="#_sub2" class="code">function MP = get_parameters(obj)</a></li><li><a href="#_sub3" class="code">function p = solve(obj, M, b)</a></li><li><a href="#_sub4" class="code">function [p, iter] = solve_single(obj, A, rhs)</a></li><li><a href="#_sub5" class="code">function [M, b, ns] = reorder_model_matrix(obj, Mb0, dat, cell_idx)</a></li><li><a href="#_sub6" class="code">function [vpos, vdat, xform, time, wl] = get_solver_input(obj)</a></li><li><a href="#_sub7" class="code">function [vdat,xform] = filter_and_vectorize(obj,vdat, xform)</a></li><li><a href="#_sub8" class="code">function xform = rotate_xform(obj, xform)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="RegularizedSolver.html" class="code" title="">RegularizedSolver</a> &lt; <a href="Solver.html" class="code" title="">Solver</a>
+0002     properties
+0003         <span class="comment">% Solver/adcp</span>
+0004         <span class="comment">%</span>
+0005         <span class="comment">%   Scalar VMADCP object holding the adcp data to compute the velocity</span>
+0006         <span class="comment">%</span>
+0007         <span class="comment">%   see also: Solver, VMADCP</span>
+0008         adcp (:,1) VMADCP {mustBeScalarOrEmpty} = rdi.VMADCP.empty
+0009 
+0010         <span class="comment">% Solver/ensemble_filter</span>
+0011         <span class="comment">%</span>
+0012         <span class="comment">%   Ensemble filter defining ensembles to include</span>
+0013         <span class="comment">%</span>
+0014         <span class="comment">%   see also: Solver, EnsembleFilter</span>
+0015         ensemble_filter (1,1) EnsembleFilter
+0016 
+0017         reg (1,1) Regularization
+0018 
+0019         Ropts (1,1) <a href="SolverOptions.html" class="code" title="">SolverOptions</a> = <a href="SolverOptions.html" class="code" title="">SolverOptions</a>
+0020     <span class="keyword">end</span>
+0021     methods
+0022         <a name="_sub0" href="#_subfunctions" class="code">function obj=RegularizedSolver(varargin)</a>
+0023             obj = obj@<a href="Solver.html" class="code" title="">Solver</a>(varargin{:})
+0024             <span class="comment">% All abstract Solver properties have been included</span>
+0025             has_vmadcp = false;
+0026             has_bathy = false;
+0027             has_xs = false;
+0028             has_opts = false;
+0029             has_reg = false;
+0030             <span class="keyword">for</span> cnt_arg=1:nargin
+0031                 cur_arg=varargin{cnt_arg};
+0032                 <span class="keyword">if</span> isa(cur_arg,<span class="string">'VMADCP'</span>)
+0033                     has_vmadcp=true;
+0034                     var = <span class="string">'adcp'</span>;
+0035                 <span class="keyword">elseif</span> isa(cur_arg, <span class="string">'Bathymetry'</span>)
+0036                     has_bathy=true;
+0037                     <span class="keyword">continue</span>
+0038                 <span class="keyword">elseif</span> isa(cur_arg, <span class="string">'Filter'</span>)
+0039                     var = <span class="string">'ensemble_filter'</span>;
+0040                 <span class="keyword">elseif</span> isa(cur_arg, <span class="string">'XSection'</span>)
+0041                     has_xs=true;
+0042                     <span class="keyword">continue</span>
+0043                 <span class="keyword">elseif</span> isa(cur_arg,<span class="string">'SolverOptions'</span>)
+0044                     has_opts = true;
+0045                     var = <span class="string">'opts'</span>;
+0046                 <span class="keyword">elseif</span> isa(cur_arg,<span class="string">'Regularization'</span>)
+0047                     var = <span class="string">'reg'</span>;
+0048                     has_reg=true;
+0049                 <span class="keyword">else</span>
+0050                     <span class="keyword">continue</span>
+0051                 <span class="keyword">end</span>
+0052                 obj.assign_property(var, cur_arg)
+0053             <span class="keyword">end</span>
+0054 
+0055             <span class="keyword">if</span> ~has_bathy &amp;&amp; has_vmadcp
+0056                 B=BathymetryScatteredPoints(obj.adcp);
+0057                 obj.assign_property(<span class="string">'bathy'</span>,B);
+0058             <span class="keyword">end</span>
+0059             <span class="keyword">if</span> ~has_xs &amp;&amp; has_vmadcp
+0060                 XS=XSection(obj.adcp);
+0061                 obj.assign_property(<span class="string">'xs'</span>,XS);
+0062             <span class="keyword">end</span>
+0063 
+0064             <span class="keyword">if</span> ~has_reg <span class="comment">% Order of inserting properties is important</span>
+0065                 R = Regularization(bathy = obj.bathy, xs = obj.xs, mesh = obj.mesh, model = obj.data_model);
+0066                 R.assemble_matrices()
+0067                 obj.assign_property(<span class="string">'regularization'</span>, R);
+0068             <span class="keyword">end</span>
+0069         <span class="keyword">end</span>
+0070 
+0071         <a name="_sub1" href="#_subfunctions" class="code">function MP = get_parameters(obj)</a>
+0072             <span class="comment">% Solve velocity model parameters</span>
+0073             <span class="comment">%</span>
+0074             <span class="comment">%   [pars, cov_pars, n_vels]=get_parameters_reg(obj) Obtain the</span>
+0075             <span class="comment">%   parameters of the model by fitting it to the velocity data.</span>
+0076             <span class="comment">%   cov_pars returns the covatiance matrix of the model</span>
+0077             <span class="comment">%   parameters and n_vels returns the number of velocity</span>
+0078             <span class="comment">%   components used for the computation.</span>
+0079             <span class="comment">%</span>
+0080             <span class="comment">% see also: Solver, get_velocity, Mesh, VMADCP</span>
+0081 
+0082             <span class="keyword">if</span> ~isscalar(obj)
+0083                 MP = obj.run_method(<span class="string">'get_parameters'</span>);
+0084                 <span class="keyword">return</span>
+0085             <span class="keyword">end</span>
+0086 
+0087             <span class="comment">% get velocity position, velocity data, and transformation</span>
+0088             <span class="comment">% matrices to obtain earth velocity</span>
+0089             [vpos, dat, xform, time, wl] = <a href="#_sub6" class="code" title="subfunction [vpos, vdat, xform, time, wl] = get_solver_input(obj)">get_solver_input</a>(obj);
+0090 
+0091             <span class="comment">%%% compute s,n and sigma coordinates</span>
+0092             <span class="comment">% get velocity position transverse to cross section</span>
+0093             [s_pos, n_pos] = obj.xs.xy2sn(vpos(:,1), vpos(:,2));
+0094 
+0095             <span class="comment">% get bed elevation at velocity position. This could optionally</span>
+0096             <span class="comment">% be done with the bed detection at the beam.</span>
+0097             zb_pos = obj.bathy.get_bed_elev(vpos(:,1), vpos(:,2));
+0098 
+0099             <span class="comment">% compute sigma coordinate of velocities</span>
+0100             z_pos=vpos(:,3);
+0101             sig_pos = (z_pos - zb_pos) ./<span class="keyword">...</span>
+0102                 (wl - zb_pos);
+0103 
+0104             <span class="comment">% create filter selecting finite input</span>
+0105             fgood = find(isfinite(n_pos) &amp; isfinite(sig_pos) &amp;<span class="keyword">...</span>
+0106                 isfinite(dat) &amp; all(isfinite(xform), 2));
+0107 
+0108             <span class="comment">% find mesh cell input data belongs to</span>
+0109             cmesh = obj.mesh;
+0110             cell_idx = cmesh.index(n_pos(fgood), sig_pos(fgood));
+0111 
+0112             <span class="comment">% combine filter selecting finite input with filter</span>
+0113             <span class="comment">% selecting data that belongs has a correspoding mesh cell</span>
+0114             <span class="comment">% and filter input data accordingly</span>
+0115             fgood_idx = isfinite(cell_idx);
+0116             cell_idx = cell_idx(fgood_idx);
+0117             fgood = fgood(fgood_idx);
+0118             dat = dat(fgood);
+0119             xform = xform(fgood,:);
+0120             n_pos = n_pos(fgood);
+0121             s_pos = s_pos(fgood);
+0122             z_pos = z_pos(fgood);
+0123             time = time(fgood);
+0124             sig_pos = sig_pos(fgood);
+0125 
+0126             <span class="comment">% compute velocity model input</span>
+0127             n_center = reshape(<span class="keyword">...</span>
+0128                 cmesh.n_middle(cmesh.col_to_cell), [], 1);
+0129             ds = s_pos;
+0130             dn = n_pos - n_center(cell_idx); <span class="comment">% delta_n</span>
+0131             dz = z_pos - cmesh.z_center(cell_idx); <span class="comment">% delta_z</span>
+0132             dsig = sig_pos - cmesh.sig_center(cell_idx); <span class="comment">% delta_sig</span>
+0133 
+0134             <span class="comment">% Data matrix: All data</span>
+0135             M = obj.data_model.get_model(time, ds, dn, dz, dsig);
+0136 <span class="comment">%             obj.data_model.rotation_matrix</span>
+0137 <span class="comment">%             obj.data_model.rotation_matrix = inv( obj.data_model.rotation_matrix);</span>
+0138 <span class="comment">%             obj.data_model.rotation_matrix</span>
+0139 <span class="comment">%             M = obj.data_model.rotate_matrix(M);</span>
+0140 
+0141             disp(<span class="string">'Assembled model matrices'</span>)
+0142 
+0143             xform = xform*obj.data_model.rotation_matrix;
+0144             Mb0 = [M(:,:,1).*xform(:,1),<span class="keyword">...</span>
+0145                 M(:,:,2).*xform(:,2),<span class="keyword">...</span>
+0146                 M(:,:,3).*xform(:,3)]; <span class="comment">%Model matrix times unit vectors q</span>
+0147             disp(<span class="string">'Assembled parameter - data mapping'</span>)
+0148             [M, b, ns] = obj.reorder_model_matrix(Mb0, dat, cell_idx);
+0149             
+0150             MP = ModelParameters(M = M, b = b, regularization = obj.regularization, opts = obj.Ropts);
+0151 
+0152             MP.p = obj.solve(M,b);
+0153             MP.ns = ns;
+0154             disp(<span class="string">'Finished'</span>)
+0155         <span class="keyword">end</span>
+0156 
+0157 
+0158     <span class="keyword">end</span>
+0159 
+0160 
+0161 
+0162     methods (Access=protected)
+0163         <a name="_sub2" href="#_subfunctions" class="code">function p = solve(obj, M, b)</a>
+0164             Np = size(M,2);
+0165             <span class="comment">% Generate first guess for p &lt;-&gt; estimate parameters</span>
+0166             p = nan([Np,length(obj.Ropts.reg_pars)]);
+0167             Mg = M'*M;
+0168             <span class="keyword">for</span> idx = 1:length(obj.Ropts.reg_pars)
+0169                 rp = obj.Ropts.reg_pars{idx};
+0170                 Cg = sparse(0);
+0171                 <span class="keyword">for</span> reg_idx = 1:numel(obj.reg.Cg)
+0172                     Cg = Cg + rp(reg_idx)*obj.reg.Cg{reg_idx};
+0173                 <span class="keyword">end</span>
+0174                 A = Mg + Cg; <span class="comment">% Data plus constraints</span>
+0175                 rhs = M'*b + rp(end)*obj.reg.C{end}'*obj.reg.rhs;
+0176                 [p(:,idx), flag] = obj.solve_single(A, rhs);
+0177                 disp([<span class="string">'Obtained solution using lambda = ['</span>, num2str(rp), <span class="string">']^T after '</span>, num2str(flag), <span class="string">' iterations.'</span>])
+0178             <span class="keyword">end</span>
+0179         <span class="keyword">end</span>
+0180 
+0181         <a name="_sub3" href="#_subfunctions" class="code">function [p, iter] = solve_single(obj, A, rhs)</a>
+0182             <span class="keyword">if</span> obj.Ropts.set_diagcomp
+0183                 obj.Ropts.preconditioner_opts.diagcomp = max(sum(abs(A),2)./diag(A))-2;
+0184             <span class="keyword">end</span>
+0185             L = ichol(A, obj.Ropts.preconditioner_opts);
+0186             [p, ~, ~, iter, resvec] = pcg(A, rhs, obj.Ropts.pcg_tol, obj.Ropts.pcg_iter, L, L');
+0187             
+0188         <span class="keyword">end</span>
+0189 
+0190 
+0191 
+0192         <a name="_sub4" href="#_subfunctions" class="code">function [M, b, ns] = reorder_model_matrix(obj, Mb0, dat, cell_idx)</a>
+0193             Mj = cell([obj.mesh.ncells,1]); 
+0194             ns = zeros([obj.mesh.ncells,1]); 
+0195             bj = cell([obj.mesh.ncells,1]);
+0196             <span class="keyword">for</span> j = 1:obj.mesh.ncells
+0197                 Mj{j} = Mb0(j==cell_idx,:);
+0198                 ns(j) = sum(j == cell_idx);
+0199                 bj{j} = dat(j==cell_idx);
+0200             <span class="keyword">end</span>
+0201             b = vertcat(bj{:});
+0202             M = helpers.spblkdiag(Mj{:});
+0203             
+0204         <span class="keyword">end</span>
+0205         <a name="_sub5" href="#_subfunctions" class="code">function [vpos, vdat, xform, time, wl] = get_solver_input(obj)</a>
+0206             vpos = obj.adcp.depth_cell_position; <span class="comment">% velocity positions</span>
+0207 
+0208             time = obj.adcp.time;
+0209             wl = obj.adcp.water_level;
+0210 
+0211             <span class="comment">% get selection of data of current repeat transect and</span>
+0212             <span class="comment">% replicate singleton dimensions to get uniform dimensions</span>
+0213             <span class="comment">% of inputs</span>
+0214             ens_filt = ~obj.ensemble_filter.bad_ensembles;
+0215             vpos = vpos(:, ens_filt, :,:);
+0216             time = time(ens_filt);
+0217             time = repmat(time, size(vpos, 1), 1, size(vpos, 3));
+0218             wl = wl(ens_filt);
+0219             wl = repmat(wl, size(vpos, 1), 1, size(vpos, 3));
+0220 
+0221             <span class="comment">% vectorize</span>
+0222             time = reshape(time, [], 1);
+0223             vpos = reshape(vpos, [], 3);
+0224             wl = reshape(wl, [], 1);
+0225 <span class="comment">%             [vdat, xform] = obj.filter_and_vectorize(vdat, xform);</span>
+0226 
+0227             vdat = obj.adcp.water_velocity(CoordinateSystem.Beam); <span class="comment">% get velocity data</span>
+0228 
+0229             <span class="comment">% get transformation matrix</span>
+0230             xform = obj.adcp.xform(CoordinateSystem.Beam, CoordinateSystem.Earth); <span class="comment">% get Earth to Beam transformation matrix</span>
+0231 
+0232             xform(:,:,:,4) = []; <span class="comment">% remove Error velocity to beam transformation</span>
+0233 <span class="comment">%             xform = obj.rotate_xform(xform);</span>
+0234             <span class="comment">% filter and vectorize</span>
+0235             [vdat, xform] = obj.filter_and_vectorize(vdat, xform);
+0236 
+0237             
+0238         <span class="keyword">end</span>
+0239 
+0240         <a name="_sub6" href="#_subfunctions" class="code">function [vdat,xform] = filter_and_vectorize(obj,vdat, xform)</a>
+0241             ens_filt = ~obj.ensemble_filter.bad_ensembles;
+0242 
+0243             <span class="comment">% ensemble filter</span>
+0244             xform = xform(:, ens_filt, :, :);
+0245             xform = repmat(xform,<span class="keyword">...</span>
+0246                 [size(vdat, 1), 1, 1, 1]);
+0247             vdat = vdat(:,ens_filt,:);
+0248 
+0249             <span class="comment">% vectorize</span>
+0250             vdat = reshape(vdat, [], 1);
+0251             xform = reshape(xform, [], size(xform,4));
+0252         <span class="keyword">end</span>
+0253 
+0254         <a name="_sub7" href="#_subfunctions" class="code">function xform = rotate_xform(obj, xform)</a>
+0255             mat = [obj.xs.direction_orthogonal(1), obj.xs.direction_orthogonal(2), 0;
+0256                    obj.xs.direction(1), obj.xs.direction(2), 0;
+0257                    0, 0, 1];
+0258 <span class="comment">%             xform(:,:,:,4)=[]; % remove Error velocity to beam transformation</span>
+0259             <span class="keyword">for</span> i = 1:size(xform,2)
+0260                 xform(1,i,:,:) = squeeze(xform(1,i,:,:))*mat'; <span class="comment">% Very shady, but good results!</span>
+0261             <span class="keyword">end</span>
+0262 
+0263         <span class="keyword">end</span>
+0264     <span class="keyword">end</span>
+0265 
+0266 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

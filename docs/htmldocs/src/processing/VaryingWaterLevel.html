@@ -1,0 +1,150 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of VaryingWaterLevel</title>
+  <meta name="keywords" content="VaryingWaterLevel">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="index.html">processing</a> &gt; VaryingWaterLevel.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../index.html"><img alt="<" border="0" src="../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\processing&nbsp;<img alt=">" border="0" src="../../right.png"></a></td></tr></table>-->
+
+<h1>VaryingWaterLevel
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="VaryingWaterLevel.html" class="code" title="">VaryingWaterLevel</a>	</li><li><a href="WaterLevel.html" class="code" title="">WaterLevel</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="VaryingWaterLevel.html" class="code" title="">VaryingWaterLevel</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function obj=VaryingWaterLevel(varargin)</a></li><li><a href="#_sub2" class="code">function val=get_water_level(obj,time)</a></li><li><a href="#_sub3" class="code">function obj = get_parameters(obj)</a></li><li><a href="#_sub4" class="code">function val = get_water_level_model(obj, time)</a></li><li><a href="#_sub5" class="code">function depth = get_depth_model(obj, z, time)</a></li><li><a href="#_sub6" class="code">function hp=plot(obj,varargin)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="VaryingWaterLevel.html" class="code" title="">VaryingWaterLevel</a> &lt; <a href="WaterLevel.html" class="code" title="">WaterLevel</a>
+0002     <span class="comment">% Implements a water level varying in time</span>
+0003     <span class="comment">%</span>
+0004     <span class="comment">%   This object uses a time series of water level to provide water levels</span>
+0005     <span class="comment">%   at a given time by linear interpolation. It does not extrapolate.</span>
+0006     <span class="comment">%</span>
+0007     <span class="comment">%   obj=VaryingWaterLevel() constructs and empty water level object</span>
+0008     <span class="comment">%   obj=VaryingWaterLevel(...) pass arguments to constructor that are</span>
+0009     <span class="comment">%   assigned to properties based on their class as follows:</span>
+0010     <span class="comment">%   - datetime object are assigned to the time property</span>
+0011     <span class="comment">%   - double arrays are passed to the water_level property</span>
+0012     <span class="comment">%</span>
+0013     <span class="comment">%   VaryingWaterLevel properties:</span>
+0014     <span class="comment">%   time - time of the water level measurements as datetime array</span>
+0015     <span class="comment">%   water_level - water level as double array</span>
+0016     <span class="comment">%</span>
+0017     <span class="comment">%   VaryingWaterLevel methods:</span>
+0018     <span class="comment">%   plot - plots the water level time series</span>
+0019     <span class="comment">%</span>
+0020     <span class="comment">%   see also: VMADCP, ADCPVerticalPositionFromWaterLevel, WaterLevel</span>
+0021     properties
+0022         <span class="comment">% VaryingWaterLevel/time time of water level measurements</span>
+0023         <span class="comment">%</span>
+0024         <span class="comment">%   time is a datetime row vector holding the time the water level</span>
+0025         <span class="comment">%   measurements were made. It should have the same number of elements as</span>
+0026         <span class="comment">%   the water_level property for the class to function correctly</span>
+0027         <span class="comment">%</span>
+0028         <span class="comment">%   see also: VaryingWaterLevel, water_level, datetime</span>
+0029         time (1,:) datetime = datetime();
+0030         
+0031         
+0032         <span class="comment">% tidal property captures all variability of the waterlevel</span>
+0033         model (1,1) TidalModel = TidalScalarModel(scalar_name = <span class="string">'eta'</span>);
+0034                 
+0035         <span class="comment">% VaryingWaterLeve/water_level water level series</span>
+0036         <span class="comment">%</span>
+0037         <span class="comment">%   water_level is a double row vector holding the measured water levels in</span>
+0038         <span class="comment">%   m. It should have the same number of elements as the time property for</span>
+0039         <span class="comment">%   the class to function properly.</span>
+0040         <span class="comment">%</span>
+0041         <span class="comment">%   see also: VaryingWaterLevel, time</span>
+0042         level (1,:) double {mustBeReal, mustBeFinite} = 0
+0043         parameters
+0044     <span class="keyword">end</span>
+0045     methods
+0046         <a name="_sub0" href="#_subfunctions" class="code">function obj=VaryingWaterLevel(varargin)</a>
+0047             <span class="keyword">for</span> ca=1:nargin
+0048                 <span class="keyword">if</span> isa(varargin{ca},<span class="string">'double'</span>)
+0049                     obj.level=varargin{ca};
+0050                 <span class="keyword">elseif</span> isa(varargin{ca},<span class="string">'datetime'</span>)
+0051                     obj.time = varargin{ca};
+0052                 <span class="keyword">elseif</span> isa(varargin{ca}, <span class="string">'TidalModel'</span>)
+0053                     obj.model = varargin{ca};
+0054                 <span class="keyword">else</span>
+0055                     warning([<span class="string">'Unused input number '</span>,num2str(ca),<span class="string">' of type '</span>,class(varargin{ca})])
+0056                 <span class="keyword">end</span>
+0057             <span class="keyword">end</span>
+0058         <span class="keyword">end</span>
+0059 
+0060         <a name="_sub1" href="#_subfunctions" class="code">function val=get_water_level(obj,time)</a>
+0061             <span class="comment">% Without making use of the tidal model</span>
+0062             val=interp1(obj.time, obj.level, time, <span class="string">'linear'</span>);
+0063         <span class="keyword">end</span>
+0064 
+0065         <a name="_sub2" href="#_subfunctions" class="code">function obj = get_parameters(obj)</a>
+0066             M = obj.model.get_model(obj.time);
+0067             obj.parameters = (M'*M)\M'*obj.level';
+0068         <span class="keyword">end</span>
+0069 
+0070         <a name="_sub3" href="#_subfunctions" class="code">function val = get_water_level_model(obj, time)</a>
+0071             <span class="comment">% Gets water level based on model parameters -&gt; extrapolate in</span>
+0072             <span class="comment">% time.</span>
+0073 
+0074             <span class="comment">% val is relative to a reference datum</span>
+0075             M = obj.model.get_model(time);
+0076             val = M*obj.parameters;
+0077         <span class="keyword">end</span>
+0078 
+0079         <a name="_sub4" href="#_subfunctions" class="code">function depth = get_depth_model(obj, z, time)</a>
+0080             <span class="comment">% Fill in z = zb to get the water column depth.</span>
+0081             depth=obj.get_water_level_model(time)-z;
+0082         <span class="keyword">end</span>
+0083 
+0084         <a name="_sub5" href="#_subfunctions" class="code">function hp=plot(obj,varargin)</a>
+0085             <span class="comment">% plots the water level time series</span>
+0086             <span class="comment">%</span>
+0087             <span class="comment">%   obj.plot() plots the water level time series</span>
+0088             <span class="comment">%   obj.plot(...) pass additional arguments to the plot function, e.g. 'r.'</span>
+0089             <span class="comment">%   to plot red dots etc.</span>
+0090             <span class="comment">%   hp = obj.plot() return the handle to the water level time series</span>
+0091             <span class="comment">%</span>
+0092             <span class="comment">%   see also: VaryingWaterLevel</span>
+0093             htmp=<a href="#_sub6" class="code" title="subfunction hp=plot(obj,varargin)">plot</a>(obj.time,obj.level,varargin{:});
+0094             xlabel(<span class="string">'Time'</span>)
+0095             ylabel(<span class="string">'Water level (m)'</span>)
+0096             <span class="keyword">if</span> nargout&gt;0
+0097                 hp=htmp;
+0098             <span class="keyword">end</span>
+0099         <span class="keyword">end</span>
+0100     <span class="keyword">end</span>
+0101 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

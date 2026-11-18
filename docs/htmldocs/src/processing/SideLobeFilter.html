@@ -1,0 +1,74 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of SideLobeFilter</title>
+  <meta name="keywords" content="SideLobeFilter">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="index.html">processing</a> &gt; SideLobeFilter.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../index.html"><img alt="<" border="0" src="../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\processing&nbsp;<img alt=">" border="0" src="../../right.png"></a></td></tr></table>-->
+
+<h1>SideLobeFilter
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="Filter.html" class="code" title="">Filter</a>	</li><li><a href="SideLobeFilter.html" class="code" title="">SideLobeFilter</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="SideLobeFilter.html" class="code" title="">SideLobeFilter</a>	</li><li><a href="VMADCP.html" class="code" title="">VMADCP</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function obj=SideLobeFilter()</a></li><li><a href="#_sub2" class="code">function bad=bad_int(obj,adcp)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="SideLobeFilter.html" class="code" title="">SideLobeFilter</a> &lt; <a href="Filter.html" class="code" title="">Filter</a>
+0002 <span class="comment">% Filter to exclude velocity affected by sidelobes and below the bed</span>
+0003     methods
+0004         <a name="_sub0" href="#_subfunctions" class="code">function obj=SideLobeFilter()</a>
+0005             obj.description=<span class="string">'Side lobe filter'</span>;
+0006         <span class="keyword">end</span>
+0007     <span class="keyword">end</span>
+0008     methods(Access=protected)
+0009         <a name="_sub1" href="#_subfunctions" class="code">function bad=bad_int(obj,adcp)</a>
+0010             validateattributes(adcp,{<span class="string">'VMADCP'</span>},{<span class="string">'scalar'</span>})
+0011             <span class="keyword">if</span> isscalar(obj)
+0012                bed_range=-permute(max(adcp.bed_offset,[],3),[1 2 4 3]);            <span class="comment">% get highest bed level detected at each ensemble</span>
+0013                bed_range=bed_range(:,:,3)-adcp.cellsize/2;                          <span class="comment">% remove half cell size such that the entire cell is not affected by side lobes</span>
+0014                tm=-adcp.xform(CoordinateSystem.Beam, CoordinateSystem.Earth, <span class="string">'Geometry'</span>, true);   <span class="comment">% get beam orientation</span>
+0015                tm(:,:,:,[1 2 4])=[];                                                <span class="comment">% keep vertical component of beam orientation</span>
+0016                min_lev=bed_range.*tm;                                                 <span class="comment">% compute minimul elevation velocity needs to be valid</span>
+0017                vel_pos=adcp.depth_cell_offset(CoordinateSystem.Earth);            <span class="comment">% get velocity position</span>
+0018                vel_pos=vel_pos(:,:,:,3);
+0019                bad=vel_pos&lt;min_lev;                                                 <span class="comment">% mark bad cells</span>
+0020             <span class="keyword">else</span>
+0021                 bad=<a href="#_sub2" class="code" title="subfunction bad=bad_int(obj,adcp)">bad_int</a>@<a href="Filter.html" class="code" title="">Filter</a>(obj,adcp);
+0022             <span class="keyword">end</span>
+0023         <span class="keyword">end</span>
+0024     <span class="keyword">end</span>
+0025 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

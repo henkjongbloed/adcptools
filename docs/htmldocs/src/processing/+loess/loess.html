@@ -1,0 +1,173 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of loess</title>
+  <meta name="keywords" content="loess">
+  <meta name="description" content="loess computes a robust locally weighted regression">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="../index.html">processing</a> &gt; <a href="index.html">+loess</a> &gt; loess.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../../index.html"><img alt="<" border="0" src="../../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\processing\+loess&nbsp;<img alt=">" border="0" src="../../../right.png"></a></td></tr></table>-->
+
+<h1>loess
+&nbsp;&nbsp;<img src="../../../c++.png" alt="Linux, Windows 64" border="0" title="Linux, Windows 64"></h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="box"><strong>loess computes a robust locally weighted regression</strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"> loess computes a robust locally weighted regression
+
+   vi=loess(x,v,xi,span) computes a robust locally fitted regression. The
+   inputs are:
+       x - The input locations given as an N x D matrix for N input points
+           in D-dimensional space
+       v - The values for the regression at the locations given in x.
+           Vector with dimensions N x 1
+       xi - The locations where to compute the regression values. Has
+           dimensions Ni x D.
+       span - Indicates the span of the regression. It is a scalar value
+              that indicates the fraction of datapoints used for
+              the regression
+
+   vi=loess(x,v,xi,span,niter) to specify the number of robust iterations
+   niter. Default is 0.
+
+   vi=loess(x,v,xi,span,niter,order) to specify the regression order. This
+   should be 1 or 2. Default is 1.
+
+   vi=loess(x,v,xi,span,niter,order,nthreads) to specify the number of
+   threads used in the computation. This value is at least one and at most
+   the number of threads reported by the system.
+
+
+   Example:
+
+   %% Generate some input with outliers and nans
+   n_inputs=100000;
+   n_outliers=100;
+   n_nans=10;
+   x=[1-2*rand(n_inputs,1) 1-2*rand(n_inputs,1)];
+   val=sin(pi*x(:,1).*x(:,2))/0.5+x(:,1).^2-exp(x(:,1));
+   f_outl=ceil(length(x)*rand(n_outliers,1));
+   val(f_outl) = 15-30*rand(n_outliers,1);
+   f_nan=ceil(length(x)*rand(n_nans,1));
+   val(f_nan) = nan;
+
+   %% Generate output locations
+   [XI,YI]=meshgrid(linspace(-1, 1, 100), linspace(-1,1,100));
+   VI=nan(size(XI));
+
+   %% smooth
+   VI(:)=loess(x,val,[XI(:),YI(:)],0.01,2,2,12);
+
+
+   Source:
+
+   Cleveland, W.S. and Grosse, E (1991), &quot;Computational methods for local
+   regression&quot;, Statistics and Computing, vol. 1,pp. 47-62
+
+   Cleveland, W.S. (1979), &quot;Robust Locally Weighted Regression and
+   Smoothing Scatterplots&quot;, Journal of American Statistical Association,
+   vol. 74, no. 368 , pp. 829-836
+
+
+   Implementation:
+
+   This function is implemented in C++ using the CGAL library for spatial
+   searching (http://www.cgal.org) and the Eigen library for the
+   regressions (http://eigen.tuxfamily.org)
+
+   Author: Bart Vermeulen</pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../../matlabicon.gif)">
+</ul>
+This function is called by:
+<ul style="list-style-image:url(../../../matlabicon.gif)">
+<li><a href="test_loess.html" class="code" title="">test_loess</a>	</li></ul>
+<!-- crossreference -->
+
+
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="fragment"><pre>0001 <span class="comment">% loess computes a robust locally weighted regression</span>
+0002 <span class="comment">%</span>
+0003 <span class="comment">%   vi=loess(x,v,xi,span) computes a robust locally fitted regression. The</span>
+0004 <span class="comment">%   inputs are:</span>
+0005 <span class="comment">%       x - The input locations given as an N x D matrix for N input points</span>
+0006 <span class="comment">%           in D-dimensional space</span>
+0007 <span class="comment">%       v - The values for the regression at the locations given in x.</span>
+0008 <span class="comment">%           Vector with dimensions N x 1</span>
+0009 <span class="comment">%       xi - The locations where to compute the regression values. Has</span>
+0010 <span class="comment">%           dimensions Ni x D.</span>
+0011 <span class="comment">%       span - Indicates the span of the regression. It is a scalar value</span>
+0012 <span class="comment">%              that indicates the fraction of datapoints used for</span>
+0013 <span class="comment">%              the regression</span>
+0014 <span class="comment">%</span>
+0015 <span class="comment">%   vi=loess(x,v,xi,span,niter) to specify the number of robust iterations</span>
+0016 <span class="comment">%   niter. Default is 0.</span>
+0017 <span class="comment">%</span>
+0018 <span class="comment">%   vi=loess(x,v,xi,span,niter,order) to specify the regression order. This</span>
+0019 <span class="comment">%   should be 1 or 2. Default is 1.</span>
+0020 <span class="comment">%</span>
+0021 <span class="comment">%   vi=loess(x,v,xi,span,niter,order,nthreads) to specify the number of</span>
+0022 <span class="comment">%   threads used in the computation. This value is at least one and at most</span>
+0023 <span class="comment">%   the number of threads reported by the system.</span>
+0024 <span class="comment">%</span>
+0025 <span class="comment">%</span>
+0026 <span class="comment">%   Example:</span>
+0027 <span class="comment">%</span>
+0028 <span class="comment">%   %% Generate some input with outliers and nans</span>
+0029 <span class="comment">%   n_inputs=100000;</span>
+0030 <span class="comment">%   n_outliers=100;</span>
+0031 <span class="comment">%   n_nans=10;</span>
+0032 <span class="comment">%   x=[1-2*rand(n_inputs,1) 1-2*rand(n_inputs,1)];</span>
+0033 <span class="comment">%   val=sin(pi*x(:,1).*x(:,2))/0.5+x(:,1).^2-exp(x(:,1));</span>
+0034 <span class="comment">%   f_outl=ceil(length(x)*rand(n_outliers,1));</span>
+0035 <span class="comment">%   val(f_outl) = 15-30*rand(n_outliers,1);</span>
+0036 <span class="comment">%   f_nan=ceil(length(x)*rand(n_nans,1));</span>
+0037 <span class="comment">%   val(f_nan) = nan;</span>
+0038 <span class="comment">%</span>
+0039 <span class="comment">%   %% Generate output locations</span>
+0040 <span class="comment">%   [XI,YI]=meshgrid(linspace(-1, 1, 100), linspace(-1,1,100));</span>
+0041 <span class="comment">%   VI=nan(size(XI));</span>
+0042 <span class="comment">%</span>
+0043 <span class="comment">%   %% smooth</span>
+0044 <span class="comment">%   VI(:)=loess(x,val,[XI(:),YI(:)],0.01,2,2,12);</span>
+0045 <span class="comment">%</span>
+0046 <span class="comment">%</span>
+0047 <span class="comment">%   Source:</span>
+0048 <span class="comment">%</span>
+0049 <span class="comment">%   Cleveland, W.S. and Grosse, E (1991), &quot;Computational methods for local</span>
+0050 <span class="comment">%   regression&quot;, Statistics and Computing, vol. 1,pp. 47-62</span>
+0051 <span class="comment">%</span>
+0052 <span class="comment">%   Cleveland, W.S. (1979), &quot;Robust Locally Weighted Regression and</span>
+0053 <span class="comment">%   Smoothing Scatterplots&quot;, Journal of American Statistical Association,</span>
+0054 <span class="comment">%   vol. 74, no. 368 , pp. 829-836</span>
+0055 <span class="comment">%</span>
+0056 <span class="comment">%</span>
+0057 <span class="comment">%   Implementation:</span>
+0058 <span class="comment">%</span>
+0059 <span class="comment">%   This function is implemented in C++ using the CGAL library for spatial</span>
+0060 <span class="comment">%   searching (http://www.cgal.org) and the Eigen library for the</span>
+0061 <span class="comment">%   regressions (http://eigen.tuxfamily.org)</span>
+0062 <span class="comment">%</span>
+0063 <span class="comment">%   Author: Bart Vermeulen</span>
+0064</pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of InstrumentMatrixProvider</title>
+  <meta name="keywords" content="InstrumentMatrixProvider">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="index.html">processing</a> &gt; InstrumentMatrixProvider.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../index.html"><img alt="<" border="0" src="../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\processing&nbsp;<img alt=">" border="0" src="../../right.png"></a></td></tr></table>-->
+
+<h1>InstrumentMatrixProvider
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="InstrumentMatrixProvider.html" class="code" title="">InstrumentMatrixProvider</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="ADCP.html" class="code" title="">ADCP</a>	</li><li><a href="InstrumentMatrixProvider.html" class="code" title="">InstrumentMatrixProvider</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function tf = has_data(obj, adcp)</a></li><li><a href="#_sub2" class="code">function TM = i2b_matrix(obj, adcp)</a></li><li><a href="#_sub3" class="code">function TM = b2i_matrix(obj, adcp)</a></li><li><a href="#_sub4" class="code">function TM = beam_orientation_matrix(obj, adcp)</a></li><li><a href="#_sub5" class="code">function vr = vertical_range_to_cell(obj,adcp)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="InstrumentMatrixProvider.html" class="code" title="">InstrumentMatrixProvider</a> &lt; matlab.mixin.Heterogeneous
+0002 <span class="comment">% Base class to obtain the instrument calibration matrix</span>
+0003 <span class="comment">%</span>
+0004 <span class="comment">%   This class can be subclassed to add a method for providing the</span>
+0005 <span class="comment">%   Beam to Instrument calibration matrix</span>
+0006 <span class="comment">%</span>
+0007 <span class="comment">%   LatLonProvider methods:</span>
+0008 <span class="comment">%   has_data - has the required data to compute the matrix</span>
+0009 <span class="comment">%   b2i_matrix - returns the beam 2 instrument matrix</span>
+0010 <span class="comment">%   i2b_matrix - returns the instrument 2 beam matrix</span>
+0011 <span class="comment">%</span>
+0012 <span class="comment">%   see also: VMADCP, InstrumentMatrixFromBAngle,</span>
+0013 <span class="comment">%   InstrumentMatrixFromCalibration</span>
+0014 
+0015     methods (Sealed)
+0016         <a name="_sub0" href="#_subfunctions" class="code">function tf = has_data(obj, adcp)</a>
+0017         <span class="comment">% returns whether required data is available to compute matrix</span>
+0018         <span class="comment">%</span>
+0019         <span class="comment">%   tf = has_data(obj, adcp) returns the array tf which has the</span>
+0020         <span class="comment">%   same size as obj, with a logical value indicating whether the</span>
+0021         <span class="comment">%   data providers are able to get the instrument matrix from the</span>
+0022         <span class="comment">%   given adcp data. adcp must be an object of ADCP class</span>
+0023         <span class="comment">%</span>
+0024         <span class="comment">%   see also: InstrumentMatrixProvider</span>
+0025             validateattributes(adcp,{<span class="string">'ADCP'</span>},{<span class="string">'scalar'</span>})
+0026             tf=false(size(obj));
+0027             <span class="keyword">for</span> co=1:numel(obj)
+0028                 tf(co)= obj(co).get_has_data(adcp);
+0029             <span class="keyword">end</span>
+0030         <span class="keyword">end</span>
+0031 
+0032         <a name="_sub1" href="#_subfunctions" class="code">function TM = i2b_matrix(obj, adcp)</a>
+0033         <span class="comment">% return instrument to beam calibration matrix</span>
+0034         <span class="comment">%</span>
+0035         <span class="comment">%   TM = i2b_matrix(obj, adcp) returns the instrument to matrix</span>
+0036         <span class="comment">%   calibration matrix as a 1 x nens x 4 x 4 matrix</span>
+0037         <span class="comment">%</span>
+0038         <span class="comment">%   see also: InstrumentMatrixProvider</span>
+0039             validateattributes(adcp,{<span class="string">'ADCP'</span>},{<span class="string">'scalar'</span>})
+0040             fprovider = find(obj.has_data(adcp), 1);
+0041             <span class="keyword">if</span> isempty(fprovider)
+0042                 error(<span class="string">'Cannot compute instrument transformation matrix'</span>)
+0043             <span class="keyword">else</span>
+0044                 TM=obj(fprovider).get_i2b_matrix(adcp);
+0045             <span class="keyword">end</span>
+0046         <span class="keyword">end</span>
+0047         
+0048         <a name="_sub2" href="#_subfunctions" class="code">function TM = b2i_matrix(obj, adcp)</a>
+0049         <span class="comment">% return the beam to instrument calibration matrix</span>
+0050         <span class="comment">%</span>
+0051         <span class="comment">%   TM = b2i_matrix(obj, adcp) returns the instrument to matrix</span>
+0052         <span class="comment">%   calibration matrix as a 1 x nens x 4 x 4 matrix</span>
+0053         <span class="comment">%</span>
+0054         <span class="comment">%   see also: InstrumentMatrixProvider</span>
+0055             validateattributes(adcp,{<span class="string">'ADCP'</span>},{<span class="string">'scalar'</span>})
+0056             fprovider = find(obj.has_data(adcp), 1);
+0057             <span class="keyword">if</span> isempty(fprovider)
+0058                 error(<span class="string">'Cannot compute instrument transformation matrix'</span>)
+0059             <span class="keyword">else</span>
+0060                 TM=obj(fprovider).get_b2i_matrix(adcp);
+0061             <span class="keyword">end</span>
+0062         <span class="keyword">end</span>
+0063 
+0064         <a name="_sub3" href="#_subfunctions" class="code">function TM = beam_orientation_matrix(obj, adcp)</a>
+0065         <span class="comment">% return the beam orientation matrix</span>
+0066         <span class="comment">%</span>
+0067         <span class="comment">%   TM = cart2beam_to_orient(obj, adcp, tm) returns a matrix</span>
+0068         <span class="comment">%   holding the orientation of the beams</span>
+0069         <span class="comment">%</span>
+0070         <span class="comment">%   see also: InstrumentMatrixProvider</span>
+0071             validateattributes(adcp,{<span class="string">'ADCP'</span>},{<span class="string">'scalar'</span>})
+0072             fprovider = find(obj.has_data(adcp), 1);
+0073             <span class="keyword">if</span> isempty(fprovider)
+0074                 error(<span class="string">'Cannot compute instrument transformation matrix'</span>)
+0075             <span class="keyword">else</span>
+0076                 TM=obj(fprovider).get_beam_orientation_matrix(adcp);
+0077             <span class="keyword">end</span>
+0078         <span class="keyword">end</span>
+0079         <a name="_sub4" href="#_subfunctions" class="code">function vr = vertical_range_to_cell(obj,adcp)</a>
+0080             validateattributes(adcp,{<span class="string">'ADCP'</span>},{<span class="string">'scalar'</span>})
+0081             fprovider = find(obj.has_data(adcp), 1);
+0082             <span class="keyword">if</span> isempty(fprovider)
+0083                 error(<span class="string">'Cannot compute instrument transformation matrix'</span>)
+0084             <span class="keyword">else</span>
+0085                 vr=obj(fprovider).get_vertical_range_to_cell(adcp);
+0086             <span class="keyword">end</span>
+0087         <span class="keyword">end</span>
+0088     <span class="keyword">end</span>
+0089     methods (Access=protected, Abstract) <span class="comment">% methods to implement in subclasses</span>
+0090         get_has_data(obj, adcp)
+0091         get_i2b_matrix(obj, adcp)
+0092         get_b2i_matrix(obj, adcp)
+0093         get_beam_orientation_matrix(obj, adcp)
+0094         get_vertical_range_to_cell
+0095     <span class="keyword">end</span>
+0096 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of Consistency</title>
+  <meta name="keywords" content="Consistency">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="../index.html">solve</a> &gt; <a href="index.html">+regularization</a> &gt; Consistency.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../../index.html"><img alt="<" border="0" src="../../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\solve\+regularization&nbsp;<img alt=">" border="0" src="../../../right.png"></a></td></tr></table>-->
+
+<h1>Consistency
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../../matlabicon.gif)">
+<li><a href="Consistency.html" class="code" title="">Consistency</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../../../matlabicon.gif)">
+<li><a href="Consistency.html" class="code" title="">Consistency</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<ul style="list-style-image:url(../../../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function assemble_matrix_private(obj)</a></li><li><a href="#_sub2" class="code">function val = get_min_order(obj)</a></li><li><a href="#_sub3" class="code">function [row, col, val] = make_idx_val(obj, var_name, nb_idx, var)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="Consistency.html" class="code" title="">Consistency</a> &lt; regularization.TaylorBased
+0002 <span class="comment">% Weakly imposes consistency of derivatives within cells and on the mesh</span>
+0003 <span class="comment">%</span>
+0004 <span class="comment">%   Class weakly imposes that derivatives estimated within a mesh cell are</span>
+0005 <span class="comment">%   the same as derivatives estimated accross cells on the mesh.</span>
+0006 <span class="comment">%</span>
+0007 <span class="comment">%   see also: VelocityConsistency, Regularization</span>
+0008     methods(Access = protected)
+0009         <a name="_sub0" href="#_subfunctions" class="code">function assemble_matrix_private(obj)</a>
+0010             obj.mustBeTaylorModel;
+0011 
+0012             <span class="comment">% find n and s coordinate of cells</span>
+0013             n_c = obj.mesh.n_middle(obj.mesh.col_to_cell);
+0014             sig_c = reshape(obj.mesh.sig_center,1,[]);
+0015 
+0016             <span class="comment">% make indices and values</span>
+0017             [row_n, col_n, val_n] = obj.make_idx_val(<span class="string">'n'</span>, [1 3], n_c);
+0018             [row_s, col_s, val_s] = obj.make_idx_val(<span class="string">'sig'</span>, [2 4], sig_c);
+0019             row_s = row_s + size(row_n,1);
+0020 
+0021             <span class="comment">% combine n and simga derivatives</span>
+0022             row = [row_n; row_s];
+0023             col = [col_n; col_s];
+0024             val = [val_n; val_s];
+0025 
+0026             <span class="comment">% diagonalize matrix</span>
+0027             [~, srt_idx] = sort(mean(col,2));
+0028             col = col(srt_idx,:);
+0029             val = val(srt_idx,:);
+0030 
+0031             <span class="comment">% build matrix</span>
+0032             npars = sum(obj.model.npars);
+0033             ncells = obj.mesh.ncells;
+0034             neq = size(row,1);
+0035             obj.C = sparse(<span class="keyword">...</span>
+0036                 row(:),<span class="keyword">...</span>
+0037                 col(:),<span class="keyword">...</span>
+0038                 val(:),<span class="keyword">...</span>
+0039                 neq,<span class="keyword">...</span>
+0040                 ncells * npars);
+0041 
+0042             obj.rhs = sparse([],[],[],neq,1,0);
+0043         <span class="keyword">end</span>
+0044 
+0045     <span class="keyword">end</span>
+0046     methods(Access = protected)
+0047         <a name="_sub1" href="#_subfunctions" class="code">function val = get_min_order(obj)</a>
+0048             nc = obj.model.ncomponents;
+0049             val = zeros([5,nc]);
+0050         <span class="keyword">end</span>
+0051         <a name="_sub2" href="#_subfunctions" class="code">function [row, col, val] = make_idx_val(obj, var_name, nb_idx, var)</a>
+0052             <span class="comment">%%% make indices and values for derivatives</span>
+0053             <span class="comment">% find components with derivatives in var_name direction</span>
+0054             lo = obj.model.lumped_orders;
+0055             vnames = obj.model.var_names;
+0056             v_idx = find(strcmp(var_name, vnames));
+0057             comp_in = find(lo(v_idx,:) &gt; 0);
+0058             n_comp = numel(comp_in);
+0059 
+0060             <span class="comment">% number of parameters, when not taylor expanded</span>
+0061             npars_ne = obj.model.npars_not_expanded;
+0062             assert(all(npars_ne == npars_ne(1)),<span class="keyword">...</span>
+0063                 <span class="string">'Number of non-expanded parameters per component should match'</span>)
+0064             npars_ne = npars_ne(1);
+0065 
+0066             <span class="comment">% total number of cells</span>
+0067             n_cells = obj.mesh.ncells;
+0068 
+0069             <span class="comment">% component names</span>
+0070             comp_names = obj.model.component_names;
+0071 
+0072             <span class="comment">% holds indices of parameters to be used later. For each</span>
+0073             <span class="comment">% derivative to var_name we will use the derivative of the</span>
+0074             <span class="comment">% parameter and parameter itself (order zero)</span>
+0075             f_par = nan(n_comp, npars_ne*n_cells, 2);
+0076             <span class="keyword">for</span> cc=1:numel(comp_in) <span class="comment">% for each component</span>
+0077                 cur_comp = comp_names{comp_in(cc)}; <span class="comment">% name of component</span>
+0078                 f_par(cc,:,1) = find(obj.find_par(order = 1,<span class="keyword">...</span>
+0079                     component = cur_comp, variable = var_name)); <span class="comment">% dp/dvar</span>
+0080                 f_par(cc,:,2) = find(obj.find_par(order = 0, <span class="keyword">...</span>
+0081                     component = cur_comp)); <span class="comment">% p0</span>
+0082             <span class="keyword">end</span>
+0083 
+0084             <span class="comment">% reshape to be able to easily search for neigbors in next step</span>
+0085             f_par = reshape(f_par,<span class="keyword">...</span>
+0086                 n_comp,<span class="keyword">...</span><span class="comment"> % number of components</span>
+0087                 npars_ne,<span class="keyword">...</span><span class="comment"> % number of not expanded parameters</span>
+0088                 n_cells, <span class="keyword">...</span><span class="comment"> % number of cells</span>
+0089                 2); <span class="comment">% derivatives of paramters to n and parameter itself</span>
+0090             
+0091             <span class="comment">% initialize column indices that will refer to derivative of</span>
+0092             <span class="comment">% parameter and the parameter in the cell to the right and to</span>
+0093             <span class="comment">% the left</span>
+0094             nb = obj.neighbors';
+0095             has_neighbors = all(isfinite(nb(nb_idx,:)),1);
+0096             n_in = sum(has_neighbors);
+0097             col = nan(n_comp, npars_ne, n_in, 3);
+0098             <span class="keyword">for</span> cc = 1:numel(comp_in)
+0099                 col(cc, :, :, 1) = <span class="keyword">...</span>
+0100                     f_par(cc, :, has_neighbors, 1); <span class="comment">%dp/dn</span>
+0101                 col(cc, :, :, 2) = <span class="keyword">...</span>
+0102                     f_par(cc, :, nb(nb_idx(1), has_neighbors), 2); <span class="comment">%p0: right</span>
+0103                 col(cc, :, :, 3) = <span class="keyword">...</span>
+0104                     f_par(cc, :, nb(nb_idx(2), has_neighbors), 2); <span class="comment">%p0: left</span>
+0105             <span class="keyword">end</span>
+0106 
+0107             <span class="comment">% make row indices. Each derivative for each component is a</span>
+0108             <span class="comment">% different equation with three terms</span>
+0109             
+0110             row = repmat((1 : n_comp * npars_ne * n_in)', <span class="keyword">...</span>
+0111             [1, 3]);
+0112 
+0113             <span class="comment">% reshape row indices</span>
+0114             col = reshape(col,[],3);
+0115 
+0116             <span class="comment">% make coefficients. Note that the coefficients for the</span>
+0117             <span class="comment">% derivatives have a minus to the right and a plus to the lift,</span>
+0118             <span class="comment">% because we want to negate the finite difference. Coefficients</span>
+0119             <span class="comment">% are vary only with cells, and not with component or parameter</span>
+0120             dvar = var(nb(nb_idx(1), has_neighbors))-<span class="keyword">...</span>
+0121                  var(nb(nb_idx(2), has_neighbors));
+0122             val = cat(3,<span class="keyword">...</span>
+0123                 ones(1,n_in),<span class="keyword">...</span>
+0124                 -1./dvar,<span class="keyword">...</span>
+0125                  1./dvar);
+0126 
+0127             <span class="comment">% replicate and reshape values</span>
+0128             val = shiftdim(val, -1);
+0129             val = repmat(val,[n_comp, npars_ne]);
+0130             val = reshape(val, [], 3);
+0131         <span class="keyword">end</span>
+0132     <span class="keyword">end</span>
+0133 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

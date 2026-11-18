@@ -1,0 +1,183 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of geo2utm</title>
+  <meta name="keywords" content="geo2utm">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="index.html">+helpers</a> &gt; geo2utm.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../index.html"><img alt="<" border="0" src="../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\+helpers&nbsp;<img alt=">" border="0" src="../../right.png"></a></td></tr></table>-->
+
+<h1>geo2utm
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong>function [UTMx, UTMy, zone] = geo2utm(lat,long,zone) </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre class="comment">
+    Copyright 2009,2010 Bart Vermeulen, Maximiliano Sassi
+
+    This file is part of ADCPTools.
+
+    ADCPTools is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    ADCPTools is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with ADCPTools.  If not, see &lt;http://www.gnu.org/licenses/&gt;.</pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+</ul>
+This function is called by:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+</ul>
+<!-- crossreference -->
+
+
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre>0001 <a name="_sub0" href="#_subfunctions" class="code">function [UTMx, UTMy, zone] = geo2utm(lat,long,zone)</a>
+0002 <span class="comment">%</span>
+0003 <span class="comment">%    Copyright 2009,2010 Bart Vermeulen, Maximiliano Sassi</span>
+0004 <span class="comment">%</span>
+0005 <span class="comment">%    This file is part of ADCPTools.</span>
+0006 <span class="comment">%</span>
+0007 <span class="comment">%    ADCPTools is free software: you can redistribute it and/or modify</span>
+0008 <span class="comment">%    it under the terms of the GNU General Public License as published by</span>
+0009 <span class="comment">%    the Free Software Foundation, either version 3 of the License, or</span>
+0010 <span class="comment">%    (at your option) any later version.</span>
+0011 <span class="comment">%</span>
+0012 <span class="comment">%    ADCPTools is distributed in the hope that it will be useful,</span>
+0013 <span class="comment">%    but WITHOUT ANY WARRANTY; without even the implied warranty of</span>
+0014 <span class="comment">%    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the</span>
+0015 <span class="comment">%    GNU General Public License for more details.</span>
+0016 <span class="comment">%</span>
+0017 <span class="comment">%    You should have received a copy of the GNU General Public License</span>
+0018 <span class="comment">%    along with ADCPTools.  If not, see &lt;http://www.gnu.org/licenses/&gt;.</span>
+0019 
+0020 <span class="comment">%% find utm zone for given data</span>
+0021 <span class="comment">% select good data</span>
+0022 goodff=(~isnan(lat)) &amp; (~isnan(long));
+0023 <span class="keyword">if</span> ~any(goodff)
+0024     UTMx=long;
+0025     UTMy=lat;
+0026     zone=<span class="string">''</span>;
+0027     <span class="keyword">return</span>; 
+0028 <span class="keyword">end</span>
+0029 
+0030 <span class="keyword">if</span> nargin() &lt; 3 || isempty(zone)
+0031     
+0032     <span class="comment">% find zone</span>
+0033     mlat=mean(lat,<span class="string">'omitnan'</span>);
+0034     mlong=mean(long,<span class="string">'omitnan'</span>);
+0035     lts = [-80:8:72 84]';
+0036     lns = (-180:6:180)';
+0037     latzones = char([67:72 74:78 80:88]');
+0038     
+0039     indx = find(lts &lt;= mlat);
+0040     ltindx = indx(max(indx));
+0041     
+0042     indx = find(lns &lt;= mlong);
+0043     lnindx = indx(max(indx));
+0044     
+0045     <span class="keyword">if</span> ltindx &lt; 1 || ltindx &gt; 21
+0046         ltindx = [];
+0047     <span class="keyword">elseif</span> ltindx == 21
+0048         ltindx = 20;
+0049     <span class="keyword">end</span>
+0050     
+0051     <span class="keyword">if</span> lnindx &lt; 1 || lnindx &gt; 61
+0052         lnindx = [];
+0053     <span class="keyword">elseif</span> lnindx == 61
+0054         lnindx = 60;
+0055     <span class="keyword">end</span>
+0056     
+0057     zone = [num2str(lnindx) latzones(ltindx)];
+0058     
+0059 <span class="keyword">end</span> <span class="comment">% if isempty(zone)</span>
+0060 
+0061 <span class="comment">% transform with suitable package</span>
+0062 <span class="comment">% if exist('utm_fwd','file')==2 % GeographicLib is available</span>
+0063 <span class="comment">%     disp('Using GeographicLib for UTM forward transformation')</span>
+0064 <span class="comment">%     if mean(lat(goodff))&gt;0, northp=true; else northp=false; end</span>
+0065 <span class="comment">%     [UTMx,UTMy]=utm_fwd(lnindx,northp,lat,long);</span>
+0066 <span class="comment">% elseif license('checkout','map_toolbox')</span>
+0067 <span class="comment">%     disp('Using Mapping Toolbox for UTM forward transformation')</span>
+0068 <span class="comment">% %     zone=utmzone(lat(goodff),long(goodff));</span>
+0069 <span class="comment">%     ellipsoid = utmgeoid(zone);</span>
+0070 <span class="comment">%     adcpmap = defaultm('utm');</span>
+0071 <span class="comment">%     adcpmap.zone = zone;</span>
+0072 <span class="comment">%     adcpmap.geoid = ellipsoid;</span>
+0073 <span class="comment">%     adcpmap.flatlimit = [];</span>
+0074 <span class="comment">%     adcpmap.maplatlimit = [];</span>
+0075 <span class="comment">%     adcpmap = defaultm(adcpmap);</span>
+0076 <span class="comment">%     [UTMx,UTMy]=mfwdtran(adcpmap,lat,long);</span>
+0077 <span class="comment">% else</span>
+0078 <span class="comment">%     disp('Using custom UTM forward transformation')</span>
+0079 
+0080 size_in=size(lat);
+0081 
+0082 lns = (-180:6:180)';
+0083 indx = find(lns &lt;= mean(long(goodff)));
+0084 zone = indx(max(indx));
+0085 <span class="keyword">if</span> zone &lt; 1 || zone &gt; 61
+0086     zone = [];
+0087 <span class="keyword">elseif</span> zone == 61
+0088     zone = 60;
+0089 <span class="keyword">end</span>
+0090 long0=(zone*6-183)/180*pi;
+0091 long=reshape(long/180*pi,[],1);
+0092 lat=reshape(lat/180*pi,[],1);
+0093 a=6378.137;
+0094 finv=298.257223563; f=1/finv;
+0095 <span class="keyword">if</span> mean(lat(goodff))&gt;0
+0096     N0=0;
+0097 <span class="keyword">else</span>
+0098     N0=10000; 
+0099 <span class="keyword">end</span>
+0100 k0=0.9996;
+0101 E0=500;
+0102 n=f/(2-f);
+0103 t=sinh(atanh(sin(lat))-2*sqrt(n)/(1+n)*atanh(2*sqrt(n)*sin(lat)/(1+n)));
+0104 zeta=atan(t./cos(long-long0));
+0105 eta=atanh(sin(long-long0)./sqrt(1+t.^2));
+0106 A=a/(1+n)*(1+n.^2/4+n^4/64);
+0107 alph(1)=1/2*n-2/3*n^2+5/16*n^3;
+0108 alph(2)=13/48*n^2-3/5*n^3;
+0109 alph(3)=61/240*n^3;
+0110 jvec=1:3;
+0111 UTMx=E0+k0*A*(eta+sum(bsxfun(@times,alph,cos(2*bsxfun(@times,jvec,zeta)).*sinh(2*bsxfun(@times,jvec,eta))),2));
+0112 UTMy=N0+k0*A*(zeta+sum(bsxfun(@times,alph,sin(2*bsxfun(@times,jvec,zeta)).*cosh(2*bsxfun(@times,jvec,eta))),2));
+0113 UTMx=UTMx*1000;
+0114 UTMy=UTMy*1000;
+0115 UTMx=reshape(UTMx, size_in);
+0116 UTMy=reshape(UTMy, size_in);
+0117 <span class="comment">% end</span>
+0118 
+0119 <span class="keyword">end</span> <span class="comment">% function geo2utm</span>
+0120</pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

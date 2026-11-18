@@ -9,7 +9,7 @@ To make changes, update the MATLAB code and republish this document.
 <title>Initial inspection of ADCP data</title>
 <meta name="generator" content="MATLAB 24.2">
 <link rel="schema.DC" href="http://purl.org/dc/elements/1.1/">
-<meta name="DC.date" content="2026-11-16">
+<meta name="DC.date" content="2026-11-17">
 <meta name="DC.source" content="initial_inspection.m">
 <style type="text/css">
 html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abbr,acronym,address,big,cite,code,del,dfn,em,font,img,ins,kbd,q,s,samp,small,strike,strong,tt,var,b,u,i,center,dl,dt,dd,ol,ul,li,fieldset,form,label,legend,table,caption,tbody,tfoot,thead,tr,th,td{margin:0;padding:0;border:0;outline:0;font-size:100%;vertical-align:baseline;background:transparent}body{line-height:1}ol,ul{list-style:none}blockquote,q{quotes:none}blockquote:before,blockquote:after,q:before,q:after{content:'';content:none}:focus{outine:0}ins{text-decoration:none}del{text-decoration:line-through}table{border-collapse:collapse;border-spacing:0}
@@ -113,29 +113,24 @@ table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px soli
 <p>Inspect the tilts of the instrument during deployment:</p>
 <pre class="codeinput">mmbend.plot_orientations
 </pre>
-<pre class="codeoutput error">Unable to resolve the name 'mmbend.plot_orientations'.
-
-Error in initial_inspection (line 14)
-mmbend.plot_orientations
-^^^^^^^^^^^^^^^^^^^^^^^^</pre>
-<p>The orientations are within reasonable limits for ship borne deployments</p>
+<img vspace="5" hspace="5" src="initial_inspection_01.png" alt=""> <p>The orientations are within reasonable limits for ship borne deployments</p>
 <h2 id="5">Ship track</h2>
 <p>We can plot the ship track as follows:</p>
 <pre class="codeinput">figure
 mmbend.plot_track
 </pre>
-<h2 id="7">Detected bed elevation</h2>
+<img vspace="5" hspace="5" src="initial_inspection_02.png" alt=""> <h2 id="7">Detected bed elevation</h2>
 <p>The bed elevations as detected by each of the acoustic beams and corrected for tilts of the instrument can be displayed with:</p>
 <pre class="codeinput">figure
 mmbend.plot_bed_position
 </pre>
-<p>This plot displays the elevation of the bed.</p>
+<img vspace="5" hspace="5" src="initial_inspection_03.png" alt=""> <p>This plot displays the elevation of the bed.</p>
 <h2 id="10">Depth averaged velocity</h2>
 <p>The depth averaged velocity is plotted as:</p>
 <pre class="codeinput">figure
 mmbend.plot_track_velocity
 </pre>
-<h2 id="12">Velocity data</h2>
+<img vspace="5" hspace="5" src="initial_inspection_04.png" alt=""> <h2 id="12">Velocity data</h2>
 <p>The velocity data can be inspected as follows:</p>
 <pre class="codeinput">figure
 mmbend.plot_velocity
@@ -143,14 +138,29 @@ get(gca,<span class="string">'xlim'</span>)
 mmbend.time([1500 2500])
 set(gca,<span class="string">'xlim'</span>,mmbend.time([1500 2500])) <span class="comment">% zooming in on portion of the data</span>
 </pre>
-<p>Note that by default the velocity is shown in earth coordinate system, i.e. Vx is east velocity, Vy is north velocity and Vz is upward velocity. The changes to the vertical positioning settings are also reflected in the velocity plot.</p>
+<pre class="codeoutput">
+ans = 
+
+  1&times;2 datetime array
+
+   25-Aug-2009 06:53:57   25-Aug-2009 13:05:50
+
+
+ans = 
+
+  1&times;2 datetime array
+
+   25-Aug-2009 07:27:54   25-Aug-2009 07:50:49
+
+</pre>
+<img vspace="5" hspace="5" src="initial_inspection_05.png" alt=""> <p>Note that by default the velocity is shown in earth coordinate system, i.e. Vx is east velocity, Vy is north velocity and Vz is upward velocity. The changes to the vertical positioning settings are also reflected in the velocity plot.</p>
 <h2 id="15">Acoustic backscatter</h2>
 <p>We can inspect also the backscatter profiles</p>
 <pre class="codeinput">figure
 mmbend.plot_backscatter
 set(gca, <span class="string">'xlim'</span>, mmbend.time([1500 2500])) <span class="comment">% zooming in on portion of the data</span>
 </pre>
-<p class="footer">
+<img vspace="5" hspace="5" src="initial_inspection_06.png" alt=""> <p class="footer">
 <br>
 <a href="https://www.mathworks.com/products/matlab/">Published with MATLAB&reg; R2024b</a>
 <br>

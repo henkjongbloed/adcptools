@@ -1,0 +1,117 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of Analysis</title>
+  <meta name="keywords" content="Analysis">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="index.html">analysis</a> &gt; Analysis.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../index.html"><img alt="<" border="0" src="../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\analysis&nbsp;<img alt=">" border="0" src="../../right.png"></a></td></tr></table>-->
+
+<h1>Analysis
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="Analysis.html" class="code" title="">Analysis</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="Analysis.html" class="code" title="">Analysis</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function grid = makeGrid(limits, resolution)</a></li><li><a href="#_sub2" class="code">function values = evaluate(solution, grid, solutionIndices)</a></li><li><a href="#_sub3" class="code">function [clippedTime, indices] = clipTime(time, limits, paddingDays)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="Analysis.html" class="code" title="">Analysis</a>
+0002     <span class="comment">%ANALYSIS Small API for evaluating and subsetting solved ADCP fields.</span>
+0003     <span class="comment">%   This class intentionally contains only generic operations. Project-</span>
+0004     <span class="comment">%   specific imports, figure styling, and publication scripts belong in</span>
+0005     <span class="comment">%   a separate analysis repository.</span>
+0006 
+0007     methods(Static)
+0008         <a name="_sub0" href="#_subfunctions" class="code">function grid = makeGrid(limits, resolution)</a>
+0009             <span class="comment">%MAKEGRID Create an evaluation grid for a Solution object.</span>
+0010             <span class="comment">%   LIMITS must contain fields t, n, and sig, each a two-element</span>
+0011             <span class="comment">%   numeric vector. RESOLUTION is [nt nn nsig]. Times use MATLAB</span>
+0012             <span class="comment">%   datenum values, as expected by Solution.evaluate.</span>
+0013             arguments
+0014                 limits struct
+0015                 resolution (1,3) double {mustBeInteger, mustBePositive}
+0016             <span class="keyword">end</span>
+0017             requiredFields = {<span class="string">'t'</span>, <span class="string">'n'</span>, <span class="string">'sig'</span>};
+0018             assert(all(isfield(limits, requiredFields)), <span class="keyword">...</span>
+0019                 <span class="string">'ADCPtools:PostProcessing:InvalidLimits'</span>, <span class="keyword">...</span>
+0020                 <span class="string">'limits must contain t, n, and sig fields.'</span>)
+0021 
+0022             grid.t = linspace(limits.t(1), limits.t(2), resolution(1));
+0023             grid.n = linspace(limits.n(1), limits.n(2), resolution(2));
+0024             grid.sig = linspace(limits.sig(1), limits.sig(2), resolution(3));
+0025             [grid.T, grid.N, grid.Sig] = ndgrid(grid.t, grid.n, grid.sig);
+0026         <span class="keyword">end</span>
+0027 
+0028         <a name="_sub1" href="#_subfunctions" class="code">function values = evaluate(solution, grid, solutionIndices)</a>
+0029             <span class="comment">%EVALUATE Evaluate all model components on a grid.</span>
+0030             <span class="comment">%   VALUES is a cell array of size nSolutions-by-nComponents.</span>
+0031             arguments
+0032                 solution
+0033                 grid struct
+0034                 solutionIndices (1,:) double {mustBeInteger, mustBePositive} = 1
+0035             <span class="keyword">end</span>
+0036             requiredFields = {<span class="string">'T'</span>, <span class="string">'N'</span>, <span class="string">'Sig'</span>};
+0037             assert(all(isfield(grid, requiredFields)), <span class="keyword">...</span>
+0038                 <span class="string">'ADCPtools:PostProcessing:InvalidGrid'</span>, <span class="keyword">...</span>
+0039                 <span class="string">'grid must be created with postprocessing.Analysis.makeGrid.'</span>)
+0040 
+0041             raw = solution.evaluate(solutionIndices, T=grid.T(:), <span class="keyword">...</span>
+0042                 N=grid.N(:), Sig=grid.Sig(:), extrapolate=true);
+0043             values = cell(numel(solutionIndices), size(raw, 2));
+0044             outputSize = size(grid.T);
+0045             <span class="keyword">for</span> component = 1:size(raw, 2)
+0046                 <span class="keyword">for</span> index = 1:size(raw, 3)
+0047                     values{index, component} = reshape(raw(:, component, index), outputSize);
+0048                 <span class="keyword">end</span>
+0049             <span class="keyword">end</span>
+0050         <span class="keyword">end</span>
+0051 
+0052         <a name="_sub2" href="#_subfunctions" class="code">function [clippedTime, indices] = clipTime(time, limits, paddingDays)</a>
+0053             <span class="comment">%CLIPTIME Select datetimes within limits, with optional padding.</span>
+0054             arguments
+0055                 time (:,1) datetime
+0056                 limits (1,2) datetime
+0057                 paddingDays (1,1) double {mustBeNonnegative} = 0
+0058             <span class="keyword">end</span>
+0059             assert(limits(1) &lt;= limits(2), <span class="keyword">...</span>
+0060                 <span class="string">'ADCPtools:PostProcessing:InvalidTimeLimits'</span>, <span class="keyword">...</span>
+0061                 <span class="string">'The first time limit must not exceed the second.'</span>)
+0062             lower = limits(1) - days(paddingDays);
+0063             upper = limits(2) + days(paddingDays);
+0064             indices = time &gt;= lower &amp; time &lt;= upper;
+0065             clippedTime = time(indices);
+0066         <span class="keyword">end</span>
+0067     <span class="keyword">end</span>
+0068 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

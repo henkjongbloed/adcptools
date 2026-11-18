@@ -1,0 +1,503 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of SigmaZetaMeshFromVMADCP</title>
+  <meta name="keywords" content="SigmaZetaMeshFromVMADCP">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="index.html">solve</a> &gt; SigmaZetaMeshFromVMADCP.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../index.html"><img alt="<" border="0" src="../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\solve&nbsp;<img alt=">" border="0" src="../../right.png"></a></td></tr></table>-->
+
+<h1>SigmaZetaMeshFromVMADCP
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="SigmaZetaMesh.html" class="code" title="">SigmaZetaMesh</a>	</li><li><a href="SigmaZetaMeshFromVMADCP.html" class="code" title="">SigmaZetaMeshFromVMADCP</a>	</li><li><a href="SigmaZetaMeshGenerator.html" class="code" title="">SigmaZetaMeshGenerator</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="SigmaZetaMeshFromVMADCP.html" class="code" title="">SigmaZetaMeshFromVMADCP</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function obj=SigmaZetaMeshFromVMADCP(varargin)</a></li><li><a href="#_sub2" class="code">function val = get.water_level(obj)</a></li><li><a href="#_sub3" class="code">function val = get.time(obj)</a></li><li><a href="#_sub4" class="code">function mesh=get_mesh(obj, varargin)</a></li><li><a href="#_sub5" class="code">function dres = d_or_res(obj, varargin)</a></li><li><a href="#_sub6" class="code">function nvec = get_nvec(obj, dres, nmin, nmax)</a></li><li><a href="#_sub7" class="code">function nz = get_nz(obj, dres, maxz, minz_mid)</a></li><li><a href="#_sub8" class="code">function f=get_intersections(vec,lev)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="SigmaZetaMeshFromVMADCP.html" class="code" title="">SigmaZetaMeshFromVMADCP</a> &lt; <a href="SigmaZetaMeshGenerator.html" class="code" title="">SigmaZetaMeshGenerator</a> &amp; helpers.ArraySupport
+0002 <span class="comment">% Generates a SigmaZetaMesh based on VMADCP data</span>
+0003 <span class="comment">%</span>
+0004 <span class="comment">%   obj=SigmaZetaFromaVMADCP() constructs a default object</span>
+0005 <span class="comment">%</span>
+0006 <span class="comment">%   obj=SigmaZetaFromVMADCP(...) allows to pass properties to construct the</span>
+0007 <span class="comment">%   object with. Based on the class the following properties are defined:</span>
+0008 <span class="comment">%   VMADCP - vmadcp property</span>
+0009 <span class="comment">%   EnsembleFilter - filter property</span>
+0010 <span class="comment">%   Bathymetry - bathymetry property</span>
+0011 <span class="comment">%   XSection - xs property</span>
+0012 <span class="comment">%   datetime - time property</span>
+0013 <span class="comment">%</span>
+0014 <span class="comment">%   SigmaZetaFromVMADCP properties:</span>
+0015 <span class="comment">%   vmadcp - VMADCP object to construct mesh with</span>
+0016 <span class="comment">%   filter - To exclude data in the mesh construction</span>
+0017 <span class="comment">%   bathymetry - Defines the bathymetry</span>
+0018 <span class="comment">%   deltan - horizontal (along the cross-section) mesh resolution</span>
+0019 <span class="comment">%   deltaz - vertical mesh resolution</span>
+0020 <span class="comment">%   xs - Defines the cross-section</span>
+0021 <span class="comment">%   time - Defines the time for which mesh should be generated</span>
+0022 <span class="comment">%</span>
+0023 <span class="comment">%   SigmaZetaFromVMADCP methods:</span>
+0024 <span class="comment">%   get_mesh - construct the mesh</span>
+0025 <span class="comment">%</span>
+0026 <span class="comment">%   see also: SigmaZetaMesh, VMADCP</span>
+0027     properties
+0028 <span class="comment">% SigmaZetaMeshFromVMADCP/vmadcp</span>
+0029 <span class="comment">%</span>
+0030 <span class="comment">%   scalar VMADCP object holding the adcp data</span>
+0031 <span class="comment">%</span>
+0032 <span class="comment">%   see also:SigmaZetaFromVMADCP, VMADCP</span>
+0033         vmadcp (:,1) VMADCP  = rdi.VMADCP.empty
+0034         
+0035 <span class="comment">% SigmaZetaMeshFromVMADCP/filter</span>
+0036 <span class="comment">%</span>
+0037 <span class="comment">%   scalar EnsembleFilter object to exclude ADCP data in the mesh</span>
+0038 <span class="comment">%   generation</span>
+0039 <span class="comment">%</span>
+0040 <span class="comment">%   see also:SigmaZetaFromVMADCP, EnsembleFilter</span>
+0041         filter (1,1) EnsembleFilter
+0042         
+0043 <span class="comment">% SigmaZetaMeshFromVMADCP/bathymetry</span>
+0044 <span class="comment">%</span>
+0045 <span class="comment">%   scalar Bathymetry object defining the bed elevation. Default value is</span>
+0046 <span class="comment">%   BathymetryScatteredPoints(vmadcp) which creates a bathymetry based on the</span>
+0047 <span class="comment">%   ADCP data.</span>
+0048 <span class="comment">%</span>
+0049 <span class="comment">%   see also:SigmaZetaFromVMADCP, Bathymetry</span>
+0050         bathymetry (1,1) Bathymetry = BathymetryScatteredPoints
+0051         
+0052 <span class="comment">% SigmaZetaMeshFromVMADCP/deltan</span>
+0053 <span class="comment">%</span>
+0054 <span class="comment">%   scalar, positive double defining the horizontal (along the</span>
+0055 <span class="comment">%   cross-section) spacing of the mesh. Default is 5.</span>
+0056 <span class="comment">%</span>
+0057 <span class="comment">%   see also:SigmaZetaFromVMADCP</span>
+0058         deltan (1,1) double {mustBeFinite, mustBePositive}= 5
+0059         
+0060 <span class="comment">% SigmaZetaMeshFromVMADCP/</span>
+0061 <span class="comment">%</span>
+0062 <span class="comment">%   scalar, positive double defining the vertical spacing of the mesh</span>
+0063 <span class="comment">%   in m. Default is 1.</span>
+0064 <span class="comment">%</span>
+0065 <span class="comment">%   see also:SigmaZetaFromVMADCP</span>
+0066         deltaz (1,1) double {mustBeFinite, mustBePositive}= 1
+0067 
+0068 <span class="comment">% SigmaZetaMeshFromVMADCP/deltan</span>
+0069 <span class="comment">%</span>
+0070 <span class="comment">%   scalar, positive double defining the horizontal (along the</span>
+0071 <span class="comment">%   cross-section) resolution of the mesh. In the computations, one always</span>
+0072 <span class="comment">%   has resn = B / deltan</span>
+0073 <span class="comment">%</span>
+0074 <span class="comment">%   see also:SigmaZetaFromVMADCP</span>
+0075         resn (1,1) double {mustBeFinite, mustBePositive} = 30;
+0076         
+0077 <span class="comment">% SigmaZetaMeshFromVMADCP/</span>
+0078 <span class="comment">%</span>
+0079 <span class="comment">%   scalar, positive double defining the vertical resolution of the mesh</span>
+0080 <span class="comment">%   in 1/m. In the computations, one always has resz = H / deltaz</span>
+0081 <span class="comment">%</span>
+0082 <span class="comment">%   see also:SigmaZetaFromVMADCP</span>
+0083         resz (1,1) double {mustBeFinite, mustBePositive} = 10;
+0084 
+0085 <span class="comment">% SigmaZetaMeshFromVMADCP/xs</span>
+0086 <span class="comment">%</span>
+0087 <span class="comment">%   Scalar XSection object defining the cross-section. By default this is</span>
+0088 <span class="comment">%   XSection(vmadcp) which constructs a cross-section based on the vmadcp</span>
+0089 <span class="comment">%   track data.</span>
+0090 <span class="comment">%</span>
+0091 <span class="comment">%   see also:SigmaZetaFromVMADCP, XSection</span>
+0092         xs (1,1) XSection
+0093 
+0094 <span class="comment">% SigmaZetaMeshFromVMADCP/time</span>
+0095 <span class="comment">%</span>
+0096 <span class="comment">%   Scalar datetime object defining the time at which the mesh should be</span>
+0097 <span class="comment">%   generated. This determines the water level to be used. By default this</span>
+0098 <span class="comment">%   is the current time. This works fine for some ConstantWaterLevel, but</span>
+0099 <span class="comment">%   needs to be properly set for other types of WaterLevel.</span>
+0100 <span class="comment">%</span>
+0101 <span class="comment">%   see also: SigmaZetaFromVMADCP, WaterLevel, datetime</span>
+0102         time (1,1) datetime
+0103     <span class="keyword">end</span>
+0104 
+0105     properties (Dependent, SetAccess = protected)
+0106 <span class="comment">% SigmaZetaMeshFromVMADCP/water_level</span>
+0107 <span class="comment">%</span>
+0108 <span class="comment">%   Read only property retrieving the water level at the given time.</span>
+0109 <span class="comment">%</span>
+0110 <span class="comment">%   see also: SigmaZetaFromVMADCP, datetime, WaterLevel</span>
+0111         water_level
+0112     <span class="keyword">end</span>
+0113     methods
+0114         <a name="_sub0" href="#_subfunctions" class="code">function obj=SigmaZetaMeshFromVMADCP(varargin)</a>
+0115             obj = obj@helpers.ArraySupport(varargin{:});
+0116             no_expand = {};
+0117             construct_bathymetry=true;
+0118             construct_xs=true;
+0119             construct_filter=true;
+0120             construct_time=true;
+0121             expand_adcp={};
+0122             has_vmadcp = false;
+0123             <span class="keyword">for</span> count_arg=1:nargin      
+0124                 cur_arg=varargin{count_arg};
+0125                 <span class="keyword">if</span> isa(cur_arg,<span class="string">'VMADCP'</span>)
+0126                     has_vmadcp = <span class="string">'true'</span>;
+0127                     var_name=<span class="string">'vmadcp'</span>;
+0128                     expand_adcp=no_expand;
+0129                 <span class="keyword">elseif</span> isa(cur_arg,<span class="string">'Bathymetry'</span>)
+0130                     construct_bathymetry = false;
+0131                     var_name=<span class="string">'bathymetry'</span>;
+0132                 <span class="keyword">elseif</span> isa(cur_arg,<span class="string">'XSection'</span>)
+0133                     construct_xs = false;
+0134                     var_name=<span class="string">'xs'</span>;
+0135                 <span class="keyword">elseif</span> isa(cur_arg,<span class="string">'EnsembleFilter'</span>)
+0136                     construct_filter = false;
+0137                     var_name=<span class="string">'filter'</span>;
+0138                 <span class="keyword">elseif</span> isa(cur_arg,<span class="string">'datetime'</span>)
+0139                     construct_time = false;
+0140                     var_name=<span class="string">'time'</span>;
+0141                 <span class="keyword">elseif</span> isa(cur_arg,<span class="string">'char'</span>) &amp;&amp; strcmp(cur_arg,<span class="string">'NoExpand'</span>)
+0142                     no_expand = {<span class="string">'NoExpand'</span>};
+0143                     <span class="keyword">continue</span>
+0144                 <span class="keyword">else</span>
+0145                     <span class="keyword">continue</span>
+0146                 <span class="keyword">end</span>
+0147                 obj.assign_property(var_name,cur_arg,no_expand{:});
+0148             <span class="keyword">end</span>
+0149             <span class="keyword">if</span> ~has_vmadcp
+0150                 <span class="keyword">return</span>
+0151             <span class="keyword">end</span>
+0152 
+0153             <span class="keyword">for</span> co=1:numel(obj)
+0154                 <span class="keyword">if</span> construct_filter
+0155                     EF = EnsembleFilter(obj(co).vmadcp);
+0156                     obj(co).assign_property(<span class="string">'filter'</span>,EF);
+0157                 <span class="keyword">end</span>
+0158                 <span class="keyword">if</span> construct_bathymetry
+0159                     B=BathymetryScatteredPoints(expand_adcp{:},<span class="keyword">...</span>
+0160                         obj(co).vmadcp, obj(co).filter);
+0161                     obj(co).assign_property(<span class="string">'bathy'</span>,B);
+0162                 <span class="keyword">end</span>
+0163                 <span class="keyword">if</span> construct_xs
+0164                     XS = XSection(expand_adcp{:}, obj(co).vmadcp,<span class="keyword">...</span>
+0165                         obj(co).filter); 
+0166                     obj(co).assign_property(<span class="string">'xs'</span>,XS);
+0167                 <span class="keyword">end</span>
+0168                 <span class="keyword">if</span> construct_time
+0169                     t = [obj(co).vmadcp.time];
+0170                     obj(co).time=mean(t(~ obj(co).filter.bad_ensembles),<span class="keyword">...</span>
+0171                         <span class="string">'omitnat'</span>);
+0172                 <span class="keyword">end</span>
+0173             <span class="keyword">end</span>
+0174         <span class="keyword">end</span>
+0175         <a name="_sub1" href="#_subfunctions" class="code">function val = get.water_level(obj)</a>
+0176             wlobj = {obj.vmadcp.water_level_object};
+0177             <span class="keyword">if</span> ~all(cellfun(@(x) wlobj{1} == x, wlobj))
+0178                 warning([<span class="string">'water_level_object property of vmadcp '</span>,<span class="keyword">...</span>
+0179                     <span class="string">'objects differs, using the first'</span>]);
+0180             <span class="keyword">end</span>
+0181             wlobj = wlobj{1};
+0182             val = wlobj.get_water_level(obj.time);
+0183         <span class="keyword">end</span>
+0184         <a name="_sub2" href="#_subfunctions" class="code">function val = get.time(obj)</a>
+0185             <span class="keyword">try</span>
+0186                 t = [obj.vmadcp.time];
+0187             <span class="keyword">catch</span> err
+0188                 <span class="keyword">if</span> strcmp(err.identifier,<span class="keyword">...</span>
+0189                         <span class="string">'MATLAB:datetime:cat:IncompatibleTZ'</span>)
+0190                     error([<span class="string">'Cannot compute time, because timezones of '</span>,<span class="keyword">...</span>
+0191                         <span class="string">'VMADCP objects are incompatible'</span>])
+0192                 <span class="keyword">else</span>
+0193                     throw(err)
+0194                 <span class="keyword">end</span>
+0195             <span class="keyword">end</span>
+0196             t(obj.filter.bad_ensembles) = [];
+0197             val = mean(t, <span class="string">'omitnat'</span>);
+0198         <span class="keyword">end</span>
+0199         <a name="_sub3" href="#_subfunctions" class="code">function mesh=get_mesh(obj, varargin)</a>
+0200 <span class="comment">% Construct the SigmaZetaMesh</span>
+0201 <span class="comment">%</span>
+0202 <span class="comment">%   mesh = get_mesh(obj) construct a SigmaZetaMesh. The generated mesh</span>
+0203 <span class="comment">%   spans from the minimum to the maximum n coordinate in the horizontal</span>
+0204 <span class="comment">%   and vertically between a minimum sigma coordinate, where adcp side-lobe</span>
+0205 <span class="comment">%   interference is expected (determined based on the adcp beam angle) and</span>
+0206 <span class="comment">%   the highest depth cell in the data.</span>
+0207 
+0208 <span class="comment">%   mesh = get_mesh(obj, varargin) construct a SigmaZetaMesh. The generated mesh</span>
+0209 <span class="comment">%   spans from the minimum to the maximum n coordinate in the horizontal</span>
+0210 <span class="comment">%   and vertically between a minimum sigma coordinate, where adcp side-lobe</span>
+0211 <span class="comment">%   interference is expected (determined based on the adcp beam angle) and</span>
+0212 <span class="comment">%   the highest depth cell in the data.</span>
+0213 <span class="comment">%   varargin: enter name, value pairs such as get_mesh(resz = 10)</span>
+0214 <span class="comment">%   possible names: resn, resz, deltan, deltaz. If conflicting res and</span>
+0215 <span class="comment">%   delta values are provided, the delta takes precendence (to ensure</span>
+0216 <span class="comment">%   backward compatibility)</span>
+0217 <span class="comment">%</span>
+0218 <span class="comment">%   see also: SigmaZetaMeshFromVMADCP, SigmaZetaMesh, VMADCP</span>
+0219 
+0220             <span class="comment">% handle call from array</span>
+0221             <span class="keyword">if</span> ~isscalar(obj)
+0222                 mesh = obj.run_method(<span class="string">'get_mesh'</span>);
+0223                 <span class="keyword">return</span>
+0224             <span class="keyword">end</span>
+0225 
+0226             mesh=<a href="SigmaZetaMesh.html" class="code" title="">SigmaZetaMesh</a>;
+0227             mesh.xs=obj.xs;
+0228             mesh.time=obj.time;
+0229 
+0230             dres = obj.d_or_res(varargin{:});
+0231 
+0232             <span class="comment">% make n positions</span>
+0233             bpos = obj.vmadcp.cat_property(<span class="string">'bed_position'</span>);
+0234             bpos(:,obj.filter.all_cells_bad(obj.vmadcp),:,:)=nan;
+0235             [~,n]=obj.xs.xy2sn(bpos(:,:,:,1),bpos(:,:,:,2)); <span class="comment">% compute n positions of bed detections</span>
+0236             [xn,yn]=obj.xs.sn2xy(n*0,n); <span class="comment">% compute x,y coordinates of bed detections projected on xs line</span>
+0237             bpos=reshape(bpos,[prod(size(bpos,2,3)),size(bpos,4)]);
+0238             as=alphaShape(bpos(all(isfinite(bpos),2),1:2),<span class="string">'HoleThreshold'</span>,obj.xs.scale.^2); <span class="comment">% get alphashape for bed positions, removing small holes</span>
+0239             as.Alpha=as.criticalAlpha(<span class="string">'one-region'</span>); <span class="comment">% set alpha radius to get one region</span>
+0240             fgood=isfinite(n);
+0241             n=n(fgood);
+0242             xn=xn(fgood);
+0243             yn=yn(fgood);
+0244             outside_as=~as.inShape(xn,yn);
+0245             n(outside_as)=[]; <span class="comment">% remove n-points outside alpha shape</span>
+0246             nmin = min(n, [], <span class="string">'all'</span>,<span class="string">'omitnan'</span>);  <span class="comment">% compute minimum n coordinate of depth cells</span>
+0247             nmax = max(n, [], <span class="string">'all'</span>,<span class="string">'omitnan'</span>);  <span class="comment">% compute maximum n coordinate of depth cells</span>
+0248 
+0249             nvec = obj.get_nvec(dres, nmin, nmax);  <span class="comment">% compute n position of cell edges</span>
+0250             
+0251             <span class="comment">% interpolate bathymetry to n positions</span>
+0252             [xvec, yvec] = obj.xs.sn2xy(nvec*0, nvec); <span class="comment">% compute xy positions of cell edges</span>
+0253             zvec = obj.bathymetry.get_bed_elev(xvec, yvec);  <span class="comment">% interpolate bathymetry to cell edges</span>
+0254             mesh.nb_all=nvec;
+0255             mesh.zb_all=zvec;
+0256             
+0257             <span class="comment">% compute vertical limits of mesh</span>
+0258             minsigma = 1 - cosd(max(<span class="keyword">...</span>
+0259                 obj.vmadcp.cat_property(<span class="string">'beam_angle'</span>),<span class="keyword">...</span>
+0260                 [],<span class="string">'all'</span>,<span class="string">'omitnan'</span>));
+0261             intt = [obj.vmadcp.time]';
+0262             intv = [ obj.vmadcp.cat_property(<span class="string">'vertical_position'</span>); <span class="keyword">...</span>
+0263                   obj.vmadcp.cat_property(<span class="string">'distmidfirstcell'</span>); <span class="keyword">...</span>
+0264                   obj.vmadcp.cat_property(<span class="string">'cellsize'</span>) ]';
+0265             [intt, idx] = unique(intt);
+0266             intv = intv(idx,:);
+0267             maxz = sum(interp1(intt, intv, obj.time) .* [1 -1 .5] ); 
+0268             <span class="comment">% i.e vertpos - distmidfirtcell + cellsize/2</span>
+0269 
+0270             <span class="comment">% Check for bathymetry crossing the waterlevel</span>
+0271             wl=obj.water_level;
+0272             mesh.water_level=wl;
+0273             fwl=SigmaZetaMeshFromVMADCP.get_intersections(zvec,wl); <span class="comment">% find intersections of bed with water level</span>
+0274             <span class="keyword">if</span> isempty(fwl)
+0275                 error(<span class="string">'SigmaZetaMeshFromVMADCP:get_mesh:WaterLevelBelowBed'</span>,<span class="string">'Cannot create mesh since the water level is lower than the bed'</span>)
+0276             <span class="keyword">end</span>
+0277             mesh.nw=reshape(nvec(fwl),2,[]);
+0278             fi= fwl~=1  &amp; fwl~=(numel(nvec)) | ( fwl==1 &amp; reshape(zvec(fwl), 2,[]) &gt; wl ); <span class="comment">% find cells for which n-position of wl needs fixing. This is never the last point (so fwl+1 is fine below)</span>
+0279             fwl=fwl(fi);
+0280             mesh.nw(fi)=nvec(fwl) + (nvec(fwl+1) - nvec(fwl)) ./<span class="keyword">...</span>
+0281                                         (zvec(fwl+1) - zvec(fwl)) .*<span class="keyword">...</span>
+0282                                         (wl - zvec(fwl));
+0283             
+0284             <span class="comment">% Check for lowest mesh elevation crossing max mesh level</span>
+0285             z_bot_mesh=zvec*(1-minsigma)+minsigma*wl;
+0286             
+0287             fbnds=SigmaZetaMeshFromVMADCP.get_intersections(z_bot_mesh,maxz); <span class="comment">% find intersections between minimum measurement level and maximum mesh level</span>
+0288             <span class="keyword">if</span> isempty(fbnds)
+0289                 error(<span class="string">'SigmaZetaMeshFromVMADCP:get_mesh:MaxZBelowBed'</span>,<span class="string">'Cannot create mesh since the maximum mesh level is lower than the minimum measurement level'</span>)
+0290             <span class="keyword">end</span>
+0291             
+0292             <span class="comment">% fix degenerate cells crossing maximum mesh level</span>
+0293             n_left=reshape(nvec(1:end-1),1,[]); <span class="comment">% create n-coordinate of left side</span>
+0294             n_right=reshape(nvec(2:end),1,[]); <span class="comment">% create n-coordinate of right side</span>
+0295             lf=fbnds(1,fbnds(1,:) ~= 1 | (fbnds(1,:) == 1 &amp;  z_bot_mesh(fbnds(1,:))&gt;maxz)); <span class="comment">%find cells that need fixing on the left side</span>
+0296             n_left(lf)= n_left(lf) + (n_left(lf+1) - n_left(lf)) ./<span class="keyword">...</span>
+0297                                      (z_bot_mesh(lf+1) - z_bot_mesh(lf)) .*<span class="keyword">...</span>
+0298                                      (maxz-z_bot_mesh(lf)); <span class="comment">% fix n_coordinate to match intersection point</span>
+0299             rf=fbnds(2,fbnds(2,:) &lt;= numel(n_right) | (fbnds(1,:) == numel(n_right) &amp; z_bot_mesh(fbnds(2,:))&gt;maxz)); <span class="comment">%find cells that need fixing on the right side</span>
+0300             n_right(rf)= n_right(rf-1) + (n_right(rf) - n_right(rf-1)) ./<span class="keyword">...</span>
+0301                                         (z_bot_mesh(rf) - z_bot_mesh(rf-1)) .*<span class="keyword">...</span>
+0302                                         (maxz-z_bot_mesh(rf)); <span class="comment">% fix n_coordinate to match intersection point</span>
+0303             
+0304             <span class="comment">% compute bed levels at cell boundaries</span>
+0305             zb_left=zvec(1:end-1);
+0306             zb_right=zvec(2:end);
+0307             zb_left(lf) = (maxz - wl*minsigma)/(1-minsigma);
+0308             zb_right(rf) = (maxz - wl*minsigma)/(1-minsigma);
+0309                                     
+0310             <span class="comment">% Remove cells that are entirely above maximum mesh level</span>
+0311             frem=z_bot_mesh&gt;maxz; <span class="comment">% find boundaries where bottom is above maximum level</span>
+0312             frem=frem(1:end-1) &amp; frem(2:end); <span class="comment">% find cells where both left and right boundaries are above maxz</span>
+0313             n_left(frem)=[]; 
+0314             n_right(frem)=[];
+0315             zb_left(frem)=[];
+0316             zb_right(frem)=[];
+0317             
+0318             <span class="comment">% find bed elevation at the center of verticals</span>
+0319             nmid=(n_left+n_right)/2;
+0320             [xmid, ymid] = obj.xs.sn2xy(nmid*0, nmid); <span class="comment">% compute xy positions of cell centers</span>
+0321             zmid = obj.bathymetry.get_bed_elev(xmid, ymid);                       <span class="comment">% interpolate bathymetry to cell edges</span>
+0322             minz_mid=zmid*(1-minsigma)+minsigma*wl;
+0323             [nb_all, idx_unq]=unique([mesh.nb_all, reshape(mesh.nw,1,[]), n_left, n_right, nmid]); <span class="comment">% include on the bed line all points used on the bed. only unique, sorted points are inlcuded</span>
+0324             zb_all=[mesh.zb_all, reshape(mesh.nw,1,[])*0+wl, zb_left, zb_right, zmid];
+0325             zb_all=zb_all(idx_unq);
+0326             mesh.nb_all=nb_all;
+0327             mesh.zb_all=zb_all;
+0328                                  
+0329             <span class="comment">% create indices</span>
+0330             nz = obj.get_nz(dres, maxz, minz_mid); <span class="comment">% compute number of cells in each vertical</span>
+0331             max_num=obj.resz; <span class="comment">% get maximum number of cells in a vertical</span>
+0332             mesh.col_to_mat=repmat(1:size(nz,2),max_num,1);
+0333             mesh.row_to_mat=repmat((1:max_num)',1,size(nz,2));
+0334             mesh.mat_to_cell=reshape(mesh.row_to_mat&lt;=nz,[],1);
+0335             mesh.row_to_cell=mesh.row_to_mat(mesh.mat_to_cell);
+0336             mesh.col_to_cell=mesh.col_to_mat(mesh.mat_to_cell);
+0337             mesh.cell_to_mat=reshape(1:numel(mesh.mat_to_cell),[],1);
+0338             mesh.cell_to_mat(~mesh.mat_to_cell)=[];
+0339 
+0340             <span class="comment">% store n-coordinates cells</span>
+0341             mesh.n_middle=reshape(nmid,1,[]);
+0342             mesh.n_left=reshape(n_left,1,[]);
+0343             mesh.n_right=reshape(n_right,1,[]);
+0344 
+0345             <span class="comment">% store bed levels</span>
+0346             mesh.zb_middle=zmid;
+0347             mesh.zb_left=zb_left;
+0348             mesh.zb_right=zb_right;
+0349 
+0350             <span class="comment">% create vertical position of cells</span>
+0351             minz_left=zb_left*(1-minsigma)+minsigma*wl;
+0352             minz_right=zb_right*(1-minsigma)+minsigma*wl;
+0353             deltaz_mid=(maxz-minz_mid)./nz;
+0354             deltaz_left=(maxz-minz_left)./nz;
+0355             deltaz_right=(maxz-minz_right)./nz;
+0356             mesh.z_bottom_left=reshape(maxz-mesh.row_to_mat.*deltaz_left,[],1);
+0357             mesh.z_top_left=reshape(maxz-(mesh.row_to_mat-1).*deltaz_left,[],1);
+0358             mesh.z_bottom_mid=reshape(maxz-mesh.row_to_mat.*deltaz_mid,[],1);
+0359             mesh.z_top_mid=reshape(maxz-(mesh.row_to_mat-1).*deltaz_mid,[],1);
+0360             mesh.z_bottom_right=reshape(maxz-mesh.row_to_mat.*deltaz_right,[],1);
+0361             mesh.z_top_right=reshape(maxz-(mesh.row_to_mat-1).*deltaz_right,[],1);
+0362             mesh.z_bottom_left=mesh.z_bottom_left(mesh.mat_to_cell);
+0363             mesh.z_top_left=mesh.z_top_left(mesh.mat_to_cell);
+0364             mesh.z_bottom_mid=mesh.z_bottom_mid(mesh.mat_to_cell);
+0365             mesh.z_top_mid=mesh.z_top_mid(mesh.mat_to_cell);
+0366             mesh.z_bottom_right=mesh.z_bottom_right(mesh.mat_to_cell);
+0367             mesh.z_top_right=mesh.z_top_right(mesh.mat_to_cell);
+0368             
+0369             <span class="comment">% store neighbors information and compute jacobian</span>
+0370             [mesh.neighbors, mesh.domains] =<span class="keyword">...</span>
+0371                 obj.get_neighbors_and_domain(mesh);
+0372             mesh.jacobian = obj.get_jacobian(mesh);
+0373         <span class="keyword">end</span>
+0374     <span class="keyword">end</span>
+0375 
+0376     methods(Access=protected)
+0377         <span class="comment">% Function to determine if mesh spacing ('d') or mesh resolution</span>
+0378         <span class="comment">% ('res') is being demanded by the user upon get_mesh call</span>
+0379         <span class="comment">% Default: mesh resolution &quot;res&quot;</span>
+0380         <a name="_sub4" href="#_subfunctions" class="code">function dres = d_or_res(obj, varargin)</a>
+0381             dres = [&quot;delta&quot;, &quot;delta&quot;]; <span class="comment">%Default</span>
+0382             <span class="keyword">if</span> any(strcmp([varargin{:}], &quot;resn&quot;))
+0383                 dres(1) = &quot;res&quot;;
+0384                 obj.resn = varargin{find(strcmp([varargin{:}], &quot;resn&quot;)) + 1};
+0385             <span class="keyword">elseif</span> any(strcmp([varargin{:}], &quot;deltan&quot;))
+0386                 dres(1) = &quot;delta&quot;;
+0387                 obj.deltan = varargin{find(strcmp([varargin{:}], &quot;deltan&quot;)) + 1};
+0388             <span class="keyword">else</span>
+0389                 warning(&quot;No delta_n or lateral resolution prescribed, assuming default delta_n of <span class="comment">%d m&quot;, round(obj.deltan))</span>
+0390             <span class="keyword">end</span>
+0391             <span class="keyword">if</span> any(strcmp([varargin{:}],&quot;resz&quot;))
+0392                 dres(2) = &quot;res&quot;;
+0393                 obj.resz = varargin{find(strcmp([varargin{:}], &quot;resz&quot;)) + 1};
+0394             <span class="keyword">elseif</span> any(strcmp([varargin{:}], <span class="string">'deltaz'</span>))
+0395                 dres(2) = &quot;delta&quot;;
+0396                 obj.deltaz = varargin{find(strcmp([varargin{:}], &quot;deltaz&quot;)) + 1};
+0397             <span class="keyword">else</span>
+0398                 warning(&quot;No delta_z or vertical resolution prescribed, assuming default delta_z of <span class="comment">%d m&quot;, round(10*obj.deltaz)/10)</span>
+0399             <span class="keyword">end</span>
+0400         <span class="keyword">end</span>
+0401 
+0402         <a name="_sub5" href="#_subfunctions" class="code">function nvec = get_nvec(obj, dres, nmin, nmax)</a>
+0403         <span class="keyword">if</span> strcmp(dres(1), &quot;delta&quot;)
+0404             obj.resn = ceil((nmax-nmin)/obj.deltan);
+0405             nvec = linspace(nmin, nmax, obj.resn + 1);
+0406             obj.deltan = nvec(2)-nvec(1);
+0407         <span class="keyword">elseif</span> strcmp(dres(1), &quot;res&quot;)
+0408             nvec = linspace(nmin, nmax, obj.resn + 1);
+0409             obj.deltan = nvec(2)-nvec(1);
+0410         <span class="keyword">else</span>
+0411             error(&quot;Choose either vertical spacing (specifying deltan), &quot; + <span class="keyword">...</span>
+0412                 &quot;or lateral resolution (specifying resn)&quot;)
+0413         <span class="keyword">end</span>
+0414         assert(abs(obj.resn*obj.deltan - max(nmax-nmin)) &lt; 1, &quot;Lateral resolution and spacing do not match&quot;)
+0415         <span class="keyword">end</span>
+0416 
+0417         <a name="_sub6" href="#_subfunctions" class="code">function nz = get_nz(obj, dres, maxz, minz_mid)</a>
+0418         <span class="keyword">if</span> strcmp(dres(2), &quot;delta&quot;)
+0419             nz = ceil((maxz-minz_mid)/obj.deltaz);
+0420             obj.resz = max([1, nz]);
+0421         <span class="keyword">elseif</span> strcmp(dres(2), &quot;res&quot;)
+0422             obj.deltaz = max((maxz-minz_mid))/obj.resz;
+0423             nz = ceil((maxz-minz_mid)/obj.deltaz);
+0424         <span class="keyword">else</span>
+0425             error(&quot;Choose either vertical spacing (specifying deltaz), or vertical resolution (specifying resz)&quot;)
+0426         <span class="keyword">end</span>
+0427         <span class="comment">% Check if resz = Hmax / dz</span>
+0428         assert(abs(obj.resz*obj.deltaz - max(maxz-minz_mid)) &lt; 2, &quot;Vertical resolution and spacing do not match&quot;)
+0429         <span class="keyword">end</span>
+0430     <span class="keyword">end</span>
+0431     methods(Access=protected, Static)
+0432 
+0433         <a name="_sub7" href="#_subfunctions" class="code">function f=get_intersections(vec,lev)</a>
+0434             <span class="keyword">if</span> vec(1) &lt; lev
+0435                 fstart=1;
+0436             <span class="keyword">else</span>
+0437                 
+0438                 fstart=[];
+0439             <span class="keyword">end</span>
+0440             <span class="keyword">if</span> vec(end)&lt;lev
+0441                 fend=numel(vec);
+0442             <span class="keyword">else</span>
+0443                 fend=[];
+0444             <span class="keyword">end</span>
+0445             fstart=[fstart find(diff(vec &gt; lev) == -1)];
+0446             <span class="keyword">if</span> isempty(fstart)
+0447                 f=double.empty(2,0);
+0448                 <span class="keyword">return</span>
+0449             <span class="keyword">end</span>
+0450             fend=[find(diff(vec &gt; lev) == 1) fend];
+0451             f=[fstart; fend];
+0452         <span class="keyword">end</span>
+0453     <span class="keyword">end</span>
+0454 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of TaylorTidalVelocityModel</title>
+  <meta name="keywords" content="TaylorTidalVelocityModel">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="index.html">solve</a> &gt; TaylorTidalVelocityModel.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../index.html"><img alt="<" border="0" src="../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\solve&nbsp;<img alt=">" border="0" src="../../right.png"></a></td></tr></table>-->
+
+<h1>TaylorTidalVelocityModel
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="TaylorTidalModel.html" class="code" title="">TaylorTidalModel</a>	</li><li><a href="TaylorTidalVelocityModel.html" class="code" title="">TaylorTidalVelocityModel</a>	</li><li><a href="VelocityModel.html" class="code" title="">VelocityModel</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="TaylorTidalVelocityModel.html" class="code" title="">TaylorTidalVelocityModel</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function M = get_model(varargin)</a></li><li><a href="#_sub2" class="code">function val = get_names(obj)</a></li><li><a href="#_sub3" class="code">function val = get_npars(obj)</a></li><li><a href="#_sub4" class="code">function val = get_ncomponents(obj)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="TaylorTidalVelocityModel.html" class="code" title="">TaylorTidalVelocityModel</a> &lt; <a href="TaylorTidalModel.html" class="code" title="">TaylorTidalModel</a> &amp; <a href="VelocityModel.html" class="code" title="">VelocityModel</a>
+0002 <span class="comment">% Taylor expanded tidal velocity model</span>
+0003     methods
+0004         <a name="_sub0" href="#_subfunctions" class="code">function M = get_model(varargin)</a>
+0005             M = <a href="#_sub1" class="code" title="subfunction M = get_model(varargin)">get_model</a>@<a href="TaylorTidalModel.html" class="code" title="">TaylorTidalModel</a>(varargin{:});
+0006         <span class="keyword">end</span>
+0007     <span class="keyword">end</span>
+0008     methods(Access = protected)
+0009         <a name="_sub1" href="#_subfunctions" class="code">function val = get_names(obj)</a>
+0010             val = <a href="#_sub2" class="code" title="subfunction val = get_names(obj)">get_names</a>@<a href="TaylorTidalModel.html" class="code" title="">TaylorTidalModel</a>(obj);
+0011         <span class="keyword">end</span>
+0012         <a name="_sub2" href="#_subfunctions" class="code">function val = get_npars(obj)</a>
+0013             val = <a href="#_sub3" class="code" title="subfunction val = get_npars(obj)">get_npars</a>@<a href="TaylorTidalModel.html" class="code" title="">TaylorTidalModel</a>(obj);
+0014         <span class="keyword">end</span>
+0015         <a name="_sub3" href="#_subfunctions" class="code">function val = get_ncomponents(obj)</a>
+0016             val = <a href="#_sub4" class="code" title="subfunction val = get_ncomponents(obj)">get_ncomponents</a>@<a href="VelocityModel.html" class="code" title="">VelocityModel</a>(obj);
+0017         <span class="keyword">end</span>
+0018     <span class="keyword">end</span>
+0019 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

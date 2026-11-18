@@ -9,7 +9,7 @@ To make changes, update the MATLAB code and republish this document.
 <title>Solving repeat transect data on the mesh</title>
 <meta name="generator" content="MATLAB 24.2">
 <link rel="schema.DC" href="http://purl.org/dc/elements/1.1/">
-<meta name="DC.date" content="2026-11-16">
+<meta name="DC.date" content="2026-11-17">
 <meta name="DC.source" content="transect_solving_data.m">
 <style type="text/css">
 html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abbr,acronym,address,big,cite,code,del,dfn,em,font,img,ins,kbd,q,s,samp,small,strike,strong,tt,var,b,u,i,center,dl,dt,dd,ol,ul,li,fieldset,form,label,legend,table,caption,tbody,tfoot,thead,tr,th,td{margin:0;padding:0;border:0;outline:0;font-size:100%;vertical-align:baseline;background:transparent}body{line-height:1}ol,ul{list-style:none}blockquote,q{quotes:none}blockquote:before,blockquote:after,q:before,q:after{content:'';content:none}:focus{outine:0}ins{text-decoration:none}del{text-decoration:line-through}table{border-collapse:collapse;border-spacing:0}
@@ -91,13 +91,50 @@ table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px soli
 <p>In case you doubt use the first one. The second solver is recommended when measuring in highly sheared flows, and when positioning is of good quality. We will use the TimeBasedVelocitySolver:</p>
 <pre class="codeinput">solver = TimeBasedVelocitySolver(mmbend, mesh, xs, ef, B);
 </pre>
-<pre class="codeoutput error">Unrecognized function or variable 'mmbend'.
-
-Error in transect_solving_data (line 23)
-solver = TimeBasedVelocitySolver(mmbend, mesh, xs, ef, B);
-                                 ^^^^^^</pre>
 <p>This again produces seven solvers, one for each cross-section. The last step is to solve for the velocity:</p>
 <pre class="codeinput">vel = solver.get_velocity()
+</pre>
+<pre class="codeoutput">Percentage of data kept = 0.99703
+Solving...
+Assembled regularization matrix Regularization
+Obtained solution using lambda = [1]^T after 1 iterations.
+Percentage of data kept = 0.9987
+Solving...
+Assembled regularization matrix Regularization
+Obtained solution using lambda = [1]^T after 1 iterations.
+Percentage of data kept = 0.99876
+Solving...
+Assembled regularization matrix Regularization
+Obtained solution using lambda = [1]^T after 1 iterations.
+Percentage of data kept = 0.99863
+Solving...
+Assembled regularization matrix Regularization
+Obtained solution using lambda = [1]^T after 1 iterations.
+Percentage of data kept = 0.99788
+Solving...
+Assembled regularization matrix Regularization
+Obtained solution using lambda = [1]^T after 1 iterations.
+Percentage of data kept = 0.99992
+Solving...
+Assembled regularization matrix Regularization
+Obtained solution using lambda = [1]^T after 1 iterations.
+Percentage of data kept = 0.9954
+Solving...
+Assembled regularization matrix Regularization
+Obtained solution using lambda = [1]^T after 1 iterations.
+
+vel =
+
+  1&times;7 cell array
+
+  Columns 1 through 4
+
+    {463&times;3 double}    {502&times;3 double}    {1411&times;3 double}    {1179&times;3 double}
+
+  Columns 5 through 7
+
+    {850&times;3 double}    {660&times;3 double}    {545&times;3 double}
+
 </pre>
 <p>This returned a 1x7 cell each containing a matrix of Nx3, with N being the number of cells in the mesh, and 3 the velocity components. The velocity is solved in East-North-Up components. We may want to rotate the velocity to the direction of the cross-sections:</p>
 <pre class="codeinput">vel_sn = solver.rotate_to_xs(vel);
@@ -106,11 +143,11 @@ solver = TimeBasedVelocitySolver(mmbend, mesh, xs, ef, B);
 <pre class="codeinput">figure
 mesh.plot(vel_sn)
 </pre>
-<p>Or in 3D:</p>
+<img vspace="5" hspace="5" src="transect_solving_data_01.png" alt=""> <p>Or in 3D:</p>
 <pre class="codeinput">figure
 mesh.plot3(vel_sn)
 </pre>
-<p class="footer">
+<img vspace="5" hspace="5" src="transect_solving_data_02.png" alt=""> <p class="footer">
 <br>
 <a href="https://www.mathworks.com/products/matlab/">Published with MATLAB&reg; R2024b</a>
 <br>

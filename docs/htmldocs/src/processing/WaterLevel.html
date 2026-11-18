@@ -1,0 +1,75 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of WaterLevel</title>
+  <meta name="keywords" content="WaterLevel">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="index.html">processing</a> &gt; WaterLevel.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../index.html"><img alt="<" border="0" src="../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\processing&nbsp;<img alt=">" border="0" src="../../right.png"></a></td></tr></table>-->
+
+<h1>WaterLevel
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="WaterLevel.html" class="code" title="">WaterLevel</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="ADCP.html" class="code" title="">ADCP</a>	</li><li><a href="ADCPVerticalPositionFromWaterLevel.html" class="code" title="">ADCPVerticalPositionFromWaterLevel</a>	</li><li><a href="Bathymetry.html" class="code" title="">Bathymetry</a>	</li><li><a href="ConstantWaterLevel.html" class="code" title="">ConstantWaterLevel</a>	</li><li><a href="VaryingWaterLevel.html" class="code" title="">VaryingWaterLevel</a>	</li><li><a href="WaterLevel.html" class="code" title="">WaterLevel</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function depth=get_depth(obj,z,time)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="WaterLevel.html" class="code" title="">WaterLevel</a> &lt; handle &amp; matlab.mixin.Copyable
+0002 <span class="comment">% Defines ADCP vertical position based on the water level</span>
+0003 <span class="comment">%</span>
+0004 <span class="comment">%   Subclasses should implement the get_water_level method</span>
+0005 <span class="comment">%</span>
+0006 <span class="comment">%   WaterLevel methods:</span>
+0007 <span class="comment">%   get_water_level - returns the water level for each given time</span>
+0008 <span class="comment">%   get_depth - compute the depth for a given time and elevation</span>
+0009 <span class="comment">%</span>
+0010 <span class="comment">%   see also: ConstantWaterLevel, VaryingWaterLevel</span>
+0011     methods (Abstract)
+0012         wl=get_water_level(obj,time)
+0013     <span class="keyword">end</span>
+0014     methods
+0015         <a name="_sub0" href="#_subfunctions" class="code">function depth=get_depth(obj,z,time)</a>
+0016             <span class="comment">% Compute the depth for a given time and elevation</span>
+0017             <span class="comment">%</span>
+0018             <span class="comment">%   depth = get_depth(obj, z, time) get the depth for the elevation z at</span>
+0019             <span class="comment">%       the given time</span>
+0020             <span class="comment">%</span>
+0021             <span class="comment">%   see also: VaryingWaterLevel</span>
+0022             wl=obj.get_water_level(time);
+0023             depth=wl-z;
+0024         <span class="keyword">end</span>
+0025     <span class="keyword">end</span>
+0026 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

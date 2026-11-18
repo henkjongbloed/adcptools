@@ -1,0 +1,174 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of TaylorTidalModel</title>
+  <meta name="keywords" content="TaylorTidalModel">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="index.html">solve</a> &gt; TaylorTidalModel.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../index.html"><img alt="<" border="0" src="../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\solve&nbsp;<img alt=">" border="0" src="../../right.png"></a></td></tr></table>-->
+
+<h1>TaylorTidalModel
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="TaylorModel.html" class="code" title="">TaylorModel</a>	</li><li><a href="TaylorTidalModel.html" class="code" title="">TaylorTidalModel</a>	</li><li><a href="TidalModel.html" class="code" title="">TidalModel</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="TaylorTidalModel.html" class="code" title="">TaylorTidalModel</a>	</li><li><a href="TaylorTidalScalarModel.html" class="code" title="">TaylorTidalScalarModel</a>	</li><li><a href="TaylorTidalVelocityModel.html" class="code" title="">TaylorTidalVelocityModel</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function val = find_par(obj, options)</a></li><li><a href="#_sub2" class="code">function M = get_model(obj, d_t, d_s, d_n, d_z, d_sigma)</a></li><li><a href="#_sub3" class="code">function mustBeValidComponent(obj, components)</a></li><li><a href="#_sub4" class="code">function names = get_names(obj)</a></li><li><a href="#_sub5" class="code">function val = get_npars(obj)</a></li><li><a href="#_sub6" class="code">function val = get_ncomponents(obj)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="TaylorTidalModel.html" class="code" title="">TaylorTidalModel</a> &lt; <a href="TaylorModel.html" class="code" title="">TaylorModel</a> &amp; <a href="TidalModel.html" class="code" title="">TidalModel</a>
+0002     <span class="comment">%   Velocity model based on Taylor expansions of tidal amplitudes.</span>
+0003     <span class="comment">%</span>
+0004     <span class="comment">%   @TaylorTidalModel</span>
+0005     <span class="comment">%   npars - number of parameters to be estimated</span>
+0006     <span class="comment">%</span>
+0007     <span class="comment">%   TaylorTidalModel properties:</span>
+0008     <span class="comment">%   @TaylorVelocityModel</span>
+0009     <span class="comment">%   s_order - expand to given orders in s coordinate</span>
+0010     <span class="comment">%   n_order - expand to given orders in n coordinate</span>
+0011     <span class="comment">%   z_order - expand to given orders in z coordinate (not recommended)</span>
+0012     <span class="comment">%   sigma_order - expand to given orders in sigma coordinate</span>
+0013     <span class="comment">%</span>
+0014     <span class="comment">%   @TidalModel</span>
+0015     <span class="comment">%   constituents</span>
+0016     <span class="comment">%</span>
+0017     <span class="comment">%   TaylorTidalModel methods:</span>
+0018     <span class="comment">%</span>
+0019     <span class="comment">%   M = get_model(obj, time, d_s, d_n, d_z, d_sigma)</span>
+0020     <span class="comment">%   procuces the model matrices consisting of Kronecker</span>
+0021     <span class="comment">%   products of the Taylor and Tidal velocity models,</span>
+0022     <span class="comment">%   respectively.</span>
+0023     <span class="comment">%</span>
+0024     <span class="comment">%   names = get_parameter_names(obj)</span>
+0025     <span class="comment">%   produces a cell of strings of length npars containing the names of</span>
+0026     <span class="comment">%   the parameters that are estimated. p = [pu pv pw].</span>
+0027 
+0028     <span class="comment">%  see also: VelocityModel, TaylorModel, TidalModel</span>
+0029 
+0030 
+0031     methods
+0032         <a name="_sub0" href="#_subfunctions" class="code">function val = find_par(obj, options)</a>
+0033             arguments(Input)
+0034                 obj
+0035                 options.component(1,:) string <span class="keyword">...</span>
+0036                     {<a href="#_sub3" class="code" title="subfunction mustBeValidComponent(obj, components)">mustBeValidComponent</a>(obj, options.component)} =<span class="keyword">...</span>
+0037                     obj.get_component_names
+0038                 options.constituent(1,:) string <span class="keyword">...</span>
+0039                     {mustBeValidConstituent(obj, options.constituent)} =<span class="keyword">...</span>
+0040                     [{<span class="string">'M0'</span>}, obj.supported_constituents]
+0041                 options.sincos(1,:) string <span class="keyword">...</span>
+0042                     {mustBeSinOrCos(obj, options.sincos)} = [&quot;sin&quot; &quot;cos&quot;]
+0043                 options.order (1,:) double<span class="keyword">...</span>
+0044                     {mustBeMember(options.order,[0 1 2])} = [0 1 2];
+0045                 options.variable (1,:) string<span class="keyword">...</span>
+0046                     {mustBeValidVariable(obj, options.variable)} =<span class="keyword">...</span>
+0047                     obj.var_names;
+0048             <span class="keyword">end</span>
+0049             ord = options.order;
+0050             comp = options.component;
+0051             vars = options.variable;
+0052             const = options.constituent;
+0053             sincos = options.sincos;
+0054 
+0055 
+0056             f_tayl = <a href="#_sub1" class="code" title="subfunction val = find_par(obj, options)">find_par</a>@<a href="TaylorModel.html" class="code" title="">TaylorModel</a>(obj, order = ord,<span class="keyword">...</span>
+0057                 component = comp, variable = vars);
+0058             np_tayl = obj.get_npars_tay();
+0059             f_tid = <a href="#_sub1" class="code" title="subfunction val = find_par(obj, options)">find_par</a>@<a href="TidalModel.html" class="code" title="">TidalModel</a>(obj, component = comp,<span class="keyword">...</span>
+0060                 constituent = const, sincos = sincos);
+0061             val = false(sum(obj.npars),1);
+0062             pos_tayl = 1;
+0063             pos_tayltid = 1;
+0064             pos_tid = 1;
+0065             n_tid = 1 + obj.nconstituents * 2;
+0066             <span class="keyword">for</span> cc = 1:obj.ncomponents
+0067                 <span class="keyword">for</span> par = 1:np_tayl(cc)
+0068                     <span class="keyword">if</span> f_tayl(pos_tayl)
+0069                         val(pos_tayltid+(0:n_tid - 1)) =<span class="keyword">...</span>
+0070                             f_tid(pos_tid+(0:n_tid - 1));
+0071                     <span class="keyword">end</span>
+0072                     pos_tayltid = pos_tayltid + n_tid;
+0073                     pos_tayl = pos_tayl + 1; 
+0074                 <span class="keyword">end</span>
+0075                 pos_tid = pos_tid + n_tid;
+0076             <span class="keyword">end</span>
+0077         <span class="keyword">end</span>
+0078         <a name="_sub1" href="#_subfunctions" class="code">function M = get_model(obj, d_t, d_s, d_n, d_z, d_sigma)</a>
+0079             <span class="comment">%   [Mu, Mv, Mw]=get_model(obj, time, d_s, d_n, d_z, d_sigma)</span>
+0080             <span class="comment">%   procuces the model matrices consisting of Kronecker</span>
+0081             <span class="comment">%   products of the Taylor and Tidal velocity models,</span>
+0082             <span class="comment">%   respectively.</span>
+0083             T = <a href="#_sub2" class="code" title="subfunction M = get_model(obj, d_t, d_s, d_n, d_z, d_sigma)">get_model</a>@<a href="TidalModel.html" class="code" title="">TidalModel</a>(obj, d_t);
+0084 
+0085             <span class="comment">% For a TaylorTidal model, dt is irrelevant. Replace by nan</span>
+0086 
+0087             S = <a href="#_sub2" class="code" title="subfunction M = get_model(obj, d_t, d_s, d_n, d_z, d_sigma)">get_model</a>@<a href="TaylorModel.html" class="code" title="">TaylorModel</a>(obj, d_t, d_s, d_n, d_z, d_sigma);
+0088 
+0089             <span class="comment">% Place copies of T as new columns of S: modified Kronecker</span>
+0090             <span class="comment">% Size: n_data x n_pars x n_dim</span>
+0091             M = zeros(size(T,1), size(T,2)*size(S,2), size(T,3));
+0092 
+0093             <span class="keyword">for</span> dim = 1:obj.ncomponents
+0094                 M(:,:,dim) = helpers.kron_modified_mat(S(:,:,dim), T(:,:,dim));
+0095             <span class="keyword">end</span>
+0096         <span class="keyword">end</span>
+0097     <span class="keyword">end</span>
+0098 
+0099 
+0100     methods(Access=protected)
+0101         <a name="_sub2" href="#_subfunctions" class="code">function mustBeValidComponent(obj, components)</a>
+0102             <a href="#_sub3" class="code" title="subfunction mustBeValidComponent(obj, components)">mustBeValidComponent</a>@<a href="TidalModel.html" class="code" title="">TidalModel</a>(obj, components)
+0103         <span class="keyword">end</span>
+0104         <a name="_sub3" href="#_subfunctions" class="code">function names = get_names(obj)</a>
+0105             tayl_names = <a href="#_sub4" class="code" title="subfunction names = get_names(obj)">get_names</a>@<a href="TaylorModel.html" class="code" title="">TaylorModel</a>(obj);
+0106             tid_names = <a href="#_sub4" class="code" title="subfunction names = get_names(obj)">get_names</a>@<a href="TidalModel.html" class="code" title="">TidalModel</a>(obj);
+0107             comp_names = obj.component_names;
+0108             names = cell([obj.ncomponents, 1]);
+0109             <span class="keyword">for</span> dim = 1:obj.ncomponents
+0110                 names{dim,1} = helpers.kron_modified_cell(tayl_names{dim, 1},<span class="keyword">...</span>
+0111                     helpers.remove_chars(tid_names{dim, 1}, numel(comp_names{1})));
+0112             <span class="keyword">end</span>
+0113         <span class="keyword">end</span>
+0114         <a name="_sub4" href="#_subfunctions" class="code">function val = get_npars(obj)</a>
+0115             ntay = <a href="#_sub5" class="code" title="subfunction val = get_npars(obj)">get_npars</a>@<a href="TaylorModel.html" class="code" title="">TaylorModel</a>(obj);
+0116             ntid = <a href="#_sub5" class="code" title="subfunction val = get_npars(obj)">get_npars</a>@<a href="TidalModel.html" class="code" title="">TidalModel</a>(obj);
+0117             val = ntay.*ntid;
+0118         <span class="keyword">end</span>
+0119         <a name="_sub5" href="#_subfunctions" class="code">function val = get_ncomponents(obj)</a>
+0120             val = numel(obj.components);
+0121         <span class="keyword">end</span>
+0122     <span class="keyword">end</span>
+0123 <span class="keyword">end</span>
+0124 
+0125</pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

@@ -1,0 +1,341 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of BathymetryScatteredPoints</title>
+  <meta name="keywords" content="BathymetryScatteredPoints">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="index.html">processing</a> &gt; BathymetryScatteredPoints.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../index.html"><img alt="<" border="0" src="../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\processing&nbsp;<img alt=">" border="0" src="../../right.png"></a></td></tr></table>-->
+
+<h1>BathymetryScatteredPoints
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="Bathymetry.html" class="code" title="">Bathymetry</a>	</li><li><a href="BathymetryScatteredPoints.html" class="code" title="">BathymetryScatteredPoints</a>	</li><li><a href="EnsembleFilter.html" class="code" title="">EnsembleFilter</a>	</li><li><a href="Interpolator.html" class="code" title="">Interpolator</a>	</li><li><a href="LoessNNInterpolator.html" class="code" title="">LoessNNInterpolator</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="BathymetryScatteredPoints.html" class="code" title="">BathymetryScatteredPoints</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function obj=BathymetryScatteredPoints(varargin)</a></li><li><a href="#_sub2" class="code">function set.known(obj,val)</a></li><li><a href="#_sub3" class="code">function set.interpolator(obj,val)</a></li><li><a href="#_sub4" class="code">function z = get_bed_elev(obj, x, y)</a></li><li><a href="#_sub5" class="code">function known_from_vmadcp(obj, varargin)</a></li><li><a href="#_sub6" class="code">function plot_residuals(obj)</a></li><li><a href="#_sub7" class="code">function varargout = plot(obj)</a></li><li><a href="#_sub8" class="code">function varargout = plot_dots(obj)</a></li><li><a href="#_sub9" class="code">function set_interpolator_known(obj)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="BathymetryScatteredPoints.html" class="code" title="">BathymetryScatteredPoints</a> &lt; <a href="Bathymetry.html" class="code" title="">Bathymetry</a>
+0002     <span class="comment">% creates bathymetry from scattered input points</span>
+0003     <span class="comment">%</span>
+0004     <span class="comment">%   This class is a concrete implementation of the Bathymetry class</span>
+0005     <span class="comment">%</span>
+0006     <span class="comment">%   the bathymetry is obtained interpolating the bathymetry from scattered</span>
+0007     <span class="comment">%   input points defined in the property 'known' using the Interpolator</span>
+0008     <span class="comment">%   object defined in the property 'interpolator'.</span>
+0009     <span class="comment">%</span>
+0010     <span class="comment">%   obj=BathymetryScatteredPoints(...) uses objects passed on construction</span>
+0011     <span class="comment">%   to assign the object properties according to the class of the arguments</span>
+0012     <span class="comment">%   passed:</span>
+0013     <span class="comment">%   - VMADCP objects are used to assign ADCP bed detections as input points</span>
+0014     <span class="comment">%   - EnsembleFilter is used to only include ADCP points defined with the</span>
+0015     <span class="comment">%       filter</span>
+0016     <span class="comment">%   - Interpolator object is assigned to the 'interpolator' property</span>
+0017     <span class="comment">%   - WaterLevel objects are assigned to the 'water_level' property</span>
+0018     <span class="comment">%</span>
+0019     <span class="comment">%   If a VMADCP object is passed upon construction and no WaterLevel object</span>
+0020     <span class="comment">%   is given, the water_level property is set from the VMADCP object</span>
+0021     <span class="comment">%</span>
+0022     <span class="comment">%   BathymetryScatteredPoints properties:</span>
+0023     <span class="comment">%   known - known scatterd input points (3xN)</span>
+0024     <span class="comment">%   interpolator - Interpolator object performing the interpolation</span>
+0025     <span class="comment">%</span>
+0026     <span class="comment">%   BathymetryScatteredPoints methods:</span>
+0027     <span class="comment">%   plot - plots the fitted bathymetry and the scattered input points</span>
+0028     <span class="comment">%   plot_residuals - plots the residuals of the interpolation at the inputs</span>
+0029     <span class="comment">%   get_bed_elev - returns bed elevation at given query points</span>
+0030     <span class="comment">%   get_depth - returns depth at given query points at given time</span>
+0031     <span class="comment">%   known_from_vmadcp - sets the known points from VMADCP object</span>
+0032     <span class="comment">%</span>
+0033     <span class="comment">%   see also: Bathymetry, Interpolator, VMADCP, EnsembleFilter, WaterLevel</span>
+0034     properties
+0035         <span class="comment">% BathymetryScatteredPoints/known known points for the interpolation</span>
+0036         <span class="comment">%</span>
+0037         <span class="comment">%   Known points of the interpolation given as a 3xN double array holding</span>
+0038         <span class="comment">%   the x,y,z coordinates of the bed for N points. Only finite points are</span>
+0039         <span class="comment">%   allowed</span>
+0040         <span class="comment">%</span>
+0041         <span class="comment">%   see also: BathymetryScatteredPoints</span>
+0042         known (3,:) double {mustBeFinite} = double.empty(3, 0);
+0043 
+0044         <span class="comment">% BathymetryScatteredPoints/interpolator performs interpolation</span>
+0045         <span class="comment">%</span>
+0046         <span class="comment">%   Scalar Interpolator object performing the interpolation. Default is a</span>
+0047         <span class="comment">%   LoessInterpolator object.</span>
+0048         <span class="comment">%</span>
+0049         <span class="comment">%   see also: BathymetryScatteredPoints, LoessInterpolator,</span>
+0050         <span class="comment">%   LoessNNinterpolator</span>
+0051         interpolator (1,1) <a href="Interpolator.html" class="code" title="">Interpolator</a> = <a href="LoessNNInterpolator.html" class="code" title="">LoessNNInterpolator</a>;
+0052     <span class="keyword">end</span>
+0053     methods
+0054         <a name="_sub0" href="#_subfunctions" class="code">function obj=BathymetryScatteredPoints(varargin)</a>
+0055             obj = obj@<a href="Bathymetry.html" class="code" title="">Bathymetry</a>(varargin{:});
+0056 
+0057             <span class="comment">% get unhandled inputs, and unassigned properties</span>
+0058             propnames = obj(1).unassigned_properties;
+0059             varargin = obj(1).unprocessed_construction_inputs;
+0060             <span class="keyword">if</span> isempty(varargin)
+0061                 <span class="keyword">return</span> <span class="comment">% stop here if no unhandled inputs are left</span>
+0062             <span class="keyword">end</span>
+0063             
+0064             construct_from_vmadcp = false;
+0065             construct_water_level = any(strcmp(<span class="string">'water_level'</span>, propnames));
+0066             has_filt = false;
+0067             has_vmadcp = false;
+0068             isprocessed = true(size(varargin));
+0069             <span class="keyword">for</span> ca = 1 : numel(varargin)
+0070                 cur_arg = varargin{ca};
+0071                 <span class="keyword">if</span> isa(cur_arg, <span class="string">'VMADCP'</span>)
+0072                     construct_from_vmadcp = true;
+0073                     vadcp = cur_arg;
+0074                     has_vmadcp = true;
+0075                     <span class="keyword">continue</span>
+0076                 <span class="keyword">elseif</span> isa(cur_arg, <span class="string">'EnsembleFilter'</span>)
+0077                     filter = cur_arg;
+0078                     has_filt = true;
+0079                     <span class="keyword">continue</span>
+0080                 <span class="keyword">elseif</span> isa(cur_arg, <span class="string">'double'</span>)
+0081                     obj.assign_var(<span class="string">'known'</span>, cur_arg);
+0082                 <span class="keyword">else</span>
+0083                     isprocessed(ca) = false;
+0084                     <span class="keyword">continue</span>
+0085                 <span class="keyword">end</span>
+0086             <span class="keyword">end</span>
+0087 
+0088             <span class="keyword">if</span> construct_from_vmadcp &amp;&amp; has_vmadcp
+0089                 f_exp = find(strcmp(<span class="string">'NoExpand'</span>,varargin));
+0090                 f_adcp = find(cellfun(@(x) isa(x, <span class="string">'VMADCP'</span>), varargin));
+0091                 args_idx = sort([f_exp f_adcp]);
+0092                 <span class="keyword">if</span> ~has_filt
+0093                     filter = <a href="EnsembleFilter.html" class="code" title="">EnsembleFilter</a>(varargin{args_idx});
+0094                 <span class="keyword">end</span>
+0095                 obj.known_from_vmadcp(filter, varargin{args_idx})
+0096             <span class="keyword">end</span>
+0097             <span class="keyword">if</span> construct_water_level &amp;&amp; has_vmadcp
+0098                 wls = {vadcp.water_level_object};
+0099                 <span class="keyword">if</span> isscalar(obj) &amp;&amp; ~isscalar(wls)
+0100                     <span class="keyword">if</span> ~isequal(wls{:})
+0101                         warning([<span class="string">'Using water level from'</span>, <span class="keyword">...</span>
+0102                             <span class="string">' first ADCP object'</span>]);
+0103                     <span class="keyword">end</span>
+0104                     wls = wls(1);
+0105                 <span class="keyword">end</span>
+0106                 obj.assign_property(<span class="string">'water_level'</span>, [wls{:}]);
+0107             <span class="keyword">end</span>
+0108         <span class="keyword">end</span>
+0109         <a name="_sub1" href="#_subfunctions" class="code">function set.known(obj,val)</a>
+0110             obj.known = val;
+0111             obj.set_interpolator_known();
+0112         <span class="keyword">end</span>
+0113         <a name="_sub2" href="#_subfunctions" class="code">function set.interpolator(obj,val)</a>
+0114             obj.interpolator = val;
+0115             obj.set_interpolator_known();
+0116         <span class="keyword">end</span>
+0117         <a name="_sub3" href="#_subfunctions" class="code">function z = get_bed_elev(obj, x, y)</a>
+0118             validateattributes(x, {<span class="string">'double'</span>}, {})
+0119             validateattributes(y, {<span class="string">'double'</span>}, {})
+0120             assert(isequal(size(x), size(y)),<span class="keyword">...</span>
+0121                 <span class="string">'Size of x and y should match'</span>)
+0122             sizin = size(x);
+0123             z = reshape(obj.interpolator.interpolate([<span class="keyword">...</span>
+0124                 reshape(x ,1, []);<span class="keyword">...</span>
+0125                 reshape(y,1,[])]),sizin);
+0126         <span class="keyword">end</span>
+0127         <a name="_sub4" href="#_subfunctions" class="code">function known_from_vmadcp(obj, varargin)</a>
+0128             <span class="comment">% BathymetryScatteredPoints/known_from_adcp</span>
+0129             <span class="comment">%</span>
+0130             <span class="comment">%   obj.known_from_vmadcp(vmadcp) sets the known scattered points</span>
+0131             <span class="comment">%   for the interpolation from the bed detections of the vessem mounted</span>
+0132             <span class="comment">%   ADCP.</span>
+0133             <span class="comment">%</span>
+0134             <span class="comment">%   obj.known_from_vmadcp(vmadcp, filter) allows to set a filter to exclude</span>
+0135             <span class="comment">%   part of the ensembles.</span>
+0136             <span class="comment">%</span>
+0137             <span class="comment">%   see also: BathymetryScatteredPoints, VMADCP, VMADCP/bed_position</span>
+0138             <span class="keyword">if</span> ~isscalar(obj)
+0139                 obj.run_method(<span class="string">'known_from_vmadcp'</span>, varargin{:});
+0140                 <span class="keyword">return</span>
+0141             <span class="keyword">end</span>
+0142             vmadcp = [];
+0143             construct_filter = true;
+0144             <span class="keyword">for</span> ci = 1:numel(varargin)
+0145                 carg = varargin{ci};
+0146                 <span class="keyword">if</span> isa(carg, <span class="string">'VMADCP'</span>)
+0147                     vmadcp = carg;
+0148                 <span class="keyword">elseif</span> isa(carg,<span class="string">'EnsembleFilter'</span>)
+0149                     filter = carg;
+0150                     construct_filter=false;
+0151                 <span class="keyword">end</span>
+0152             <span class="keyword">end</span>
+0153             assert(~isempty(vmadcp),<span class="string">'A VMADCP object is required as input'</span>)
+0154             <span class="keyword">if</span> construct_filter
+0155                 filter=<a href="EnsembleFilter.html" class="code" title="">EnsembleFilter</a>(vmadcp);
+0156             <span class="keyword">end</span>
+0157             tpos = vmadcp.cat_property(<span class="string">'bed_position'</span>);
+0158             xpos = tpos(:, :, :, 1);
+0159             ypos = tpos(:, :, :, 2);
+0160             zpos = tpos(:, :, :, 3);
+0161             isfin = all(isfinite(tpos), 4);
+0162             var = cell(size(filter));
+0163             <span class="keyword">for</span> cc = 1 : numel(var)
+0164                 filt = isfin &amp; ~filter(cc).all_cells_bad(vmadcp);
+0165                 var{cc} = [xpos(filt)'; ypos(filt)'; zpos(filt)'];
+0166             <span class="keyword">end</span>
+0167             obj.assign_property(<span class="string">'known'</span>, var);
+0168         <span class="keyword">end</span>
+0169         <a name="_sub5" href="#_subfunctions" class="code">function plot_residuals(obj)</a>
+0170             <span class="comment">% Plots the residuals at the input points</span>
+0171             <span class="comment">%</span>
+0172             <span class="comment">%   obj.plot_residuals, plots the residuals of the smoothing at the input</span>
+0173             <span class="comment">%   points. It is important that the residuals are more or less randomly</span>
+0174             <span class="comment">%   distributed without obvious spatial structure. If the residuals feature</span>
+0175             <span class="comment">%   spatial structure (e.g. zones whith residuals always positive) consider</span>
+0176             <span class="comment">%   reducing the level of smoothing. Colors are scaled around the mean</span>
+0177             <span class="comment">%   residuals +/- 2 standard deviations.</span>
+0178             <span class="comment">%</span>
+0179             <span class="comment">%   see also: BathymetryScatteredPoints</span>
+0180             z_interp = obj.get_bed_elev(obj.known(1, :), obj.known(2, :));
+0181             res = z_interp - obj.known(3, :);
+0182             scatter(obj.known(1, :), obj.known(2, :), 5, res, <span class="string">'filled'</span>)
+0183             set(gca, <span class="string">'clim'</span>, mean(res, <span class="string">'omitnan'</span>) + <span class="keyword">...</span>
+0184                 std(res, <span class="string">'omitnan'</span>) * 2 * [-1 1])
+0185             colorbar
+0186             axis equal
+0187         <span class="keyword">end</span>
+0188         <a name="_sub6" href="#_subfunctions" class="code">function varargout = plot(obj)</a>
+0189             <span class="comment">% plots the bathymetry</span>
+0190             <span class="comment">%</span>
+0191             <span class="comment">%   obj.plot() creates a 3D plot of the interpolated bathymetry surface.</span>
+0192             <span class="comment">%   The surface is a triangulated surface between the input location. The</span>
+0193             <span class="comment">%   surface does usually not cross the input points due to the smoothing in</span>
+0194             <span class="comment">%   the interpolator. The surface extends in the alphaShape of the input</span>
+0195             <span class="comment">%   points, with an alphaShape radius of 6 times the radius giving one</span>
+0196             <span class="comment">%   output region.</span>
+0197             <span class="comment">%</span>
+0198             <span class="comment">%   It also plots the input points as black dots.</span>
+0199             <span class="comment">%</span>
+0200             <span class="comment">%   [hp, ht]=obj.plot returns a handle to the plotted input points, and to</span>
+0201             <span class="comment">%   the triangulated surface representing the bathymetry.</span>
+0202             <span class="comment">%</span>
+0203             <span class="comment">%   obj.plot can also plot an array of objects which will include several</span>
+0204             <span class="comment">%   bathymetries in the plot. This feature is handled by the Bathymetry</span>
+0205             <span class="comment">%   superclass.</span>
+0206             <span class="comment">%</span>
+0207             <span class="comment">%   see also: BathymetryScatteredPoints, plot_residuals, Bathymetry</span>
+0208             <span class="keyword">if</span> ~isscalar(obj)
+0209                 <a href="#_sub7" class="code" title="subfunction varargout = plot(obj)">plot</a>@<a href="Bathymetry.html" class="code" title="">Bathymetry</a>(obj);
+0210                 <span class="keyword">return</span>
+0211             <span class="keyword">end</span>
+0212             hold_stat=get(gca,<span class="string">'NextPlot'</span>);
+0213             hp=plot3(obj.known(1,:),obj.known(2,:),obj.known(3,:),<span class="keyword">...</span>
+0214                 <span class="string">'k.'</span>,<span class="string">'MarkerSize'</span>,.1);
+0215             hold on
+0216             pbaspect([5 5 1])
+0217             da = daspect;
+0218             hrat = max(da(1:2))/da(3);
+0219             daspect([hrat hrat 1])
+0220             as=alphaShape(obj.known(1,:)',obj.known(2,:)',1);
+0221             as.Alpha=as.criticalAlpha(<span class="string">'one-region'</span>)*6;
+0222             tri = alphaTriangulation(as);
+0223             z_interp=obj.get_bed_elev(obj.known(1,:),obj.known(2,:));
+0224             ht=trimesh(tri,obj.known(1,:), obj.known(2,:), z_interp ,<span class="keyword">...</span>
+0225                 <span class="string">'FaceColor'</span>,<span class="string">'interp'</span>,<span class="string">'EdgeColor'</span>,<span class="string">'none'</span>);
+0226             set(gca,<span class="string">'NextPlot'</span>,hold_stat)
+0227             set(gca,<span class="string">'Clipping'</span>,<span class="string">'off'</span>)
+0228             <span class="keyword">if</span> nargout &gt; 0
+0229                 varargout{1} = hp;
+0230             <span class="keyword">end</span>
+0231             <span class="keyword">if</span> nargout &gt; 1
+0232                 varargout{2} = ht;
+0233             <span class="keyword">end</span>
+0234         <span class="keyword">end</span> <span class="comment">% function</span>
+0235         <a name="_sub7" href="#_subfunctions" class="code">function varargout = plot_dots(obj)</a>
+0236             <span class="comment">% plots the bathymetry</span>
+0237             <span class="comment">%</span>
+0238             <span class="comment">%   obj.plot() creates a 3D plot of the interpolated bathymetry surface.</span>
+0239             <span class="comment">%   The surface is a triangulated surface between the input location. The</span>
+0240             <span class="comment">%   surface does usually not cross the input points due to the smoothing in</span>
+0241             <span class="comment">%   the interpolator. The surface extends in the alphaShape of the input</span>
+0242             <span class="comment">%   points, with an alphaShape radius of 6 times the radius giving one</span>
+0243             <span class="comment">%   output region.</span>
+0244             <span class="comment">%</span>
+0245             <span class="comment">%   It also plots the input points as black dots.</span>
+0246             <span class="comment">%</span>
+0247             <span class="comment">%   [hp, ht]=obj.plot returns a handle to the plotted input points, and to</span>
+0248             <span class="comment">%   the triangulated surface representing the bathymetry.</span>
+0249             <span class="comment">%</span>
+0250             <span class="comment">%   obj.plot can also plot an array of objects which will include several</span>
+0251             <span class="comment">%   bathymetries in the plot. This feature is handled by the Bathymetry</span>
+0252             <span class="comment">%   superclass.</span>
+0253             <span class="comment">%</span>
+0254             <span class="comment">%   see also: BathymetryScatteredPoints, plot_residuals, Bathymetry</span>
+0255             <span class="keyword">if</span> ~isscalar(obj)
+0256                 <a href="#_sub8" class="code" title="subfunction varargout = plot_dots(obj)">plot_dots</a>@<a href="Bathymetry.html" class="code" title="">Bathymetry</a>(obj);
+0257                 <span class="keyword">return</span>
+0258             <span class="keyword">end</span>
+0259             hold_stat=get(gca,<span class="string">'NextPlot'</span>);
+0260             
+0261             hp = scatter(obj.known(1,:),obj.known(2,:),[],obj.known(3,:));
+0262             hp0=scatter(obj.known(1,:),obj.known(2,:),.1, <span class="string">'k'</span>);
+0263             hold on
+0264             pbaspect([5 5 1])
+0265             da = daspect;
+0266             hrat = max(da(1:2))/da(3);
+0267             daspect([hrat hrat 1])
+0268 
+0269             <span class="comment">%as=alphaShape(obj.known(1,:)',obj.known(2,:)',1);</span>
+0270             <span class="comment">%as.Alpha=as.criticalAlpha('one-region')*6;</span>
+0271             <span class="comment">%tri = alphaTriangulation(as);</span>
+0272             <span class="comment">%z_interp=obj.get_bed_elev(obj.known(1,:),obj.known(2,:));</span>
+0273             <span class="comment">%ht=trimesh(tri,obj.known(1,:), obj.known(2,:), z_interp ,...</span>
+0274                 <span class="comment">%'FaceColor','interp','EdgeColor','none');</span>
+0275             <span class="comment">%ht=trimesh(tri, obj.known(1,:), obj.known(2,:), z_interp ,...</span>
+0276                 <span class="comment">%'FaceColor','interp','EdgeColor','none');</span>
+0277             set(gca,<span class="string">'NextPlot'</span>,hold_stat)
+0278             set(gca,<span class="string">'Clipping'</span>,<span class="string">'off'</span>)
+0279             <span class="keyword">if</span> nargout &gt; 0
+0280                 varargout{1} = hp;
+0281             <span class="keyword">end</span>
+0282             <span class="keyword">if</span> nargout &gt; 1
+0283                 varargout{2} = ht;
+0284             <span class="keyword">end</span>
+0285         <span class="keyword">end</span> <span class="comment">% function</span>
+0286     <span class="keyword">end</span> <span class="comment">% methods</span>
+0287     methods (Access=protected)
+0288         <a name="_sub8" href="#_subfunctions" class="code">function set_interpolator_known(obj)</a>
+0289             obj.interpolator.known = obj.known;
+0290         <span class="keyword">end</span> <span class="comment">% function</span>
+0291     <span class="keyword">end</span> <span class="comment">% protected methods</span>
+0292 <span class="keyword">end</span> <span class="comment">% classdef</span></pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

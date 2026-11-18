@@ -1,0 +1,96 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of ADCPVerticalPositionFromWaterLevel</title>
+  <meta name="keywords" content="ADCPVerticalPositionFromWaterLevel">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="index.html">processing</a> &gt; ADCPVerticalPositionFromWaterLevel.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../index.html"><img alt="<" border="0" src="../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\processing&nbsp;<img alt=">" border="0" src="../../right.png"></a></td></tr></table>-->
+
+<h1>ADCPVerticalPositionFromWaterLevel
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="ADCPVerticalPosition.html" class="code" title="">ADCPVerticalPosition</a>	</li><li><a href="ADCPVerticalPositionFromWaterLevel.html" class="code" title="">ADCPVerticalPositionFromWaterLevel</a>	</li><li><a href="ConstantWaterLevel.html" class="code" title="">ConstantWaterLevel</a>	</li><li><a href="WaterLevel.html" class="code" title="">WaterLevel</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="ADCPVerticalPositionFromWaterLevel.html" class="code" title="">ADCPVerticalPositionFromWaterLevel</a>	</li><li><a href="VMADCP.html" class="code" title="">VMADCP</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function val =  get.water_level(obj)</a></li><li><a href="#_sub2" class="code">function set.water_level(obj, val)</a></li><li><a href="#_sub3" class="code">function val =  get.depth_transducer(obj)</a></li><li><a href="#_sub4" class="code">function set.depth_transducer(obj, val)</a></li><li><a href="#_sub5" class="code">function val=get_vertical_position(~,vmadcp)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="ADCPVerticalPositionFromWaterLevel.html" class="code" title="">ADCPVerticalPositionFromWaterLevel</a> &lt; <a href="ADCPVerticalPosition.html" class="code" title="">ADCPVerticalPosition</a>
+0002 <span class="comment">% Defines ADCP vertical position based on the water level</span>
+0003 <span class="comment">%</span>
+0004 <span class="comment">%   Constructor:</span>
+0005 <span class="comment">%   obj=ADCPVerticalPositionFromWaterLevel(...)</span>
+0006 <span class="comment">%</span>
+0007 <span class="comment">%   WaterLevel methods:</span>
+0008 <span class="comment">%   get_water_level - returns the water level for each given time</span>
+0009 <span class="comment">%</span>
+0010 <span class="comment">%   see also: ADCPVerticalPosition</span>
+0011     properties
+0012         depth_transducer (1,:) double {mustBeFinite, mustBeReal} = 0;
+0013         water_level(1,1) <a href="WaterLevel.html" class="code" title="">WaterLevel</a> = <a href="ConstantWaterLevel.html" class="code" title="">ConstantWaterLevel</a>(0)
+0014     <span class="keyword">end</span>
+0015     methods
+0016         <a name="_sub0" href="#_subfunctions" class="code">function val =  get.water_level(obj)</a>
+0017             warning([<span class="string">'water_level property is set for removal. Use the '</span>,<span class="keyword">...</span>
+0018                 <span class="string">'water_level_object property of the ADCP object to '</span>,<span class="keyword">...</span>
+0019                 <span class="string">'set the water level'</span>])
+0020             val = obj.water_level;
+0021         <span class="keyword">end</span>
+0022         <a name="_sub1" href="#_subfunctions" class="code">function set.water_level(obj, val)</a>
+0023             warning([<span class="string">'water_level property is set for removal. Use the '</span>,<span class="keyword">...</span>
+0024                 <span class="string">'water_level_object property of the ADCP object to '</span>,<span class="keyword">...</span>
+0025                 <span class="string">'set the water level'</span>])
+0026             obj.water_level = val;
+0027         <span class="keyword">end</span>
+0028         <a name="_sub2" href="#_subfunctions" class="code">function val =  get.depth_transducer(obj)</a>
+0029             warning([<span class="string">'depth_transducer property is set for removal. Use the '</span>,<span class="keyword">...</span>
+0030                 <span class="string">'depth_tranducer property of the VMADCP object to '</span>,<span class="keyword">...</span>
+0031                 <span class="string">'set the depth of the transducer'</span>])
+0032             val = obj.depth_transducer;
+0033         <span class="keyword">end</span>
+0034         <a name="_sub3" href="#_subfunctions" class="code">function set.depth_transducer(obj, val)</a>
+0035             warning([<span class="string">'depth_transducer property is set for removal. Use the '</span>,<span class="keyword">...</span>
+0036                 <span class="string">'depth transducer property of the VMADCP object to '</span>,<span class="keyword">...</span>
+0037                 <span class="string">'set the depth of the transducer'</span>])
+0038             obj.depth_transducer = val;
+0039         <span class="keyword">end</span>        
+0040         <a name="_sub4" href="#_subfunctions" class="code">function val=get_vertical_position(~,vmadcp)</a>
+0041 <span class="comment">%             if all(obj.depth_transducer==0)</span>
+0042 <span class="comment">%                 warning('Set depth of transducer for correct results')</span>
+0043 <span class="comment">%             end</span>
+0044             val=vmadcp.water_level - vmadcp.depth_transducer;
+0045         <span class="keyword">end</span>
+0046     <span class="keyword">end</span>
+0047 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

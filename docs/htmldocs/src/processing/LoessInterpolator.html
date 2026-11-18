@@ -1,0 +1,139 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of LoessInterpolator</title>
+  <meta name="keywords" content="LoessInterpolator">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="index.html">processing</a> &gt; LoessInterpolator.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../index.html"><img alt="<" border="0" src="../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\processing&nbsp;<img alt=">" border="0" src="../../right.png"></a></td></tr></table>-->
+
+<h1>LoessInterpolator
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="Interpolator.html" class="code" title="">Interpolator</a>	</li><li><a href="LoessInterpolator.html" class="code" title="">LoessInterpolator</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="LoessInterpolator.html" class="code" title="">LoessInterpolator</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function val=interpolate(obj,query_position)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="LoessInterpolator.html" class="code" title="">LoessInterpolator</a> &lt; <a href="Interpolator.html" class="code" title="">Interpolator</a>
+0002 <span class="comment">% Loess interpolator class</span>
+0003 <span class="comment">%</span>
+0004 <span class="comment">%   Performs interpolations and smoothing through robust and local</span>
+0005 <span class="comment">%   weighted regressions. This class is a wrapper of the C++ loess function</span>
+0006 <span class="comment">%   (see https://github.com/bartverm/loess). The class will also</span>
+0007 <span class="comment">%   extrapolate when points are outside the convex hull of the known</span>
+0008 <span class="comment">%   inputs.</span>
+0009 <span class="comment">%</span>
+0010 <span class="comment">%   LoessInterpolator properties:</span>
+0011 <span class="comment">%   known - known positions and values for the interpolation</span>
+0012 <span class="comment">%   span - defines the fraction of points to perform the local regressions</span>
+0013 <span class="comment">%   robust_iterations - number of robust iterations to filter out outliers</span>
+0014 <span class="comment">%   n_threads - number of computations threads to use</span>
+0015 <span class="comment">%   order - order of the regression</span>
+0016 <span class="comment">%</span>
+0017 <span class="comment">%   LoessInterpolator properties (read only):</span>
+0018 <span class="comment">%   n_dims - number of dimensions of known points</span>
+0019 <span class="comment">%</span>
+0020 <span class="comment">%   LoessInterpolator methods:</span>
+0021 <span class="comment">%   interpolate - performs the interpolation</span>
+0022 <span class="comment">%</span>
+0023 <span class="comment">%   see also: Interpolator, GridddataInterpolator</span>
+0024     properties
+0025 
+0026 <span class="comment">% LoessInterpolator/span</span>
+0027 <span class="comment">%</span>
+0028 <span class="comment">%   scalar double (0 &gt; span &lt;= 1) defining the fraction of points to be</span>
+0029 <span class="comment">%   used for the local regression. The larger this number the smoother the</span>
+0030 <span class="comment">%   result, but the slower the computation. Default value is 0.01, i.e. 1%</span>
+0031 <span class="comment">%   of the input points are included in the local regression</span>
+0032 <span class="comment">%</span>
+0033 <span class="comment">% see also: LoessInterpolator</span>
+0034         span(1,1) double {mustBePositive, mustBeFinite} = 0.01;
+0035 
+0036 <span class="comment">% LoessInterpolator/robust_iterations</span>
+0037 <span class="comment">%</span>
+0038 <span class="comment">%   scalar double indicating the number of robust iterations that should be</span>
+0039 <span class="comment">%   performed to exclude outliers. Each robust iteration will remove</span>
+0040 <span class="comment">%   outliers based on the residuals. Points exceeding six times the median</span>
+0041 <span class="comment">%   residual will be excluded from the regression. Two robust iteration</span>
+0042 <span class="comment">%   will remove most outliers. Every robust iterations will slow the</span>
+0043 <span class="comment">%   interpolation.</span>
+0044 <span class="comment">%</span>
+0045 <span class="comment">%   see also: LoessInterpolator</span>
+0046         robust_iterations(1,1) double {mustBeNonnegative, mustBeInteger}=0;
+0047         
+0048 <span class="comment">% LoessInterpolator/n_threads</span>
+0049 <span class="comment">%</span>
+0050 <span class="comment">%   Number of computational threads to be used for te interpolation. This</span>
+0051 <span class="comment">%   defaults to maxNumCompThreads. This can be changed up to the maximum</span>
+0052 <span class="comment">%   number of computational threads available on the system. Note that</span>
+0053 <span class="comment">%   initializing a parallel pool on matlab sometimes slows down the</span>
+0054 <span class="comment">%   multithreading in the loess function.</span>
+0055 <span class="comment">%</span>
+0056 <span class="comment">% see also: LoessInterpolator</span>
+0057         n_threads(1,1) double {mustBePositive, mustBeFinite, mustBeInteger}=maxNumCompThreads;
+0058         
+0059 <span class="comment">% LoessInterpolator/order</span>
+0060 <span class="comment">%</span>
+0061 <span class="comment">%   This can be either 1 or 2 and defines the order of the local</span>
+0062 <span class="comment">%   regression.</span>
+0063 <span class="comment">%</span>
+0064 <span class="comment">% see also: LoessInterpolator</span>
+0065         order(1,1) double {mustBePositive, mustBeFinite,mustBeInteger,mustBeLessThan(order,3)}=1;
+0066     <span class="keyword">end</span>
+0067     methods
+0068         <a name="_sub0" href="#_subfunctions" class="code">function val=interpolate(obj,query_position)</a>
+0069             <a href="#_sub1" class="code" title="subfunction val=interpolate(obj,query_position)">interpolate</a>@<a href="Interpolator.html" class="code" title="">Interpolator</a>(obj,query_position);
+0070             assert(helpers.load_loess_package,<span class="keyword">...</span>
+0071                 <span class="string">'Failed to load the loess submodule'</span>)
+0072             <span class="comment">% call to loess function</span>
+0073             fl=exist(<span class="string">'loess'</span>,<span class="string">'file'</span>);
+0074             <span class="keyword">if</span> ~(fl==2 || fl==3)
+0075                 error(<span class="string">'could not find loess function, please add it to the path'</span>)
+0076             <span class="keyword">end</span>
+0077             <span class="keyword">try</span>
+0078                 val=loess(obj.known(1:end-1,:)',<span class="keyword">...</span>
+0079                     obj.known(<span class="keyword">end</span>,:)',<span class="keyword">...</span>
+0080                     query_position',<span class="keyword">...</span>
+0081                     obj.span,<span class="keyword">...</span>
+0082                     obj.robust_iterations,<span class="keyword">...</span>
+0083                     obj.order,<span class="keyword">...</span>
+0084                     obj.n_threads);
+0085             <span class="keyword">catch</span> err
+0086                 throw(err)
+0087             <span class="keyword">end</span>
+0088         <span class="keyword">end</span>
+0089     <span class="keyword">end</span>
+0090 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

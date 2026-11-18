@@ -1,0 +1,198 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of matmult</title>
+  <meta name="keywords" content="matmult">
+  <meta name="description" content="matmult performs matrix multiplications on multidimensional arrays">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="index.html">+helpers</a> &gt; matmult.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../index.html"><img alt="<" border="0" src="../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\+helpers&nbsp;<img alt=">" border="0" src="../../right.png"></a></td></tr></table>-->
+
+<h1>matmult
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong>matmult performs matrix multiplications on multidimensional arrays</strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong>function out=matmult(a,b,dim1,dim2) </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"> matmult performs matrix multiplications on multidimensional arrays
+
+   OUT=matmult(A,B) performs matrix multiplication over A and B assuming
+   the matrices are defined in the last two dimensions. Inner dimensions
+   must be equal. All dimensions other than those in which the matrices
+   are defined have to be equally sized or singleton.
+   In this case: DIM2=max(ndims(A),ndims(B)) and DIM1=DIM2-1;
+   
+   OUT=matmult(A,B,DIM1) specifies that the matrices are given in DIM1 and
+   DIM1+1. If DIM1 is the last dimensions, matrices are assumed to be
+   given in last two dimensions
+   In this case DIM2=DIM1+1. If DIM1=max(ndims(A),ndims(B)), than
+   DIM2=DIM1 and DIM1=DIM1-1;
+
+   OUT=matmult(A,B,DIM1,DIM2) specifies the two dimensions in which the
+   matrices are given. DIM1 must be smaller than DIM2
+
+   See also: dot, cross, mtimes
+
+   Copyright 2017, Bart Vermeulen</pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+</ul>
+This function is called by:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+</ul>
+<!-- crossreference -->
+
+
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre>0001 <a name="_sub0" href="#_subfunctions" class="code">function out=matmult(a,b,dim1,dim2)</a>
+0002 <span class="comment">% matmult performs matrix multiplications on multidimensional arrays</span>
+0003 <span class="comment">%</span>
+0004 <span class="comment">%   OUT=matmult(A,B) performs matrix multiplication over A and B assuming</span>
+0005 <span class="comment">%   the matrices are defined in the last two dimensions. Inner dimensions</span>
+0006 <span class="comment">%   must be equal. All dimensions other than those in which the matrices</span>
+0007 <span class="comment">%   are defined have to be equally sized or singleton.</span>
+0008 <span class="comment">%   In this case: DIM2=max(ndims(A),ndims(B)) and DIM1=DIM2-1;</span>
+0009 <span class="comment">%</span>
+0010 <span class="comment">%   OUT=matmult(A,B,DIM1) specifies that the matrices are given in DIM1 and</span>
+0011 <span class="comment">%   DIM1+1. If DIM1 is the last dimensions, matrices are assumed to be</span>
+0012 <span class="comment">%   given in last two dimensions</span>
+0013 <span class="comment">%   In this case DIM2=DIM1+1. If DIM1=max(ndims(A),ndims(B)), than</span>
+0014 <span class="comment">%   DIM2=DIM1 and DIM1=DIM1-1;</span>
+0015 <span class="comment">%</span>
+0016 <span class="comment">%   OUT=matmult(A,B,DIM1,DIM2) specifies the two dimensions in which the</span>
+0017 <span class="comment">%   matrices are given. DIM1 must be smaller than DIM2</span>
+0018 <span class="comment">%</span>
+0019 <span class="comment">%   See also: dot, cross, mtimes</span>
+0020 <span class="comment">%</span>
+0021 <span class="comment">%   Copyright 2017, Bart Vermeulen</span>
+0022 
+0023 <span class="comment">% Check number of inputs</span>
+0024 narginchk(2,4); 
+0025 nargoutchk(0,1);
+0026 
+0027 <span class="comment">% Check properties of input matrices</span>
+0028 validateattributes(a,{<span class="string">'numeric'</span>},{},<span class="string">'helpers.matmult'</span>,<span class="string">'a'</span>,1);
+0029 validateattributes(b,{<span class="string">'numeric'</span>},{},<span class="string">'helpers.matmult'</span>,<span class="string">'b'</span>,2);
+0030 
+0031 <span class="comment">% Number of dimensions involved in computation</span>
+0032 nd=max(ndims(a),ndims(b));
+0033 <span class="keyword">if</span> nd == 2
+0034     out = a * b;
+0035     <span class="keyword">return</span>
+0036 <span class="keyword">end</span>
+0037 
+0038 
+0039 <span class="keyword">if</span> nargin &gt; 2                                                              <span class="comment">% a dim1 was given</span>
+0040     validateattributes(dim1,{<span class="string">'numeric'</span>},{<span class="string">'integer'</span>,<span class="string">'scalar'</span>,<span class="string">'positive'</span>,<span class="keyword">...</span>
+0041         <span class="string">'nonzero'</span>},<span class="string">'helpers.matmult'</span>,<span class="string">'dim1'</span>,3);                               <span class="comment">% Check it is ok</span>
+0042     <span class="keyword">if</span> nargin&gt;3                                                            <span class="comment">% a dim2 was given</span>
+0043         validateattributes(dim2,{<span class="string">'numeric'</span>},{<span class="string">'integer'</span>,<span class="string">'scalar'</span>,<span class="keyword">...</span>
+0044             <span class="string">'positive'</span>,<span class="string">'nonzero'</span>},<span class="string">'helpers.matmult'</span>,<span class="string">'dim2'</span>,4);                <span class="comment">% Check it is ok</span>
+0045         assert(dim1&lt;dim2,<span class="string">'dim1 should be smaller than dim2'</span>);              <span class="comment">% make sure that dim1&lt;dim1</span>
+0046     <span class="keyword">else</span>                                                                   <span class="comment">% no dim2 was given, so we will compute it</span>
+0047         dim2=dim1+1; 
+0048     <span class="keyword">end</span>
+0049     assert(dim2&lt;=nd,<span class="string">'dim2 exceeds number of dimensions'</span>)                   <span class="comment">% make sure dim1 and dim2 do not exceed number of dimensions</span>
+0050 <span class="keyword">else</span>                                                                       <span class="comment">% if no dimension is given</span>
+0051     dim1=nd-1;                                                             <span class="comment">% dim1 is second to last dimension</span>
+0052     dim2=nd;                                                               <span class="comment">% dim2 is last dimension</span>
+0053 <span class="keyword">end</span>
+0054 
+0055 <span class="comment">% check inner matrix dimensions agree</span>
+0056 assert(size(a,dim2)==size(b,dim1),<span class="keyword">...</span>
+0057     <span class="string">'Inner dimensions must agree (size(a,dim2)==size(b,dim1))'</span>);
+0058 
+0059 <span class="comment">% compute output size of matrix product</span>
+0060 outsize1=size(a,dim1);
+0061 outsize2=size(b,dim2);
+0062 
+0063 <span class="comment">% pad size of matrices to both have nd elements (pads with ones for</span>
+0064 <span class="comment">% trailining singleton dimensions</span>
+0065 sizea=[size(a), ones(1,nd-ndims(a))];
+0066 sizeb=[size(b), ones(1,nd-ndims(b))];
+0067 
+0068 <span class="comment">% Check sizes not involved in multiplication are equal or singleton</span>
+0069 sizea_not_mult=sizea;                                                      <span class="comment">% Get size of a</span>
+0070 sizea_not_mult([dim1,dim2])=[];                                            <span class="comment">% Remove multiplication dimensions</span>
+0071 sizeb_not_mult=sizeb;                                                      <span class="comment">% Get size of b</span>
+0072 sizeb_not_mult([dim1,dim2])=[];                                            <span class="comment">% Remove multiplication dimensions</span>
+0073 assert(all(sizea_not_mult==sizeb_not_mult | sizea_not_mult==1 |<span class="keyword">...</span>
+0074     sizeb_not_mult==1),<span class="keyword">...</span>
+0075     [<span class="string">'All dimensions not involved in multiplication must '</span>,<span class="keyword">...</span>
+0076     <span class="string">'have equal size or must be singleton'</span>])                               <span class="comment">% Do the check</span>
+0077 
+0078 <span class="comment">% compute size of output</span>
+0079 sizeout=max(sizea,sizeb); 
+0080 sizeout(dim1)=outsize1;
+0081 sizeout(dim2)=outsize2;
+0082 
+0083 <span class="comment">% size of matrices that will be multiplied for a and b, i.e. removing the</span>
+0084 <span class="comment">% non-innner dimensions</span>
+0085 sizeamult=sizea;
+0086 sizebmult=sizeb;
+0087 sizeamult(dim1)=[];
+0088 sizebmult(dim2)=[];
+0089 
+0090 <span class="comment">% determine permutation order to get right dimensions of matrices to</span>
+0091 <span class="comment">% multiply</span>
+0092 perm_b=1:nd-1;
+0093 perm_b(dim1)=dim2-1;
+0094 perm_b(dim2-1)=dim1;
+0095 
+0096 <span class="comment">% prepare indexing form multiplication</span>
+0097 dim1out=shiftdim((1:outsize1)',-dim1+1);                                   <span class="comment">% vector counting along the first multiplication dimension</span>
+0098 dim2out=shiftdim((1:outsize2)',-dim2+1);                                   <span class="comment">% vector counting along the second multiplication dimension</span>
+0099 
+0100 <span class="comment">% replication factors to make logical indices match dimensions of matrices</span>
+0101 <span class="comment">% being referenced</span>
+0102 repmat_out=sizeout;                                                        
+0103 repmat_out([dim1 dim2])=1;
+0104 repmat_a=sizea;
+0105 repmat_a(dim1)=1;
+0106 repmat_b=sizeb;
+0107 repmat_b(dim2)=1;
+0108 
+0109 <span class="comment">% compute dimension to sum dot product over</span>
+0110 sum_dim=dim2-1; 
+0111 
+0112 <span class="comment">% initialize output</span>
+0113 out=nan(sizeout,class(a));
+0114 
+0115 <span class="comment">% do the computation</span>
+0116 <span class="keyword">for</span> c1=1:outsize1                                                          <span class="comment">% loop over dim1</span>
+0117     sel1=dim1out==c1;                                                      <span class="comment">% logical indices to select dim1</span>
+0118     <span class="keyword">for</span> c2=1:outsize2                                                      <span class="comment">% loop over dim2</span>
+0119         sel2=dim2out==c2;                                                  <span class="comment">% logical indices to select dim2</span>
+0120         out(repmat( sel1 &amp; sel2, repmat_out))=<span class="keyword">...</span><span class="comment">                          % output value equals</span>
+0121             sum(<span class="keyword">...</span><span class="comment">                                                        % sum of element product of:</span>
+0122                     reshape(<span class="keyword">...</span><span class="comment">                                            %        reshaped array</span>
+0123                         a(repmat(sel1,repmat_a)),<span class="keyword">...</span><span class="comment">                       %            a</span>
+0124                     sizeamult).*<span class="keyword">...</span><span class="comment">                                        %    and</span>
+0125                 permute(<span class="keyword">...</span><span class="comment">                                                %        permutation to size of a</span>
+0126                     reshape(<span class="keyword">...</span><span class="comment">                                            %        of the reshaped</span>
+0127                         b(repmat(sel2,repmat_b)),<span class="keyword">...</span><span class="comment">                       %            b</span>
+0128                     sizebmult),<span class="keyword">...</span><span class="comment">                                         %</span>
+0129                 perm_b),<span class="keyword">...</span><span class="comment">                                                %        with permutation order perm_b</span>
+0130             sum_dim);                                                      <span class="comment">% sum over sum_dim</span>
+0131     <span class="keyword">end</span>
+0132 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

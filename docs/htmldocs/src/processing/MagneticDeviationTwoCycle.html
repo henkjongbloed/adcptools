@@ -1,0 +1,238 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of MagneticDeviationTwoCycle</title>
+  <meta name="keywords" content="MagneticDeviationTwoCycle">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="index.html">processing</a> &gt; MagneticDeviationTwoCycle.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../index.html"><img alt="<" border="0" src="../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\processing&nbsp;<img alt=">" border="0" src="../../right.png"></a></td></tr></table>-->
+
+<h1>MagneticDeviationTwoCycle
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="MagneticDeviationConstant.html" class="code" title="">MagneticDeviationConstant</a>	</li><li><a href="MagneticDeviationModel.html" class="code" title="">MagneticDeviationModel</a>	</li><li><a href="MagneticDeviationTwoCycle.html" class="code" title="">MagneticDeviationTwoCycle</a>	</li><li><a href="ShipVelocityFromBT.html" class="code" title="">ShipVelocityFromBT</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="MagneticDeviationTwoCycle.html" class="code" title="">MagneticDeviationTwoCycle</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function val = magnetic_deviation(obj, adcp)</a></li><li><a href="#_sub2" class="code">function estimate_deviation(obj,vmadcp,make_plot)</a></li><li><a href="#_sub3" class="code">function plot_tracks(vmadcp)</a></li><li><a href="#_sub4" class="code">function unset_deviation_correction(obj, adcp)</a></li><li><a href="#_sub5" class="code">function set_deviation_correction(obj,adcp)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="MagneticDeviationTwoCycle.html" class="code" title="">MagneticDeviationTwoCycle</a> &lt; <a href="MagneticDeviationModel.html" class="code" title="">MagneticDeviationModel</a>
+0002     properties (SetAccess = protected, GetAccess = public)
+0003         <span class="comment">% constant offset of compass in degrees</span>
+0004         <span class="comment">%</span>
+0005         <span class="comment">% see also: MagneticDeviationTwoCycle</span>
+0006         offset = 0
+0007 
+0008 
+0009         <span class="comment">% sine amplitude of one cycle deviation in degrees</span>
+0010         <span class="comment">%</span>
+0011         <span class="comment">% see also: MagneticDeviationTwoCycle</span>
+0012         onecycle_sin = 0
+0013 
+0014         <span class="comment">% cosine amplitude of one cycle deviation in degrees</span>
+0015         <span class="comment">%</span>
+0016         <span class="comment">% see also: MagneticDeviationTwoCycle</span>
+0017         onecycle_cos = 0
+0018 
+0019         <span class="comment">% sine amplitude of two cycle deviation in degrees</span>
+0020         <span class="comment">%</span>
+0021         <span class="comment">% see also: MagneticDeviationTwoCycle</span>
+0022         twocycle_sin = 0
+0023 
+0024         <span class="comment">% cosine amplitude of two cycle deviation in degrees</span>
+0025         <span class="comment">%</span>
+0026         <span class="comment">% see also: MagneticDeviationTwoCycle</span>
+0027         twocycle_cos = 0
+0028     <span class="keyword">end</span>
+0029     properties(Access=protected)
+0030         adcp_head_provider <span class="comment">% stores heading provider property of adcp</span>
+0031         <span class="comment">% object</span>
+0032     <span class="keyword">end</span>
+0033     methods
+0034         <a name="_sub0" href="#_subfunctions" class="code">function val = magnetic_deviation(obj, adcp)</a>
+0035             obj.unset_deviation_correction(adcp)
+0036             head=adcp.heading;
+0037 
+0038             obj.set_deviation_correction(adcp)
+0039 
+0040             <span class="comment">% compute correction</span>
+0041             val = obj.offset +<span class="keyword">...</span>
+0042                 obj.onecycle_sin * sind(head) + <span class="keyword">...</span>
+0043                 obj.onecycle_cos * cosd(head) + <span class="keyword">...</span>
+0044                 obj.twocycle_sin * sind(2 * head) + <span class="keyword">...</span>
+0045                 obj.twocycle_cos * cosd(2 * head);
+0046         <span class="keyword">end</span>
+0047 
+0048         <a name="_sub1" href="#_subfunctions" class="code">function estimate_deviation(obj,vmadcp,make_plot)</a>
+0049             <span class="keyword">if</span> nargin &lt; 3
+0050                 make_plot = false;
+0051             <span class="keyword">end</span>
+0052 
+0053             obj.unset_deviation_correction(vmadcp)
+0054 
+0055             <span class="comment">% compute angles between bottom track and gps tracks</span>
+0056             bt_provider = <a href="ShipVelocityFromBT.html" class="code" title="">ShipVelocityFromBT</a>;
+0057             shipvel = bt_provider.ship_velocity(vmadcp, CoordinateSystem.Earth);
+0058             bt_xvel = shipvel(1,:,1);
+0059             bt_yvel = shipvel(1,:,2);
+0060             bt_xvel2 = .5*(bt_xvel(1:end-1)+bt_xvel(2:end));
+0061             bt_yvel2 = .5*(bt_yvel(1:end-1)+bt_yvel(2:end));
+0062             dt = seconds(diff(vmadcp.time));
+0063             bt_dx = bt_xvel2.*dt;
+0064             bt_dy = bt_yvel2.*dt;
+0065             bt_ang=atan2d(bt_dy,bt_dx);
+0066             gps_pos=vmadcp.horizontal_position;
+0067             gps_x = gps_pos(1,:);
+0068             gps_y = gps_pos(2,:);
+0069             gps_dx = diff(gps_x);
+0070             gps_dy = diff(gps_y);
+0071             gps_ang = atan2d(gps_dy,gps_dx);
+0072             d_ang=-gps_ang+bt_ang;
+0073             d_ang = atan2d(sind(d_ang), cosd(d_ang));
+0074             head = vmadcp.heading;
+0075             head2 = atan2d(<span class="keyword">...</span>
+0076                 .5*(sind(head(1:end-1))+sind(head(2:end))),<span class="keyword">...</span>
+0077                 .5*(cosd(head(1:end-1))+cosd(head(2:end))));
+0078 
+0079             obj.set_deviation_correction(vmadcp)
+0080 
+0081             <span class="comment">% find time jumps</span>
+0082             fgood = dt &lt; median(dt)*3;
+0083 
+0084             <span class="comment">% find zero steps</span>
+0085             fgood = fgood &amp;<span class="keyword">...</span>
+0086                 gps_dx ~=0 &amp;<span class="keyword">...</span>
+0087                 gps_dy ~=0 &amp;<span class="keyword">...</span>
+0088                 bt_dx ~=0 &amp;<span class="keyword">...</span>
+0089                 bt_dy ~=0;
+0090 
+0091             <span class="comment">% find</span>
+0092             lratio = hypot(bt_dx,bt_dy)./hypot(gps_dx,gps_dy);
+0093             std_lratio = std(lratio(isfinite(lratio)),<span class="string">'omitnan'</span>);
+0094             fgood = fgood &amp;<span class="keyword">...</span>
+0095                 lratio &gt; lratio-std_lratio &amp;<span class="keyword">...</span>
+0096                 lratio &lt; lratio+std_lratio;
+0097             
+0098             <span class="comment">% fit model</span>
+0099             head2 = head2(fgood);
+0100             M = [sind(head2); cosd(head2); sind(2*head2); cosd(2*head2)]';
+0101 
+0102             d_ang = d_ang(fgood);
+0103             pars = robustfit(M,d_ang,<span class="string">'welsch'</span>);
+0104 
+0105             <span class="comment">% store model parameters</span>
+0106             obj.offset = pars(1);
+0107             obj.onecycle_sin = pars(2);
+0108             obj.onecycle_cos = pars(3);
+0109             obj.twocycle_sin = pars(4);
+0110             obj.twocycle_cos = pars(5);
+0111 
+0112             <span class="comment">% plot if requested</span>
+0113             <span class="keyword">if</span> make_plot
+0114                 figure
+0115                 mod_bias = pars(1) +<span class="keyword">...</span>
+0116                     pars(2).*M(:,1)'+pars(3).*M(:,2)'+<span class="keyword">...</span>
+0117                     pars(4).*M(:,3)'+pars(5).*M(:,4)';
+0118 
+0119                 scatter(head2,d_ang,<span class="string">'.'</span>)
+0120                 hold on
+0121                 plot(head2, mod_bias,<span class="string">'r.'</span>)
+0122                 xlabel(<span class="string">'Heading (degrees)'</span>)
+0123                 ylabel(<span class="string">'Heading correction (degrees)'</span>)
+0124                 legend(<span class="string">'Raw differences'</span>,<span class="string">'Two cycle correction'</span>)
+0125             <span class="keyword">end</span>
+0126         <span class="keyword">end</span>
+0127     <span class="keyword">end</span>
+0128     methods(Static)
+0129         <a name="_sub2" href="#_subfunctions" class="code">function plot_tracks(vmadcp)</a>
+0130             figure
+0131             shipvel = vmadcp.ship_velocity(CoordinateSystem.Earth);
+0132             bt_xvel = shipvel(1,:,1);
+0133             bt_yvel = shipvel(1,:,2);
+0134             bt_xvel2 = .5*(bt_xvel(1:end-1)+bt_xvel(2:end));
+0135             bt_yvel2 = .5*(bt_yvel(1:end-1)+bt_yvel(2:end));
+0136             dt = seconds(diff(vmadcp.time));
+0137             f_jump = find(dt &gt; median(dt)*3);
+0138             bt_dx = bt_xvel2.*dt;
+0139             bt_dy = bt_yvel2.*dt;
+0140             gps_pos=vmadcp.horizontal_position;
+0141             gps_x = gps_pos(1,:);
+0142             gps_y = gps_pos(2,:);
+0143             bt_x = cumsum([gps_x(1), bt_dx]);
+0144             bt_y = cumsum([gps_y(1), bt_dy]);
+0145 
+0146             <span class="comment">% correct for big jumps at big time jumps</span>
+0147             dx = [0 gps_x(f_jump+1)-bt_x(f_jump+1)];
+0148             dy = [0 gps_y(f_jump+1)-bt_y(f_jump+1)];
+0149             corr_idx = zeros(size(bt_x));
+0150             corr_idx(f_jump+1) = 1;
+0151             corr_idx = cumsum(corr_idx) + 1;
+0152             corr_gps_x = dx(corr_idx);
+0153             corr_gps_y = dy(corr_idx);
+0154             bt_x = bt_x + corr_gps_x;
+0155             bt_y = bt_y + corr_gps_y;
+0156 
+0157             <span class="comment">% plot</span>
+0158             plot(bt_x,bt_y,gps_x,gps_y)
+0159 
+0160             axis equal
+0161             legend(<span class="string">'bt'</span>,<span class="string">'gps'</span>)
+0162             xlabel(<span class="string">'x (m)'</span>)
+0163             ylabel(<span class="string">'y (m)'</span>)
+0164         <span class="keyword">end</span>
+0165     <span class="keyword">end</span>
+0166     methods(Access = protected)
+0167         <a name="_sub3" href="#_subfunctions" class="code">function unset_deviation_correction(obj, adcp)</a>
+0168             <span class="comment">% disables previously set MagneticDeviationModels in adcp object</span>
+0169 
+0170             head_prov=adcp.heading_provider;
+0171 
+0172             <span class="comment">% store heading provider for use in set_deviation_correction</span>
+0173             obj.adcp_head_provider = copy(head_prov);
+0174 
+0175             <span class="comment">% find heading provider in use</span>
+0176             fgood = find(head_prov.has_data(adcp),1,<span class="string">'first'</span>);
+0177 
+0178             <span class="comment">% disable the magnetic deviation model</span>
+0179             head_prov(fgood).magnetic_deviation_model =<span class="keyword">...</span>
+0180                 <a href="MagneticDeviationConstant.html" class="code" title="">MagneticDeviationConstant</a>(0);
+0181         <span class="keyword">end</span>
+0182         <a name="_sub4" href="#_subfunctions" class="code">function set_deviation_correction(obj,adcp)</a>
+0183             <span class="comment">% restore orginal heading provider in adcp object</span>
+0184             adcp.heading_provider = obj.adcp_head_provider;
+0185             obj.adcp_head_provider = [];
+0186         <span class="keyword">end</span>
+0187     <span class="keyword">end</span>
+0188 
+0189 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

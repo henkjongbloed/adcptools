@@ -1,0 +1,588 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of Solution</title>
+  <meta name="keywords" content="Solution">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="index.html">solve</a> &gt; Solution.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../index.html"><img alt="<" border="0" src="../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\solve&nbsp;<img alt=">" border="0" src="../../right.png"></a></td></tr></table>-->
+
+<h1>Solution
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="Solution.html" class="code" title="">Solution</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="Solution.html" class="code" title="">Solution</a>	</li><li><a href="Solver.html" class="code" title="">Solver</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function obj = Solution(varargin)</a></li><li><a href="#_sub2" class="code">function pars = get.pars(obj)</a></li><li><a href="#_sub3" class="code">function ns = get.ns(obj)</a></li><li><a href="#_sub4" class="code">function varargout = get_data(obj)</a></li><li><a href="#_sub5" class="code">function gof = validate(obj)</a></li><li><a href="#_sub6" class="code">function res = evaluate(obj, sol_idx, X)</a></li><li><a href="#_sub7" class="code">function [H, Wl, Zb] = get_depth(obj)</a></li><li><a href="#_sub8" class="code">function plot_solution(obj, plot_names, opts)</a></li><li><a href="#_sub9" class="code">function pars = p2pars(obj,p)</a></li><li><a href="#_sub10" class="code">function p = pars2p(obj, pars)</a></li><li><a href="#_sub11" class="code">function CV = cross_validate_0D(obj, k)</a></li><li><a href="#_sub12" class="code">function CV = cross_validate_1D(obj, min, max, N, k)</a></li><li><a href="#_sub13" class="code">function [CV, rpc, rps] = cross_validate_2D(obj, min, max, N, k)</a></li><li><a href="#_sub14" class="code">function CV = kfold_cross_validate(obj, reg_pars_mat, k)</a></li><li><a href="#_sub15" class="code">function kfold_idx = kfold_split_dataset(obj, k)</a></li><li><a href="#_sub16" class="code">function CV = cross_validate(obj, reg_pars_mat)</a></li><li><a href="#_sub17" class="code">function training_idx = split_dataset(obj)</a></li><li><a href="#_sub18" class="code">function rp = reg_pars_symlog(obj, min, max, N)</a></li><li><a href="#_sub19" class="code">function reg_pars_sens_vec = vectorize_reg_pars(obj, cont, smooth)</a></li><li><a href="#_sub20" class="code">function [A, rhs, L] = assemble_single(obj, M, b, Mp, regp)</a></li><li><a href="#_sub21" class="code">function p = assemble_solve_single(obj, M, b, Mp, regp)</a></li><li><a href="#_sub22" class="code">function p = assemble_solve_single_guess(obj, M, b, Mp, regp, p0)</a></li><li><a href="#_sub23" class="code">function p = solve_single(obj, A, rhs, L)</a></li><li><a href="#_sub24" class="code">function p = solve_single_guess(obj, A, rhs, L, p0)</a></li><li><a href="#_sub25" class="code">function rhs = b2rhs(obj, M, b, regp)</a></li><li><a href="#_sub26" class="code">function par_idx = get_par_idx(obj, names_selection)</a></li><li><a href="#_sub27" class="code">function mod_names = modify_names(obj, names_selection)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="Solution.html" class="code" title="">Solution</a> &lt; handle &amp; helpers.ArraySupport
+0002     <span class="comment">%Solution Class for capturing model parameters as output of</span>
+0003     <span class="comment">%get_parameters</span>
+0004 
+0005     <span class="comment">%   Detailed explanation goes here</span>
+0006 
+0007     properties(SetAccess = ?Solver)
+0008         M (:,:) double <span class="comment">% matrix M such that b = Mp</span>
+0009 
+0010         b (:,1) double <span class="comment">% rhs of system of eqs (b = Mp)</span>
+0011 
+0012         p (:,:) double <span class="comment">% model parameters (b = Mp)</span>
+0013 
+0014         cell_idx (:,1) double
+0015 
+0016         solver (1,1)
+0017 
+0018         name
+0019 
+0020     <span class="keyword">end</span>
+0021 
+0022     <span class="comment">%  Solver properties:</span>
+0023     <span class="comment">%   adcp - VMADCP object with the adcp data</span>
+0024     <span class="comment">%   mesh - Mesh object defining a mesh</span>
+0025     <span class="comment">%   bathy - Defines the bathymetry</span>
+0026     <span class="comment">%   xs - Defines the cross-section</span>
+0027     <span class="comment">%   ensemble_filter - defines repeat transects to be processed</span>
+0028     <span class="comment">%   data_model - defines the velocity model to fit</span>
+0029 
+0030     properties(Dependent)
+0031         pars <span class="comment">%p arranged in matrix of size Nc x np.</span>
+0032         ns   <span class="comment">%number of measurements per cell.</span>
+0033     <span class="keyword">end</span>
+0034     methods
+0035         <a name="_sub0" href="#_subfunctions" class="code">function obj = Solution(varargin)</a>
+0036             obj = obj@helpers.ArraySupport(varargin{:})
+0037         <span class="keyword">end</span>
+0038         <a name="_sub1" href="#_subfunctions" class="code">function pars = get.pars(obj)</a>
+0039             pars = obj.p2pars(obj.p);
+0040         <span class="keyword">end</span>
+0041         <a name="_sub2" href="#_subfunctions" class="code">function ns = get.ns(obj)</a>
+0042             ns = accumarray(obj.cell_idx, ones(size(obj.cell_idx)),[obj.solver.mesh.ncells, 1]);
+0043         <span class="keyword">end</span>
+0044         <a name="_sub3" href="#_subfunctions" class="code">function varargout = get_data(obj)</a>
+0045             varargout = cell(1,nargout);
+0046             [varargout{:}] = obj.solver.model.get_data(obj.pars);
+0047         <span class="keyword">end</span>
+0048 
+0049         <a name="_sub4" href="#_subfunctions" class="code">function gof = validate(obj)</a>
+0050             <span class="keyword">if</span> ~isscalar(obj)
+0051                 obj.run_method(<span class="string">'validate'</span>);
+0052                 <span class="keyword">return</span>
+0053             <span class="keyword">end</span>
+0054             gof = obj.get_residuals();
+0055         <span class="keyword">end</span>
+0056 
+0057         <a name="_sub5" href="#_subfunctions" class="code">function res = evaluate(obj, sol_idx, X)</a>
+0058             <span class="comment">% Wrapper for model.get_data, with arbitrary number of query</span>
+0059             <span class="comment">% points</span>
+0060             <span class="comment">% input: sol_idx: index of the solution to be evaluated</span>
+0061             <span class="comment">% X.T : Nq x 1 vector of time values</span>
+0062             <span class="comment">% X.N : Nq x 1 vector of lateral coordinate values</span>
+0063             <span class="comment">% X.Sig : Nq x 1 vector of sigma values</span>
+0064 
+0065             <span class="comment">% evaluate(obj, sol_idx, T = ..., N = ..., Sig = ...)</span>
+0066             <span class="comment">% Used for interpolation or plotting</span>
+0067             arguments
+0068                 obj
+0069                 sol_idx (:,:) double  = 1
+0070                 X.T (:,1) double = 0
+0071                 X.dX (1,1) double = 0 <span class="comment">% scalar used to investigate along-channel gradients.</span>
+0072                 X.N (:,1) double = 0
+0073                 X.Sig (:,1) double = 0
+0074                 X.extrapolate (1,1) logical = false
+0075             <span class="keyword">end</span>
+0076             <span class="comment">% if statements: numel XT, XN, XSig must be equal</span>
+0077             <span class="comment">% npars must have equal elements</span>
+0078             nx = numel(X.T);
+0079             np = obj.solver.model.npars(1);
+0080 
+0081             <span class="comment">% find mesh cell query points belong to</span>
+0082             ev_cidx = obj.solver.mesh.index(X.N, X.Sig);
+0083 
+0084             <span class="comment">% Query points too close to bottom or surface.</span>
+0085 
+0086             <span class="keyword">if</span> X.extrapolate
+0087                 ev_cidx = obj.solver.mesh.index_extrapolate(ev_cidx, X.N, X.Sig);
+0088             <span class="keyword">else</span>
+0089                 error(&quot;Query points outside mesh domain. &quot; + <span class="keyword">...</span>
+0090                     &quot;Enter extrapolate = true to linearly &quot; + <span class="keyword">...</span>
+0091                     &quot;extrapolate the solution.&quot;)
+0092             <span class="keyword">end</span>
+0093             n_center = reshape(<span class="keyword">...</span>
+0094                 obj.solver.mesh.n_middle(obj.solver.mesh.col_to_cell), [], 1);
+0095             dS = X.dX*ones(size(ev_cidx));
+0096             dN = X.N - n_center(ev_cidx); <span class="comment">% delta_n</span>
+0097             dZ = zeros(size(ev_cidx)); <span class="comment">% delta_z - not used, dSig takes precedence</span>
+0098             dSig = X.Sig - obj.solver.mesh.sig_center(ev_cidx); <span class="comment">% delta_sig</span>
+0099 
+0100             dT = datetime(X.T, <span class="string">'ConvertFrom'</span>, <span class="string">'datenum'</span>);
+0101             M0 = obj.solver.model.get_model(dT, dS, dN, dZ,dSig);
+0102 
+0103             pars_cell = obj.pars(ev_cidx, :, sol_idx);
+0104 
+0105 
+0106             ip = repmat(1:nx, [np, 1]); ip = ip(:);
+0107             jp = 1:nx*np;
+0108             res = nan([nx, obj.solver.model.ncomponents, numel(sol_idx)]);
+0109             v = cell([obj.solver.model.ncomponents,1]);
+0110             P = cell([obj.solver.model.ncomponents,numel(sol_idx)]);
+0111             Mp = cell([obj.solver.model.ncomponents,1]);
+0112             pidx = [0, cumsum(obj.solver.model.npars)];
+0113 
+0114             <span class="comment">%The following could be coded more elegantly but does not</span>
+0115             <span class="comment">%affect computation times significantly (probably</span>
+0116             <span class="comment">%matmult/pagemtimes/permute)</span>
+0117             <span class="keyword">for</span> dim = 1:obj.solver.model.ncomponents
+0118                 v{dim} = M0(:,:,dim)'; v{dim} = v{dim}(:);
+0119                 Mp{dim} = sparse(ip,jp,v{dim});
+0120                 <span class="keyword">for</span> ri = 1:numel(sol_idx)
+0121                     P{dim, ri} = squeeze(pars_cell(:,(pidx(dim)+1):pidx(dim+1), ri))'; P{dim, ri} = P{dim, ri}(:);
+0122                     res(:,dim, ri) = Mp{dim}*P{dim, ri}; <span class="comment">% Compute u = Mx*px;</span>
+0123                 <span class="keyword">end</span>
+0124             <span class="keyword">end</span>
+0125         <span class="keyword">end</span>
+0126 
+0127         <a name="_sub6" href="#_subfunctions" class="code">function [H, Wl, Zb] = get_depth(obj)</a>
+0128             [xvec, yvec] = obj.solver.mesh.xs.sn2xy(zeros(size(obj.decomp.X.y)), obj.decomp.X.y); <span class="comment">% convert to x,y</span>
+0129             zvec = obj.bathy.get_bed_elev(xvec, yvec);  <span class="comment">% get (time-indep) bathy</span>
+0130 
+0131             wl = obj.solver.adcp.water_level_object.get_water_level_model(datetime(obj.decomp.X.t, <span class="string">'ConvertFrom'</span>, <span class="string">'datenum'</span>));
+0132 
+0133 
+0134             [Wl, Zb] = ndgrid(wl, zvec);
+0135 
+0136             H = Wl - Zb;
+0137         <span class="keyword">end</span>
+0138 
+0139 
+0140         <a name="_sub7" href="#_subfunctions" class="code">function plot_solution(obj, plot_names, opts)</a>
+0141             <span class="comment">% Wrapper for mesh.plot()</span>
+0142             <span class="comment">% Does not support quiver plots</span>
+0143             arguments
+0144                 obj
+0145                 plot_names (1,:) cell = obj.solver.model.all_names
+0146                 opts.sol_idx (1,:) double  = 1:size(obj.p,2)
+0147                 opts.representation = &quot;ab&quot;
+0148             <span class="keyword">end</span>
+0149 
+0150             <span class="keyword">if</span> ~isscalar(obj)
+0151                 obj.run_method(<span class="string">'plot_solution'</span>);
+0152                 <span class="keyword">return</span>
+0153             <span class="keyword">end</span>
+0154 
+0155             nn = length(plot_names);
+0156             np = sum(obj.solver.model.npars); <span class="comment">% Number of parameters in each cell</span>
+0157             m = figure;<span class="comment">%makefigure(9, 3*nn);</span>
+0158 
+0159             <span class="keyword">if</span> numel(opts.sol_idx)&gt;1 <span class="comment">% Compare different vectors</span>
+0160                 t = tiledlayout(m, nn, numel(opts.sol_idx), TileSpacing = &quot;tight&quot;, Padding = &quot;tight&quot;, TileIndexing = &quot;columnmajor&quot;);
+0161             <span class="keyword">else</span>
+0162                 t = tiledlayout(m, <span class="string">'flow'</span>, TileSpacing=&quot;tight&quot;, Padding=&quot;tight&quot;);
+0163             <span class="keyword">end</span>
+0164 
+0165             t.XLabel.String = <span class="string">'y'</span>;
+0166             t.YLabel.String = <span class="string">'z'</span>;
+0167             t.XLabel.Interpreter = <span class="string">'latex'</span>;
+0168             t.YLabel.Interpreter = <span class="string">'latex'</span>;
+0169 
+0170             par_idx = obj.get_par_idx(plot_names);
+0171             <span class="keyword">if</span> strcmp(opts.representation, &quot;Aphi&quot;)
+0172                 <span class="comment">%pa = obj.p2pars();</span>
+0173                 [tid_pars, tid_names] = ab2Aphi(obj.pars, obj.solver.model.all_names);
+0174                 P = obj.pars2p(tid_pars);
+0175                 P = P(:, opts.sol_idx);
+0176                 plot_names = tid_names(par_idx);
+0177             <span class="keyword">else</span>
+0178                 P = obj.p(:, opts.sol_idx);
+0179             <span class="keyword">end</span>
+0180 
+0181             titles = obj.modify_names(plot_names);
+0182 
+0183             <span class="keyword">for</span> col = 1:numel(opts.sol_idx)
+0184                 <span class="keyword">for</span> row = 1:nn
+0185                     ax = nexttile(t);
+0186                     amax = max(abs(P(par_idx(row):np:<span class="keyword">end</span>, numel(opts.sol_idx))), [], <span class="string">'omitnan'</span>) + 1e-5; <span class="comment">% For paper, we assume nreg = 3</span>
+0187                     var = P(par_idx(row):np:<span class="keyword">end</span>, col);
+0188                     hold on
+0189                     [hbed, hwater, hmesh] = obj.solver.mesh.plot(ax,<span class="string">'var'</span>, var, <span class="string">'FixAspectRatio'</span>, false);
+0190                     hmesh.LineStyle = <span class="string">'none'</span>;
+0191 
+0192                     <span class="comment">% Colormap</span>
+0193                     <span class="comment">% Default: velmap</span>
+0194                     colormap(ax, helpers.cmaps(&quot;velmap&quot;))
+0195                     clim([-amax, amax])
+0196                     <span class="keyword">if</span> contains(titles{row}, <span class="string">'A'</span>)    <span class="comment">% linear variable</span>
+0197                         clim([-amax, amax])
+0198                         colormap(ax, helpers.cmaps(&quot;Amap&quot;))
+0199                     <span class="keyword">elseif</span> contains(titles{row}, <span class="string">'phi'</span>)
+0200                         clim([-pi, pi])              <span class="comment">% cyclic variable</span>
+0201                         colormap(ax, helpers.cmaps(&quot;phimap&quot;))
+0202                     <span class="keyword">end</span>
+0203 
+0204                     <span class="comment">% Titles</span>
+0205                     lam = {<span class="string">'\mathbf{\lambda}_N'</span>, <span class="string">'\mathbf{\lambda}_L'</span>, <span class="string">'\mathbf{\lambda}_H'</span>};
+0206                     <span class="keyword">if</span> 0
+0207                         title([<span class="string">'$'</span>, titles{row}, <span class="string">', \hspace{.1cm}  \lambda = '</span>, lam{col}, <span class="string">'$'</span>], <span class="string">'interpreter'</span>, <span class="string">'latex'</span>, <span class="string">'FontSize'</span>, 12);
+0208                     <span class="keyword">else</span>
+0209                         title([<span class="string">'$'</span>, titles{row}, <span class="string">'$'</span>], <span class="string">'interpreter'</span>, <span class="string">'latex'</span>, <span class="string">'FontSize'</span>, 12);
+0210                     <span class="keyword">end</span>
+0211 
+0212                     <span class="comment">% Colorbar</span>
+0213                     <span class="keyword">if</span> col == numel(opts.sol_idx)
+0214                         c = colorbar;
+0215                         c.TickLabelInterpreter = <span class="string">'latex'</span>;
+0216                         c.FontSize = 10;
+0217                         <span class="keyword">if</span> false
+0218                             <span class="keyword">if</span> ~contains(titles{row}, <span class="string">'\partial'</span>) <span class="comment">% Velocities</span>
+0219                                 unit = <span class="string">'[m/s]'</span>;
+0220                             <span class="keyword">elseif</span> contains(titles{row}, <span class="string">'\sigma'</span>) <span class="comment">% Velocities</span>
+0221                                 unit = <span class="string">'[m/s]'</span>;
+0222                             <span class="keyword">else</span> <span class="comment">% derivatives of velocities in x,y,z directions: m/s/m = 1/s</span>
+0223                                 unit = <span class="string">'[1/s]'</span>;
+0224                             <span class="keyword">end</span>
+0225 
+0226 
+0227 
+0228                             pos = get(c,<span class="string">'Position'</span>);
+0229                             <span class="keyword">if</span> row == 1
+0230                                 pos1 = pos;
+0231                             <span class="keyword">end</span>
+0232                             <span class="comment">% disp(pos)</span>
+0233                             c.Label.String = unit;
+0234                             c.Label.Interpreter = <span class="string">'latex'</span>;
+0235                             <span class="comment">%c.Label.Position(1) = pos1(1) + 3; % to change its position</span>
+0236                             <span class="comment">%c.Label.Position(2) = c.Label.Position(2) + .3; % to change its position</span>
+0237                             c.Label.VerticalAlignment = <span class="string">'middle'</span>; <span class="comment">% to change its position</span>
+0238                             c.Label.HorizontalAlignment = <span class="string">'right'</span>;
+0239 
+0240                             c.Label.Rotation = 270; <span class="comment">% to rotate the text</span>
+0241 
+0242                         <span class="keyword">end</span>
+0243                     <span class="keyword">end</span>
+0244                     axis tight
+0245                     set(gca, <span class="string">'XDir'</span>,<span class="string">'reverse'</span>) <span class="comment">% Very important</span>
+0246 
+0247                     set(gca, <span class="string">'XTick'</span>,[])
+0248                     set(gca, <span class="string">'YTick'</span>,[])
+0249 
+0250                 <span class="keyword">end</span>
+0251             <span class="keyword">end</span>
+0252             <span class="comment">% Tight = get(gca, 'TightInset');  %Gives you the bording spacing between plot box and any axis labels</span>
+0253             <span class="comment">% %[Left Bottom Right Top] spacing</span>
+0254             <span class="comment">% NewPos = [Tight(1) Tight(2) 1-Tight(1)-Tight(3) 1-Tight(2)-Tight(4)]; %New plot position [X Y W H]</span>
+0255             <span class="comment">% set(gca, 'Position', NewPos);</span>
+0256         <span class="keyword">end</span>
+0257 
+0258 
+0259         <a name="_sub8" href="#_subfunctions" class="code">function pars = p2pars(obj,p)</a>
+0260             [np, nsols] = size(p);
+0261             ncells = obj.solver.mesh.ncells;
+0262             npars = np/ncells;
+0263             pars = reshape(obj.p, npars, ncells, nsols);
+0264             pars = permute(pars, [2 1 3]);
+0265         <span class="keyword">end</span>
+0266 
+0267         <a name="_sub9" href="#_subfunctions" class="code">function p = pars2p(obj, pars)</a>
+0268             p = nan(size(obj.p));
+0269             <span class="keyword">for</span> i=1:size(pars,3)
+0270                 p(:,i) = reshape(pars(:,:,i)', 1, [])';
+0271             <span class="keyword">end</span>
+0272         <span class="keyword">end</span>
+0273 
+0274 
+0275 
+0276         <a name="_sub10" href="#_subfunctions" class="code">function CV = cross_validate_0D(obj, k)</a>
+0277             <span class="comment">% simple cross-validation of the solution obj.p.</span>
+0278             CV = obj.kfold_cross_validate([obj.solver.regularization.weight], k);
+0279         <span class="keyword">end</span>
+0280 
+0281         <a name="_sub11" href="#_subfunctions" class="code">function CV = cross_validate_1D(obj, min, max, N, k)</a>
+0282             <span class="comment">% 1D analysis: scalar min, max, N.</span>
+0283             <span class="comment">%reg_pars_mat = reg_pars_symlog(obj, min, max)</span>
+0284             rp  = <a href="#_sub18" class="code" title="subfunction rp = reg_pars_symlog(obj, min, max, N)">reg_pars_symlog</a>(obj, min, max, N);
+0285             reg_pars_mat = repmat(rp, 1, 5);
+0286             CV = obj.kfold_cross_validate(reg_pars_mat, k);
+0287 
+0288             figure;
+0289             plot(rp, [CV{:,1}])
+0290             xlabel(<span class="string">'reg pars'</span>)
+0291             ylabel(<span class="string">'generalization error'</span>)
+0292             title(<span class="string">'lambda vs scaled generalization error'</span>)
+0293         <span class="keyword">end</span>
+0294 
+0295         <a name="_sub12" href="#_subfunctions" class="code">function [CV, rpc, rps] = cross_validate_2D(obj, min, max, N, k)</a>
+0296             <span class="comment">% 2D analysis: two-element inputs min, max, N. (i.e. min =</span>
+0297             <span class="comment">% [0,0])</span>
+0298             reg_pars_cont = obj.reg_pars_symlog(min(1), max(1), N(1));
+0299             reg_pars_smooth = obj.reg_pars_symlog(min(2), max(2), N(2));
+0300 
+0301             [rpc, rps] = meshgrid(reg_pars_cont, reg_pars_smooth);
+0302 
+0303             reg_pars = helpers.vecs2mat_full(reg_pars_cont, reg_pars_smooth);
+0304 
+0305             <span class="comment">% paste in because of ordering of constraints.</span>
+0306             reg_pars_mat = [reg_pars(:,1), reg_pars(:,1), reg_pars(:,2), reg_pars(:,2), reg_pars(:,1)];
+0307 
+0308             CV = obj.kfold_cross_validate(reg_pars_mat, k);
+0309 
+0310         <span class="keyword">end</span>
+0311     <span class="keyword">end</span>
+0312 
+0313     methods(Access=protected)
+0314 
+0315         <a name="_sub13" href="#_subfunctions" class="code">function CV = kfold_cross_validate(obj, reg_pars_mat, k)</a>
+0316             <span class="comment">% reg_pars_mat is a matrix of size nreg x 5, with the 5 known</span>
+0317             <span class="comment">% regularization constraints.</span>
+0318 
+0319             <span class="comment">% This function is an ad hoc function and has not been</span>
+0320             <span class="comment">% optimized using matrix algebra.</span>
+0321             CV = cell([size(reg_pars_mat, 1), 2]);
+0322             i = 0;
+0323             tot = k*size(reg_pars_mat, 1);
+0324             fprintf(<span class="string">'K-fold cross-validation percentage: %2.2f percent \n'</span>, 0)
+0325             kfold_idx = obj.kfold_split_dataset(k); <span class="comment">% k fold partition - random indices</span>
+0326             
+0327             <span class="keyword">for</span> rp = 1:size(reg_pars_mat, 1)
+0328                 E = zeros([size(reg_pars_mat, 1), k]);
+0329                 <span class="keyword">for</span> test_fold = 1:k
+0330                     test_idx = kfold_idx{test_fold};
+0331                     p_train = zeros([size(obj.p,1), k]);
+0332                     <span class="keyword">for</span> train_fold = setdiff(1:k, test_fold) <span class="comment">% loop over all subsets except test set</span>
+0333                         train_idx = kfold_idx{train_fold};
+0334                         <span class="comment">% Construct training matrix and data</span>
+0335                         M0 = obj.M(train_idx, :);
+0336                         b0 = obj.b(train_idx);
+0337 
+0338                         Mp = M0'*M0;
+0339 
+0340                         p_train(:,train_fold) = obj.assemble_solve_single(M0, b0, Mp, reg_pars_mat(rp,:));
+0341                     <span class="keyword">end</span>
+0342                     
+0343                     p_mean = sum(p_train,2)/(k-1);
+0344                     <span class="comment">% having obtained an estimate (p_mean), apply it to the</span>
+0345                     <span class="comment">% test set and compare to the real measurement data.</span>
+0346                     M1 = obj.M(test_idx,:);
+0347                     b1 = obj.b(test_idx);
+0348                     E(rp, test_fold) = mean((M1*p_mean - b1).^2); <span class="comment">% Generalization error</span>
+0349                     i = i+1;
+0350                     fprintf(<span class="string">'K-fold cross-validation percentage: %2.2f percent \n'</span>, 100*i/tot)
+0351                 <span class="keyword">end</span>
+0352                 CV{rp,1} = mean(E(rp,:));
+0353             <span class="keyword">end</span>
+0354         <span class="keyword">end</span>
+0355 
+0356 
+0357         <a name="_sub14" href="#_subfunctions" class="code">function kfold_idx = kfold_split_dataset(obj, k)</a>
+0358             nb = numel(obj.cell_idx);
+0359             shuffled_idx = randperm(nb);
+0360             limits = round(linspace(1, nb+1, k+1));
+0361             <span class="keyword">for</span> i = 1:k
+0362                 kfold_idx{i} = shuffled_idx(limits(i):(limits(i+1)-1));
+0363             <span class="keyword">end</span>
+0364         <span class="keyword">end</span>
+0365 
+0366 
+0367         <a name="_sub15" href="#_subfunctions" class="code">function CV = cross_validate(obj, reg_pars_mat)</a>
+0368             <span class="comment">% reg_pars_mat is a matrix of size nreg x 5, with the 5 known</span>
+0369             <span class="comment">% regularization constraints.</span>
+0370 
+0371             <span class="comment">% This function is an ad hoc function and has not been</span>
+0372             <span class="comment">% optimized using matrix algebra.</span>
+0373             p_train = cell([size(reg_pars_mat, 1), 1]);
+0374 
+0375             <span class="keyword">if</span> strcmp(obj.solver.opts.cv_mode, <span class="string">'random'</span>)
+0376                 nepochs = obj.solver.opts.cv_iter;
+0377             <span class="keyword">else</span>
+0378                 nepochs = 1;
+0379             <span class="keyword">end</span>
+0380             niter = size(reg_pars_mat, 1)*nepochs;
+0381             E = cell([size(reg_pars_mat, 1), 2]);
+0382             CV = cell([size(reg_pars_mat, 1), 2]);
+0383             i = 0;
+0384             fprintf(<span class="string">'Cross-validation percentage: %2.2f percent \n'</span>, 100*i/niter)
+0385             <span class="keyword">for</span> ep = 1:obj.solver.opts.cv_iter <span class="comment">% randomized iterations: Only meaningful if cv_mode == 'random'</span>
+0386                 train_idx = logical(obj.split_dataset());
+0387                 test_idx = ~train_idx;
+0388 
+0389                 <span class="comment">% Construct training matrix and data</span>
+0390                 M0 = obj.M(train_idx, :);
+0391                 b0 = obj.b(train_idx);
+0392 
+0393                 M1 = obj.M(test_idx,:);
+0394                 b1 = obj.b(test_idx);
+0395 
+0396                 Mp = M0'*M0;
+0397 
+0398                 <span class="keyword">for</span> rp = 1:size(reg_pars_mat, 1)
+0399                     p_train{rp}(:, ep) = obj.assemble_solve_single(M0, b0, Mp, reg_pars_mat(rp,:));
+0400                     i = i+1;
+0401                     fprintf(<span class="string">'Cross-validation percentage: %2.2f percent \n'</span>, 100*i/niter)
+0402                     E{rp,1}(1, ep) = mean((M1*p_train{rp}(:, ep) - b1).^2); <span class="comment">% Generalization error</span>
+0403                     E{rp,2}(1, ep) = mean((M0*p_train{rp}(:, ep) - b0).^2); <span class="comment">% Training error</span>
+0404                 <span class="keyword">end</span>
+0405             <span class="keyword">end</span>
+0406             <span class="keyword">for</span> rp = 1:size(reg_pars_mat, 1)
+0407                 <span class="comment">%                 %p_avg{rp} = mean(p_train{rp}, 2); % k-fold cross-validated estimate</span>
+0408                 CV{rp, 1} = mean(E{rp,1}); <span class="comment">% Ensemble average</span>
+0409                 CV{rp, 2} = mean(E{rp,2}); <span class="comment">% Ensemble average</span>
+0410             <span class="keyword">end</span>
+0411         <span class="keyword">end</span>
+0412 
+0413 
+0414         <a name="_sub16" href="#_subfunctions" class="code">function training_idx = split_dataset(obj)</a>
+0415             <span class="comment">%ci = vertcat(obj.cell_idx{:});</span>
+0416             ci = obj.cell_idx;
+0417             training_idx = ones(size(ci));
+0418 
+0419             <span class="keyword">if</span> strcmp(obj.solver.opts.cv_mode, <span class="string">'none'</span>)
+0420                 training_idx = ones(size(ci));
+0421             <span class="keyword">elseif</span> strcmp(obj.solver.opts.cv_mode, <span class="string">'random'</span>)
+0422                 tp = obj.solver.opts.training_perc;
+0423                 rand0 = rand(size(training_idx));
+0424                 training_idx = (rand0 &lt;= tp);
+0425             <span class="keyword">elseif</span> strcmp(obj.solver.opts.cv_mode, <span class="string">'omit_cells'</span>)
+0426                 oc = obj.solver.opts.omit_cells;
+0427                 <span class="keyword">for</span> occ = 1:length(oc)
+0428                     training_idx(ci == oc(occ)) = 0;
+0429                 <span class="keyword">end</span>
+0430             <span class="keyword">elseif</span> strcmp(obj.solver.opts.cv_mode, <span class="string">'kfold'</span>) <span class="comment">% Disjoint partitions (in contrast to 'random'). see</span>
+0431 
+0432             <span class="keyword">elseif</span> strcmp(obj.solver.opts.cv_mode, <span class="string">'omit_time'</span>) <span class="comment">% to be implemented</span>
+0433             <span class="keyword">end</span>
+0434         <span class="keyword">end</span>
+0435 
+0436         <a name="_sub17" href="#_subfunctions" class="code">function rp = reg_pars_symlog(obj, min, max, N)</a><span class="comment">%, res_near_zero = 1.0)</span>
+0437             <span class="comment">%Variation upon logspace.</span>
+0438             ymin = helpers.symlog(min);
+0439             ymax = helpers.symlog(max);
+0440             rp = helpers.symexp(linspace(ymin, ymax, N))';
+0441         <span class="keyword">end</span>
+0442 
+0443 
+0444         <a name="_sub18" href="#_subfunctions" class="code">function reg_pars_sens_vec = vectorize_reg_pars(obj, cont, smooth)</a>
+0445             <span class="keyword">if</span> strcmp(obj.solver.opts.reg_vary, <span class="string">'coupled'</span>)
+0446                 L = obj.reg_pars_sens(1, [1,3]); <span class="comment">% Only vary two reg. parameters</span>
+0447                 n = length(L);
+0448                 [L{:}] = ndgrid(L{end:-1:1});
+0449                 L = cat(n+1,L{:});
+0450                 L = fliplr(reshape(L,[],n));
+0451                 RP = [L(:, 1), L(:,1), L(:,2), L(:,2), L(:,1)]; <span class="comment">% Coupling of parameters</span>
+0452             <span class="keyword">elseif</span> strcmp(obj.reg_vary, <span class="string">'full'</span>)
+0453                 error(<span class="string">'Full analysis is not supported. Change opts.reg_vary to coupled.'</span>)
+0454                 L = obj.reg_pars_sens; <span class="comment">% Vary all reg. parameters</span>
+0455                 n = length(L);
+0456                 [L{:}] = ndgrid(L{end:-1:1});
+0457                 L = cat(n+1,L{:});
+0458                 RP = fliplr(reshape(L,[],n));
+0459             <span class="keyword">else</span>
+0460                 error(<span class="string">'Invalid reg_vary option'</span>)
+0461             <span class="keyword">end</span>
+0462 
+0463             <span class="keyword">for</span> i = 1:size(RP,2)
+0464                 RP(:,i) = obj.reg_relative_weights(i);
+0465                 <span class="keyword">if</span> obj.force_zero(i)
+0466                     RP(:,i) = 0;
+0467                 <span class="keyword">end</span>
+0468             <span class="keyword">end</span>
+0469             reg_pars_sens_vec = RP;
+0470         <span class="keyword">end</span>
+0471 
+0472 
+0473 
+0474         <a name="_sub19" href="#_subfunctions" class="code">function [A, rhs, L] = assemble_single(obj, M, b, Mp, regp)</a>
+0475             A = Mp + regp(1)*obj.solver.regularization(1).Cg+ regp(2)*obj.solver.regularization(2).Cg +<span class="keyword">...</span>
+0476                 regp(3)*obj.solver.regularization(3).Cg + regp(4)*obj.solver.regularization(4).Cg + regp(5)*obj.solver.regularization(5).Cg;
+0477             obj.solver.opts.preconditioner_opts.diagcomp = max(sum(abs(A),2)./diag(A))-2;
+0478             L = ichol(A, obj.solver.opts.preconditioner_opts);
+0479             rhs = M'*b + regp(5)*obj.solver.regularization(5).C'*obj.solver.regularization(5).rhs;
+0480         <span class="keyword">end</span>
+0481 
+0482         <a name="_sub20" href="#_subfunctions" class="code">function p = assemble_solve_single(obj, M, b, Mp, regp)</a>
+0483             <span class="comment">% Solve system of eqs</span>
+0484             [A, rhs, L] = <a href="#_sub20" class="code" title="subfunction [A, rhs, L] = assemble_single(obj, M, b, Mp, regp)">assemble_single</a>(obj, M, b, Mp, regp);
+0485             p = obj.solve_single(A, rhs, L); <span class="comment">% Matrix of solutions (columns) belonging to regularization parameters regP (rows)</span>
+0486         <span class="keyword">end</span>
+0487 
+0488         <a name="_sub21" href="#_subfunctions" class="code">function p = assemble_solve_single_guess(obj, M, b, Mp, regp, p0)</a>
+0489             <span class="comment">% Solve system of eqs</span>
+0490             [A, rhs, L] = <a href="#_sub20" class="code" title="subfunction [A, rhs, L] = assemble_single(obj, M, b, Mp, regp)">assemble_single</a>(obj, M, b, Mp, regp);
+0491             p = obj.solve_single_guess(A, rhs, L, p0); <span class="comment">% Matrix of solutions (columns) belonging to regularization parameters regP (rows)</span>
+0492         <span class="keyword">end</span>
+0493 
+0494         <a name="_sub22" href="#_subfunctions" class="code">function p = solve_single(obj, A, rhs, L)</a>
+0495             <span class="comment">% Solve system of eqs</span>
+0496             [p, ~, ~, ~] = pcg(A, rhs, obj.solver.opts.pcg_tol, obj.solver.opts.pcg_iter, L, L'); <span class="comment">% Matrix of solutions (columns) belonging to regularization parameters regP (rows)</span>
+0497         <span class="keyword">end</span>
+0498 
+0499         <a name="_sub23" href="#_subfunctions" class="code">function p = solve_single_guess(obj, A, rhs, L, p0)</a>
+0500             <span class="comment">% Solve system of eqs</span>
+0501             [p, ~, ~, ~] = pcg(A, rhs, obj.solver.opts.pcg_tol, obj.solver.opts.pcg_iter, L, L', p0); <span class="comment">% Matrix of solutions (columns) belonging to regularization parameters regP (rows)</span>
+0502         <span class="keyword">end</span>
+0503 
+0504         <a name="_sub24" href="#_subfunctions" class="code">function rhs = b2rhs(obj, M, b, regp)</a>
+0505             rhs =  M'*b + regp(5)*obj.regularization.C{5}'*obj.regularization.rhs;
+0506         <span class="keyword">end</span>
+0507 
+0508         <a name="_sub25" href="#_subfunctions" class="code">function par_idx = get_par_idx(obj, names_selection)</a>
+0509             par_idx = nan([1,numel(names_selection)]);
+0510             <span class="keyword">for</span> name_idx = 1:numel(names_selection)
+0511                 par_idx(name_idx) = find(strcmp(obj.solver.model.all_names, names_selection{name_idx}));
+0512             <span class="keyword">end</span>
+0513         <span class="keyword">end</span>
+0514 
+0515         <a name="_sub26" href="#_subfunctions" class="code">function mod_names = modify_names(obj, names_selection)</a>
+0516             mod_names = names_selection;
+0517             <span class="keyword">for</span> idx = 1:numel(names_selection)
+0518                 mod_names{idx} = strrep(mod_names{idx}, <span class="string">'sig'</span>, <span class="string">'\sigma'</span>);
+0519                 mod_names{idx} = strrep(mod_names{idx}, <span class="string">'^1'</span>, <span class="string">''</span>);
+0520                 mod_names{idx} = strrep(mod_names{idx}, <span class="string">'u0'</span>, <span class="string">'u_0'</span>);
+0521                 mod_names{idx} = strrep(mod_names{idx}, <span class="string">'v0'</span>, <span class="string">'v_0'</span>);
+0522                 mod_names{idx} = strrep(mod_names{idx}, <span class="string">'w0'</span>, <span class="string">'w_0'</span>);
+0523 
+0524                 mod_names{idx} = strrep(mod_names{idx}, <span class="string">'ds'</span>, <span class="string">'\partial x'</span>);
+0525                 mod_names{idx} = strrep(mod_names{idx}, <span class="string">'dn'</span>, <span class="string">'\partial y'</span>);
+0526                 mod_names{idx} = strrep(mod_names{idx}, <span class="string">'d\sigma'</span>, <span class="string">'\partial \sigma'</span>);
+0527 
+0528                 mod_names{idx} = strrep(mod_names{idx}, <span class="string">'M0'</span>, <span class="string">'M_0'</span>);
+0529                 mod_names{idx} = strrep(mod_names{idx}, <span class="string">'M2'</span>, <span class="string">'M_2'</span>);
+0530                 mod_names{idx} = strrep(mod_names{idx}, <span class="string">'M4'</span>, <span class="string">'M_4'</span>);
+0531 
+0532                 mod_names{idx} = strrep(mod_names{idx}, <span class="string">'A'</span>, <span class="string">'-A'</span>);
+0533                 mod_names{idx} = strrep(mod_names{idx}, <span class="string">'\phi'</span>, <span class="string">'-\phi'</span>);
+0534                 <span class="comment">%mod_names{idx} = strrep(mod_names{idx}, 'M4', 'M_4');</span>
+0535             <span class="keyword">end</span>
+0536         <span class="keyword">end</span>
+0537 
+0538     <span class="keyword">end</span>
+0539 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

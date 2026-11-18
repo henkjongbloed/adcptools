@@ -1,0 +1,131 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of Sv2SSC_Power</title>
+  <meta name="keywords" content="Sv2SSC_Power">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="index.html">+acoustics</a> &gt; Sv2SSC_Power.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../index.html"><img alt="<" border="0" src="../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\+acoustics&nbsp;<img alt=">" border="0" src="../../right.png"></a></td></tr></table>-->
+
+<h1>Sv2SSC_Power
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="Sv2SSC_Power.html" class="code" title="">Sv2SSC_Power</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="Sv2SSC_Power.html" class="code" title="">Sv2SSC_Power</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function [a,b,stda, stdb]=calibrate_a_b(obj)</a></li><li><a href="#_sub2" class="code">function ssc=mass_concentration(obj,adcp_or_sv)</a></li><li><a href="#_sub3" class="code">function plot(obj)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="Sv2SSC_Power.html" class="code" title="">Sv2SSC_Power</a> &lt; acoustics.Sv2SSC
+0002 <span class="comment">% Compute SSC from ADCP  backscatter using the power-law method</span>
+0003 <span class="comment">%</span>
+0004 <span class="comment">%   obj=acoustics.Sv2SSC_Power() Construct default object</span>
+0005 <span class="comment">%</span>
+0006 <span class="comment">%   obj=acoustics.Sv2SSC_Power(objects) Pass objects to assign properties of</span>
+0007 <span class="comment">%   calibration. Objects of type ADCP are assigned to the 'adcp' property,</span>
+0008 <span class="comment">%   objects of type acoustics.WaterSample are assigned to the property</span>
+0009 <span class="comment">%   'samples' and duration objects are assigned to the averaging period</span>
+0010 <span class="comment">%   object.</span>
+0011 <span class="comment">%</span>
+0012 <span class="comment">%   Sv2SSC_Power properties:</span>
+0013 <span class="comment">%   adcp - ADCP objects used for calibration</span>
+0014 <span class="comment">%   samples - acoustics.WaterSample objects for calibration</span>
+0015 <span class="comment">%   averaging_period - duration object to indicate averaging period</span>
+0016 <span class="comment">%</span>
+0017 <span class="comment">%   Sv2SSC_Power methods:</span>
+0018 <span class="comment">%   mass_concentration - mass concentration in g/L</span>
+0019 <span class="comment">%   match_adcp_samples - match samples with corresponding ADCP data</span>
+0020 <span class="comment">%   sv_for_calibration - averaged backscatter strength for calibration</span>
+0021 <span class="comment">%   plot - plot the backscatter strength vs mass concentration</span>
+0022 <span class="comment">%   calibrate_a_b - calibrate the power law constants</span>
+0023 <span class="comment">%</span>
+0024 <span class="comment">%   see also: ADCP, acoustics, Sv2SSC_Power, Sv2SSC_ConstantGSD</span>
+0025     methods
+0026         <a name="_sub0" href="#_subfunctions" class="code">function [a,b,stda, stdb]=calibrate_a_b(obj)</a>
+0027         <span class="comment">% Calibrates constants of power law method</span>
+0028         <span class="comment">%</span>
+0029         <span class="comment">%   [a, b, stda, stdb]=calibrate_a_b(obj) Calibrate the constants</span>
+0030         <span class="comment">%   a and b for the power law method. stda and stdb hold the</span>
+0031         <span class="comment">%   standard deviation of these constants.</span>
+0032         <span class="comment">%</span>
+0033         <span class="comment">%   see also: Sv2SSC_Power, ADCP, acoustics</span>
+0034             sv_cal=reshape(obj.sv_for_calibration(),[],1);
+0035             ssc=reshape(log10([obj.samples.mass_concentration]/1000),[],1); <span class="comment">% mass concentration in mg/L</span>
+0036             fgood=isfinite(sv_cal) &amp; isfinite(ssc);
+0037             [pars, stdpars]=lscov([sv_cal(fgood) ones(size(sv_cal(fgood)))],ssc(fgood));
+0038             a=pars(1);
+0039             stda=stdpars(1);
+0040             b=pars(2);
+0041             stdb=stdpars(2);
+0042         <span class="keyword">end</span>
+0043         <a name="_sub1" href="#_subfunctions" class="code">function ssc=mass_concentration(obj,adcp_or_sv)</a>
+0044         <span class="comment">% Computes the mass concentration given backscatter strength</span>
+0045         <span class="comment">%</span>
+0046         <span class="comment">%   ssc=mass_concentration(obj) computes the suspended sediment</span>
+0047         <span class="comment">%   concentration in g/L using the backscatter strength for the</span>
+0048         <span class="comment">%   ADCP objects.</span>
+0049         <span class="comment">%</span>
+0050         <span class="comment">%   ssc=mass_concentration(obj,adcp) specify the adcp object to</span>
+0051         <span class="comment">%   compute the backscatter for.</span>
+0052         <span class="comment">%</span>
+0053         <span class="comment">%   ssc=mass_concentration(obj,sv) specify the volume backscatter</span>
+0054         <span class="comment">%   strength to compute the sediment concentration for.</span>
+0055         <span class="comment">%</span>
+0056         <span class="comment">%   see also: Sv2SSC_Power, Sv2SSC, acoustics, ADCP</span>
+0057             <span class="keyword">if</span> nargin&lt;2
+0058                 adcp_or_sv=obj.adcp;
+0059             <span class="keyword">end</span>
+0060             <span class="keyword">if</span> isa(adcp_or_sv,<span class="string">'ADCP'</span>)
+0061                 sv=adcp_or_sv.backscatter();
+0062             <span class="keyword">else</span>
+0063                 sv=adcp_or_sv;
+0064             <span class="keyword">end</span>
+0065             [a,b]=obj.calibrate_a_b();
+0066             ssc=1e3*10.^(a*sv+b); <span class="comment">% output kg/m3</span>
+0067         <span class="keyword">end</span>
+0068         <a name="_sub2" href="#_subfunctions" class="code">function plot(obj)</a>
+0069         <span class="comment">% Plot the calibration</span>
+0070         <span class="comment">%</span>
+0071         <span class="comment">%   Plots the backscatter strength vs the sediment concentration</span>
+0072         <span class="comment">%   and adds a line representing the calibrated parameters.</span>
+0073         <span class="comment">%</span>
+0074         <span class="comment">%   see also: Sv2SSC_Power, Sv2SSC, acoustics, ADCP</span>
+0075             <a href="#_sub3" class="code" title="subfunction plot(obj)">plot</a>@acoustics.Sv2SSC(obj);
+0076             hold on
+0077             x=get(gca,<span class="string">'xlim'</span>);
+0078             y=obj.mass_concentration(x);
+0079             <a href="#_sub3" class="code" title="subfunction plot(obj)">plot</a>(x,y,<span class="string">'r-'</span>)
+0080         <span class="keyword">end</span>
+0081     <span class="keyword">end</span>
+0082 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

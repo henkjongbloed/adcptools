@@ -1,0 +1,104 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of EnsembleFilter</title>
+  <meta name="keywords" content="EnsembleFilter">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="index.html">processing</a> &gt; EnsembleFilter.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../index.html"><img alt="<" border="0" src="../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\processing&nbsp;<img alt=">" border="0" src="../../right.png"></a></td></tr></table>-->
+
+<h1>EnsembleFilter
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="EnsembleFilter.html" class="code" title="">EnsembleFilter</a>	</li><li><a href="Filter.html" class="code" title="">Filter</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="BathymetryScatteredPoints.html" class="code" title="">BathymetryScatteredPoints</a>	</li><li><a href="EnsembleFilter.html" class="code" title="">EnsembleFilter</a>	</li><li><a href="VMADCP.html" class="code" title="">VMADCP</a>	</li><li><a href="XSection.html" class="code" title="">XSection</a>	</li><li><a href="cross_section_selector.html" class="code" title="function [ef, xs]=cross_section_selector(vmadcp)">cross_section_selector</a>	Interactively define cross sections for vessel mounted adcp data</li><li><a href="split_repeat_transects.html" class="code" title="function ef_out=split_repeat_transects(v,xs,varargin)">split_repeat_transects</a>	splits data in a cross-section to different repeat transects</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function obj = EnsembleFilter(varargin)</a></li><li><a href="#_sub2" class="code">function bad = bad_int(obj,adcp)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="EnsembleFilter.html" class="code" title="">EnsembleFilter</a> &lt; <a href="Filter.html" class="code" title="">Filter</a>
+0002 <span class="comment">% Class to filter out ensembles</span>
+0003 <span class="comment">%</span>
+0004 <span class="comment">%   obj = EnsembleFilter() constructs a default EnsembleFilter object</span>
+0005 <span class="comment">%</span>
+0006 <span class="comment">%   obj = EnsembleFilter(ADCP) constructs an EnsembleFilter object with</span>
+0007 <span class="comment">%   bad_ensembles set to false for all ensembles in ADCP</span>
+0008 <span class="comment">%</span>
+0009 <span class="comment">%   obj = EnsembleFilter(is_bad) constucts and EnsembleFilter object with</span>
+0010 <span class="comment">%   bad_ensembles set to the values given in is_bad. is_bad is a logical</span>
+0011 <span class="comment">%   row vector that indicates the ensembles that should be filtered out.</span>
+0012 <span class="comment">%</span>
+0013 <span class="comment">%   EnsembleFilter properties:</span>
+0014 <span class="comment">%   bad_ensembles - marks the bad ensembles</span>
+0015 <span class="comment">%</span>
+0016 <span class="comment">%   see also: Filter, cross_section_selector</span>
+0017     properties
+0018         bad_ensembles (1,:) logical = logical.empty(1,0)
+0019     <span class="keyword">end</span>
+0020     methods
+0021         <a name="_sub0" href="#_subfunctions" class="code">function obj = EnsembleFilter(varargin)</a>
+0022             obj = obj@<a href="Filter.html" class="code" title="">Filter</a>(varargin{:});
+0023             varargin = obj(1).unprocessed_construction_inputs;
+0024             <span class="keyword">for</span> count_arg = 1 : numel(varargin)
+0025                 current_arg=varargin{count_arg};
+0026                 <span class="keyword">if</span> isa(current_arg,<span class="string">'ADCP'</span>)
+0027                     <span class="keyword">if</span> ~isscalar(obj)
+0028                         <span class="keyword">for</span> co = 1:numel(obj)
+0029                             obj(co).bad_ensembles =<span class="keyword">...</span>
+0030                                 false(1,current_arg(co).nensembles);
+0031                         <span class="keyword">end</span>
+0032                     <span class="keyword">else</span>
+0033                         obj.bad_ensembles = false(1,<span class="keyword">...</span>
+0034                             sum([current_arg.nensembles]));
+0035                     <span class="keyword">end</span>
+0036                 <span class="keyword">elseif</span> islogical(current_arg)
+0037                     obj.bad_ensembles=current_arg;
+0038                 <span class="keyword">end</span>
+0039             <span class="keyword">end</span>
+0040             [obj.description]=deal(<span class="string">'Ensemble filter'</span>);
+0041         <span class="keyword">end</span>
+0042     <span class="keyword">end</span>
+0043     methods(Access = protected)
+0044         <a name="_sub1" href="#_subfunctions" class="code">function bad = bad_int(obj,adcp)</a>
+0045             <span class="keyword">if</span> isempty(obj.bad_ensembles)
+0046                 obj.bad_ensembles = false([1, sum([adcp.nensembles])]);
+0047             <span class="keyword">end</span>
+0048            assert(numel(obj.bad_ensembles) == sum([adcp.nensembles]),<span class="keyword">...</span>
+0049                [<span class="string">'The number of elements in the bad_ensembles property '</span>,<span class="keyword">...</span>
+0050                <span class="string">'should match the number of ensembles in the ADCP object'</span>]) 
+0051            bad = repmat(obj.bad_ensembles, <span class="keyword">...</span>
+0052                [max([adcp.ncells]), 1, max([adcp.nbeams])]);
+0053         <span class="keyword">end</span>
+0054     <span class="keyword">end</span>
+0055 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

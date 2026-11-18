@@ -9,7 +9,7 @@ To make changes, update the MATLAB code and republish this document.
 <title>Horizontal positioning</title>
 <meta name="generator" content="MATLAB 24.2">
 <link rel="schema.DC" href="http://purl.org/dc/elements/1.1/">
-<meta name="DC.date" content="2026-11-16">
+<meta name="DC.date" content="2026-11-17">
 <meta name="DC.source" content="horizontal_positioning.m">
 <style type="text/css">
 html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abbr,acronym,address,big,cite,code,del,dfn,em,font,img,ins,kbd,q,s,samp,small,strike,strong,tt,var,b,u,i,center,dl,dt,dd,ol,ul,li,fieldset,form,label,legend,table,caption,tbody,tfoot,thead,tr,th,td{margin:0;padding:0;border:0;outline:0;font-size:100%;vertical-align:baseline;background:transparent}body{line-height:1}ol,ul{list-style:none}blockquote,q{quotes:none}blockquote:before,blockquote:after,q:before,q:after{content:'';content:none}:focus{outine:0}ins{text-decoration:none}del{text-decoration:line-through}table{border-collapse:collapse;border-spacing:0}
@@ -105,11 +105,12 @@ table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px soli
 <p>The horizontal position of the ADCP can be controlled by setting the <a href="matlab:doc('ADCP.horizontal_position_provider')">horizontal_position_provider</a> property in the <a href="matlab:doc('ADCP')">ADCP</a> object.</p>
 <pre class="codeinput">mmbend.horizontal_position_provider
 </pre>
-<pre class="codeoutput error">Unable to resolve the name 'mmbend.horizontal_position_provider'.
+<pre class="codeoutput">
+ans = 
 
-Error in horizontal_positioning (line 13)
-mmbend.horizontal_position_provider
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^</pre>
+  1&times;2 heterogeneous ADCPHorizontalPosition (ProjectedCoordinatesFromViseaExtern, LatLonToUTM) array with no properties.
+
+</pre>
 <p>This property always contains objects of class <a href="matlab:doc('ADCPHorizontalPosition')">ADCPHorizontalPosition</a>. These objects specify the geographic location of the ADCP. In this case two horizontal position providers are given:</p>
 <div>
 <ol>
@@ -124,19 +125,56 @@ mmbend.horizontal_position_provider
 <p>The first one is rdi specific and directly reads projected coordinates (i.e. in x,y coordinates in m) from the Visea extern files. The second one transforms latitude,longitude coordinates to UTM geographic coordinates. The order of the objects in the property sets the priority for where the positioning data will come from. In this case, the projected coordinates from Visea files will be prioritized over projected coordinates computed from lat,lon coordinates. To check which ones are being used we can used the <a href="matlab:doc('ADCPHorizontalPosition.has_data')">has_data</a> method:</p>
 <pre class="codeinput">mmbend.horizontal_position_provider.has_data(mmbend)
 </pre>
+<pre class="codeoutput">
+ans =
+
+  1&times;2 logical array
+
+   0   1
+
+</pre>
 <p>The first object returns false, the second true. This means that there are no coordinates available from the Visea extern files, so the projected coordinates are computed from lat,lon coordinates. Let's take a closer look at the <a href="matlab:doc('LatLonToUTM')">LatLonToUTM</a> object:</p>
 <pre class="codeinput">mmbend.horizontal_position_provider(2)
+</pre>
+<pre class="codeoutput">
+ans = 
+
+  LatLonToUTM with properties:
+
+    description: 'UTM'
+           zone: 50
+    ll_provider: [1&times;1 rdi.LatLonNfilesGGA]
+
 </pre>
 <p>Particularly interesting is the <a href="matlab:doc('LatLonToUTM.ll_provider')">ll_provider property:</a>
 </p>
 <pre class="codeinput">mmbend.horizontal_position_provider(2).ll_provider
 </pre>
+<pre class="codeoutput">
+ans = 
+
+  LatLonNfilesGGA with no properties.
+
+</pre>
 <p>This property is an array of <a href="matlab:doc('LatLonProvider')">LatLonProvider</a> objects that provide the geographical coordinates from different sources. We can again use the <a href="matlab:doc('LatLonProvider.has_data')">has_data</a> method to check which <a href="matlab:doc('LatLonProvider')">LatLonProvider</a> object is providing the coordinates:</p>
 <pre class="codeinput">mmbend.horizontal_position_provider(2).ll_provider.has_data(mmbend)
+</pre>
+<pre class="codeoutput">
+ans =
+
+  logical
+
+   1
+
 </pre>
 <p>Two objects can provide geographical data, the second and the fifth. Since the order of the object is again indicating priority, the second object will used to provide the geographic coordinates. If we want to use the fifth, we can change the order of the objects in the <a href="matlab:doc('LatLonToUTM.ll_provider')">ll_provider</a> property. Let's look at the second <a href="matlab:doc('LatLonProvider')">LatLonProvider</a> object:</p>
 <pre class="codeinput">mmbend.horizontal_position_provider(2).ll_provider(2)
 </pre>
+<pre class="codeoutput error">Index exceeds the number of array elements. Index must not exceed 1.
+
+Error in horizontal_positioning (line 76)
+mmbend.horizontal_position_provider(2).ll_provider(2)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^</pre>
 <p>This is a <a href="matlab:doc('rdi.LatLonNfilesGGA')">rdi.LatLonNfilesGGA</a> object that retrieves the coordinates from the NMEA GGA strings in the navigation files (n.000 or .GPS files). Let's plot the track of the ADCP:</p>
 <pre class="codeinput">figure
 mmbend.plot_track(<span class="string">'.-'</span>)

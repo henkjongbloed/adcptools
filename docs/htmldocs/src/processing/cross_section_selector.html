@@ -1,0 +1,136 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of cross_section_selector</title>
+  <meta name="keywords" content="cross_section_selector">
+  <meta name="description" content="Interactively define cross sections for vessel mounted adcp data">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="index.html">processing</a> &gt; cross_section_selector.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../index.html"><img alt="<" border="0" src="../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\processing&nbsp;<img alt=">" border="0" src="../../right.png"></a></td></tr></table>-->
+
+<h1>cross_section_selector
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong>Interactively define cross sections for vessel mounted adcp data</strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="box"><strong>function [ef, xs]=cross_section_selector(vmadcp) </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"> Interactively define cross sections for vessel mounted adcp data
+
+   [ef, xs] = cross_section_selector(vmadcp) will allow to select
+   cross-sections to process adcp data by drawing polygons around the
+   track. vmadcp must be a VMADCP object. It will return a vector with
+   EnsembleFilter objects and XSection objects defining the different
+   cross-sections
+
+   see also: <a href="VMADCP.html" class="code" title="">VMADCP</a>, <a href="EnsembleFilter.html" class="code" title="">EnsembleFilter</a>, <a href="XSection.html" class="code" title="">XSection</a></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+<li><a href="EnsembleFilter.html" class="code" title="">EnsembleFilter</a>	</li><li><a href="XSection.html" class="code" title="">XSection</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../../matlabicon.gif)">
+</ul>
+<!-- crossreference -->
+
+
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
+<div class="fragment"><pre>0001 <a name="_sub0" href="#_subfunctions" class="code">function [ef, xs]=cross_section_selector(vmadcp)</a>
+0002 <span class="comment">% Interactively define cross sections for vessel mounted adcp data</span>
+0003 <span class="comment">%</span>
+0004 <span class="comment">%   [ef, xs] = cross_section_selector(vmadcp) will allow to select</span>
+0005 <span class="comment">%   cross-sections to process adcp data by drawing polygons around the</span>
+0006 <span class="comment">%   track. vmadcp must be a VMADCP object. It will return a vector with</span>
+0007 <span class="comment">%   EnsembleFilter objects and XSection objects defining the different</span>
+0008 <span class="comment">%   cross-sections</span>
+0009 <span class="comment">%</span>
+0010 <span class="comment">%   see also: VMADCP, EnsembleFilter, XSection</span>
+0011     figure
+0012     vmadcp.plot_track(<span class="string">'.'</span>,<span class="string">'color'</span>,[.5 .5 .5]);
+0013     title(<span class="string">'Press Enter to end selection'</span>)
+0014     hpos=[vmadcp.horizontal_position];
+0015     [xa,ya]=deal(hpos(1,:),hpos(2,:));
+0016     hold on
+0017     uiwait(msgbox(<span class="string">'Click on the figure to draw a polygon around the repeat transect track and press Enter to end'</span>))
+0018     get_next=true;
+0019     inpol=false(size(xa));
+0020     polygon=patch();
+0021     polygon.FaceColor=<span class="string">'none'</span>;
+0022     tang_quiv=quiver(mean(xa,<span class="string">'omitnan'</span>),mean(ya,<span class="string">'omitnan'</span>),0,0,<span class="string">'color'</span>,<span class="string">'r'</span>);
+0023     norm_quiv=quiver(mean(xa,<span class="string">'omitnan'</span>),mean(ya,<span class="string">'omitnan'</span>),0,0,<span class="string">'color'</span>,<span class="string">'g'</span>);
+0024     selection=plot(1,1,<span class="string">'r.'</span>);
+0025     leg=legend([selection tang_quiv, norm_quiv],<span class="string">'Current selection'</span>, <span class="string">'Tangential dir'</span>,<span class="string">'Normal dir'</span>);
+0026     leg.AutoUpdate=<span class="string">'off'</span>;
+0027     ef=EnsembleFilter.empty(1,0);
+0028     xs=XSection.empty(1,0);
+0029     <span class="keyword">while</span> (get_next)
+0030         polygon.XData=[];
+0031         polygon.YData=[];
+0032         selection.XData=[];
+0033         selection.YData=[];
+0034         <span class="keyword">while</span> (true)
+0035             <span class="keyword">try</span>
+0036                 [xt,yt]=ginput(1);
+0037             <span class="keyword">catch</span> err
+0038                 <span class="keyword">if</span> strcmp(err.identifier,<span class="string">'MATLAB:ginput:FigureDeletionPause'</span>)
+0039                     <span class="comment">% when figure is close just end selecting and return</span>
+0040                     <span class="comment">% result so far</span>
+0041                     <span class="keyword">return</span>
+0042                 <span class="keyword">else</span>
+0043                     rethrow(err)
+0044                 <span class="keyword">end</span>
+0045             <span class="keyword">end</span>
+0046             <span class="keyword">if</span> isempty(xt)
+0047                 <span class="keyword">break</span>
+0048             <span class="keyword">end</span>
+0049             set(polygon,<span class="string">'XData'</span>,[get(polygon,<span class="string">'XData'</span>); xt],<span class="string">'YData'</span>,[get(polygon,<span class="string">'YData'</span>); yt])
+0050             <span class="keyword">if</span> numel(get(polygon,<span class="string">'XData'</span>))&gt;2
+0051                 inpol=inpolygon(xa,ya,get(polygon,<span class="string">'XData'</span>),get(polygon,<span class="string">'YData'</span>));
+0052                 set(selection,<span class="string">'XData'</span>,xa(inpol),<span class="string">'YData'</span>,ya(inpol));
+0053             <span class="keyword">end</span>
+0054         <span class="keyword">end</span>
+0055         <span class="keyword">if</span> ~any(inpol)
+0056             uiwait(msgbox(<span class="string">'The polygon did not contain any adcp positions!'</span>,<span class="string">'Empty polygon!'</span>))
+0057         <span class="keyword">else</span>
+0058             <span class="keyword">if</span> strcmp(<span class="string">'Yes'</span>,questdlg(<span class="string">'Are you happy with this selction?'</span>,<span class="string">'Selection finished!'</span>,<span class="string">'Yes'</span>,<span class="string">'No'</span>,<span class="string">'Yes'</span>))
+0059                 ef=[ef <a href="EnsembleFilter.html" class="code" title="">EnsembleFilter</a>(~inpol)]; <span class="comment">%#ok&lt;AGROW&gt;</span>
+0060                 xs=[xs <a href="XSection.html" class="code" title="">XSection</a>(ef(end),<span class="string">'NoExpand'</span>,vmadcp)]; <span class="comment">%#ok&lt;AGROW&gt;</span>
+0061                 leg.AutoUpdate=<span class="string">'on'</span>;
+0062                 plot(xa(~ef(end).bad_ensembles),ya(~ef(end).bad_ensembles),<span class="string">'.'</span>)
+0063                 leg.String{end}=[<span class="string">'Cross section '</span>,num2str(numel(ef))];
+0064                 leg.AutoUpdate=<span class="string">'off'</span>;
+0065                 quivs=xs(end).plot();
+0066                 <span class="keyword">if</span> strcmp(<span class="string">'Yes'</span>, questdlg(<span class="string">'Should the direction of the cross-section be reversed?'</span>, <span class="string">'Cross section generated'</span>,<span class="string">'No'</span>,<span class="string">'Yes'</span>,<span class="string">'No'</span>))
+0067                     xs(end).revert();
+0068                     delete(quivs)
+0069                     xs(end).plot();
+0070                 <span class="keyword">end</span>
+0071             <span class="keyword">end</span>
+0072         <span class="keyword">end</span>
+0073         <span class="keyword">if</span> strcmp(<span class="string">'No'</span>,questdlg(<span class="string">'Do you want to select another repeat transect?'</span>,<span class="string">'Another one'</span>,<span class="string">'Yes'</span>,<span class="string">'No'</span>,<span class="string">'Yes'</span>))
+0074             <span class="keyword">break</span>
+0075         <span class="keyword">end</span>
+0076     <span class="keyword">end</span>
+0077     leg.AutoUpdate=<span class="string">'on'</span>;
+0078     title(<span class="string">'Cross sections'</span>)
+0079     delete(selection);
+0080     delete(polygon);
+0081 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+                "http://www.w3.org/TR/REC-html40/loose.dtd">
+<html>
+<head>
+  <title>Description of Kinematic</title>
+  <meta name="keywords" content="Kinematic">
+  <meta name="description" content="">
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
+  <meta name="robots" content="index, follow">
+  <link type="text/css" rel="stylesheet" href="../../../m2html.css">
+</head>
+<body>
+<a name="_top"></a>
+<div><a href="../../../index.html">Home</a> &gt;  <a href="#">src</a> &gt; <a href="../index.html">solve</a> &gt; <a href="index.html">+regularization</a> &gt; Kinematic.m</div>
+
+<!--<table width="100%"><tr><td align="left"><a href="../../../index.html"><img alt="<" border="0" src="../../../left.png">&nbsp;Master index</a></td>
+<td align="right"><a href="index.html">Index for src\solve\+regularization&nbsp;<img alt=">" border="0" src="../../../right.png"></a></td></tr></table>-->
+
+<h1>Kinematic
+</h1>
+
+<h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="box"><strong></strong></div>
+
+<h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="box"><strong>This is a script file. </strong></div>
+
+<h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="fragment"><pre class="comment"></pre></div>
+
+<!-- crossreference -->
+<h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+This function calls:
+<ul style="list-style-image:url(../../../matlabicon.gif)">
+<li><a href="Kinematic.html" class="code" title="">Kinematic</a>	</li></ul>
+This function is called by:
+<ul style="list-style-image:url(../../../matlabicon.gif)">
+<li><a href="Kinematic.html" class="code" title="">Kinematic</a>	</li></ul>
+<!-- crossreference -->
+
+<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<ul style="list-style-image:url(../../../matlabicon.gif)">
+<li><a href="#_sub1" class="code">function assemble_matrix_private(obj)</a></li><li><a href="#_sub2" class="code">function val = get_min_order(~)</a></li><li><a href="#_sub3" class="code">function rhsj = water_level2rhs_element(obj)</a></li></ul>
+
+<h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../../up.png"></a></h2>
+<div class="fragment"><pre>0001 classdef <a href="Kinematic.html" class="code" title="">Kinematic</a> &lt; regularization.TaylorBased &amp;<span class="keyword">...</span>
+0002         regularization.Velocity
+0003 <span class="comment">% Imposes kinematic boundary conditions at the edges of the mesh</span>
+0004 <span class="comment">%</span>
+0005 <span class="comment">%   see also: Regularization</span>
+0006     methods(Access = protected)
+0007         <a name="_sub0" href="#_subfunctions" class="code">function assemble_matrix_private(obj)</a>
+0008             obj.mustBeTaylorModel;
+0009             obj.mustMeetOrderCriteria;
+0010             obj.mustBeVelocityModel;
+0011 
+0012             <span class="comment">% Function that assembles cell-based kinematic boundary conditions.</span>
+0013 
+0014             zbs = obj.zbsn(1,:);
+0015             zbn = obj.zbsn(2,:);
+0016             dom = obj.domains';
+0017 
+0018             npars_ne = obj.model.npars_not_expanded;
+0019             assert(all(npars_ne == npars_ne(1)),<span class="keyword">...</span>
+0020                 <span class="string">'Number of non-expanded parameters per component should match'</span>)
+0021             npars_ne = npars_ne(1);
+0022             ncells = obj.mesh.ncells;
+0023             npars = sum(obj.model.npars);
+0024 
+0025             col = [<span class="keyword">...</span>
+0026                 find(obj.find_par(order = 0, component = <span class="string">'u'</span>)),<span class="keyword">...</span><span class="comment">       u0</span>
+0027                 find(obj.find_par(order = 1, component = <span class="string">'u'</span>,<span class="keyword">...</span>
+0028                     variable = <span class="string">'sig'</span>)),<span class="keyword">...</span><span class="comment"> du/dsig</span>
+0029                 find(obj.find_par(order = 0, component = <span class="string">'v'</span>)),<span class="keyword">...</span><span class="comment">       v0</span>
+0030                 find(obj.find_par(order = 1, component = <span class="string">'v'</span>,<span class="keyword">...</span>
+0031                     variable = <span class="string">'sig'</span>)),<span class="keyword">...</span><span class="comment"> dv/dsig</span>
+0032                 find(obj.find_par(order = 0, component = <span class="string">'w'</span>)),<span class="keyword">...</span><span class="comment">       w0</span>
+0033                 find(obj.find_par(order = 1, component = <span class="string">'w'</span>,<span class="keyword">...</span>
+0034                     variable = <span class="string">'sig'</span>))];  <span class="comment">%dw/dsig</span>
+0035             
+0036             col = reshape(col,npars_ne,ncells,6);
+0037 
+0038             f_bed = ismember(dom, [6 7 8]);
+0039             n_bed = sum(f_bed);
+0040             f_surf = ismember(dom, [2 3 4]);
+0041             n_surf = sum(f_surf);
+0042             dsig_surf = 1 - obj.mesh.sig_center(f_surf);
+0043             dsig_bed = obj.mesh.sig_center(f_bed);
+0044             dsig_surf = reshape(dsig_surf,1,[]);
+0045             dsig_bed = reshape(dsig_bed,1,[]);
+0046 
+0047             row = repmat((1 : npars_ne * (n_bed+n_surf))', [1, 6]);
+0048             val = zeros(size(col));
+0049 
+0050             val(:, f_surf, 5:6) = cat(3,<span class="keyword">...</span>
+0051                 ones(1,n_surf),<span class="keyword">...</span>
+0052                 dsig_surf) .* ones(npars_ne,1);
+0053 
+0054             val(:, f_bed, :) = repmat(cat(3,<span class="keyword">...</span>
+0055                 zbs(f_bed), <span class="keyword">...</span>
+0056                -dsig_bed.*zbs(f_bed), <span class="keyword">...</span>
+0057                 zbn(f_bed),<span class="keyword">...</span>
+0058                -dsig_bed.*zbn(f_bed),<span class="keyword">...</span>
+0059                -ones(1,n_bed),<span class="keyword">...</span>
+0060                 dsig_bed), [size(val,1), 1, 1]);
+0061             
+0062             rhs = zeros(npars_ne, ncells,1);
+0063   
+0064             <span class="comment">% add inhomogenous part for surface condition in case of a</span>
+0065             <span class="comment">% tidal model</span>
+0066             wl = obj.bathy.water_level;
+0067             <span class="keyword">if</span> isa(obj.model,<span class="string">'TidalModel'</span>)
+0068                 assert(isa(wl,<span class="string">'VaryingWaterLevel'</span>) &amp;&amp;<span class="keyword">...</span>
+0069                     isa(wl.model,<span class="string">'TidalModel'</span>),<span class="keyword">...</span>
+0070                     [<span class="string">'A Tidal velocity model also requires a '</span>,<span class="keyword">...</span>
+0071                     <span class="string">'VaryingWaterLevel with an underlying tidal model'</span>])
+0072                 assert(isequal(<span class="keyword">...</span>
+0073                     wl.model.constituents,<span class="keyword">...</span>
+0074                     obj.model.constituents),<span class="keyword">...</span>
+0075                     [<span class="string">'Constituents of water level model '</span>,<span class="keyword">...</span>
+0076                     <span class="string">'and data model should match'</span>])
+0077                 wl_pars = reshape(wl.parameters(2:npars_ne),[],1);
+0078                 wl_omega = repmat(wl.model.get_omega,[2 1]);
+0079                 wl_omega = wl_omega(:);
+0080                 rhs(2:npars_ne,f_surf) = repmat(wl_pars.*wl_omega, [1, n_surf]);
+0081             <span class="keyword">end</span>
+0082             val = reshape(val,[],6);
+0083             col = reshape(col,[],6);
+0084             rhs = reshape(rhs,[],1);
+0085             is_bad = all(val==0,2);
+0086             val(is_bad, :) = [];
+0087             col(is_bad, :) = [];
+0088             rhs(is_bad) = [];
+0089 
+0090             obj.C = sparse(<span class="keyword">...</span>
+0091                 row(:),<span class="keyword">...</span>
+0092                 col(:),<span class="keyword">...</span>
+0093                 val(:),<span class="keyword">...</span>
+0094                 size(row,1), <span class="keyword">...</span>
+0095                 npars*ncells);
+0096 
+0097             obj.rhs = sparse(rhs);
+0098         <span class="keyword">end</span>
+0099     <span class="keyword">end</span>
+0100     methods(Access = protected)
+0101         <a name="_sub1" href="#_subfunctions" class="code">function val = get_min_order(~)</a>
+0102             val = [<span class="keyword">...</span>
+0103                 0 0 0;<span class="keyword">...</span><span class="comment"> % time</span>
+0104                 0 0 0;<span class="keyword">...</span><span class="comment"> % s</span>
+0105                 0 0 0;<span class="keyword">...</span><span class="comment"> % n</span>
+0106                 0 0 0;<span class="keyword">...</span><span class="comment"> % z</span>
+0107                 1 1 1];   <span class="comment">% sigma: requires du/dsig, dv/dsig, dw/dsig</span>
+0108         <span class="keyword">end</span>
+0109 
+0110         <a name="_sub2" href="#_subfunctions" class="code">function rhsj = water_level2rhs_element(obj)</a>
+0111             const_names = obj.get_const_names();
+0112             wl = obj.bathy.water_level;
+0113             
+0114             rhsj = zeros([numel(const_names),1]);
+0115             rhsj(1,1) = 0; <span class="comment">% subtidal</span>
+0116             <span class="keyword">if</span> numel(const_names) &gt; 1
+0117                 omega = wl.model.get_omega;
+0118                 <span class="keyword">for</span> eq = 1:numel(wl.model.constituents)
+0119                     rhsj(2*eq, 1) = omega(eq)*wl.parameters(2*eq+1);
+0120                     rhsj(2*eq + 1, 1) = -omega(eq)*wl.parameters(2*eq);
+0121                 <span class="keyword">end</span>
+0122             <span class="keyword">end</span>
+0123         <span class="keyword">end</span>
+0124 
+0125     <span class="keyword">end</span>
+0126 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+</body>
+</html>

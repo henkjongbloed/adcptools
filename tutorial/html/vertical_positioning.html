@@ -9,7 +9,7 @@ To make changes, update the MATLAB code and republish this document.
 <title>Vertical positioning</title>
 <meta name="generator" content="MATLAB 24.2">
 <link rel="schema.DC" href="http://purl.org/dc/elements/1.1/">
-<meta name="DC.date" content="2026-11-16">
+<meta name="DC.date" content="2026-11-17">
 <meta name="DC.source" content="vertical_positioning.m">
 <style type="text/css">
 html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abbr,acronym,address,big,cite,code,del,dfn,em,font,img,ins,kbd,q,s,samp,small,strike,strong,tt,var,b,u,i,center,dl,dt,dd,ol,ul,li,fieldset,form,label,legend,table,caption,tbody,tfoot,thead,tr,th,td{margin:0;padding:0;border:0;outline:0;font-size:100%;vertical-align:baseline;background:transparent}body{line-height:1}ol,ul{list-style:none}blockquote,q{quotes:none}blockquote:before,blockquote:after,q:before,q:after{content:'';content:none}:focus{outine:0}ins{text-decoration:none}del{text-decoration:line-through}table{border-collapse:collapse;border-spacing:0}
@@ -103,19 +103,35 @@ table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px soli
 <pre class="codeinput">mmbend.plot_velocity
 set(gca, <span class="string">'xlim'</span>, mmbend.time([1500 2500])) <span class="comment">% zooming in on portion of the data</span>
 </pre>
-<pre class="codeoutput error">Unable to resolve the name 'mmbend.plot_velocity'.
-
-Error in vertical_positioning (line 16)
-mmbend.plot_velocity
-^^^^^^^^^^^^^^^^^^^^</pre>
-<p>We can see that by default the water surface is at 0 m elevation, and this position is constant during the entire measurement. These data were collected in a river with negligible elevation changes. The way the vertical position is determined, is defined in the <a href="matlab:doc('ADCP.vertical_position_provider')">vertical_position_provider</a> property of the ADCP object.</p>
+<img vspace="5" hspace="5" src="vertical_positioning_01.png" alt=""> <p>We can see that by default the water surface is at 0 m elevation, and this position is constant during the entire measurement. These data were collected in a river with negligible elevation changes. The way the vertical position is determined, is defined in the <a href="matlab:doc('ADCP.vertical_position_provider')">vertical_position_provider</a> property of the ADCP object.</p>
 <pre class="codeinput">mmbend.vertical_position_provider
+</pre>
+<pre class="codeoutput">
+ans = 
+
+Warning: depth_transducer property is set for removal. Use the depth_tranducer
+property of the VMADCP object to set the depth of the transducer 
+Warning: water_level property is set for removal. Use the water_level_object
+property of the ADCP object to set the water level 
+  ADCPVerticalPositionFromWaterLevel with properties:
+
+    depth_transducer: 0
+         water_level: [1&times;1 ConstantWaterLevel]
+
 </pre>
 <p>The vertical position is provided by an <a href="matlab:doc('ADCPVerticalPositionFromWaterLevel')">ADCPVerticalPositionFromWaterLevel</a> object. This object uses the <a href="matlab:doc('ADCP.water_level')">water_level</a> and <a href="matlab:doc('VMADCP.depth_transducer')">depth_transducer</a> properties of the <a href="matlab:doc('ADCP')">ADCP</a> object to compute the vertical position of the ADCP. We set the depth of the transducer to 0.4 m:</p>
 <pre class="codeinput">mmbend.depth_transducer = 0.4;
 </pre>
 <p>The <a href="matlab:doc('ADCP.water_level')">water_level</a> property of the <a href="matlab:doc('ADCP')">ADCP</a> object is controlled by the <a href="matlab:doc('ADCP.water_level_object')">water_level_object</a> property</p>
 <pre class="codeinput">mmbend.water_level_object
+</pre>
+<pre class="codeoutput">
+ans = 
+
+  ConstantWaterLevel with properties:
+
+    level: 0
+
 </pre>
 <p>The <a href="matlab:doc('ConstantWaterLevel')">ConstantWaterLevel</a> object has the property <a href="matlab:doc('ConstantWaterLevel.level')">level</a> set to 0. This means the water level is at an elevation of 0 m. You may want to change this to have all position computations with respect to a given datum. Suppose the water level was at 60 m above sea level we can set:</p>
 <pre class="codeinput">mmbend.water_level_object.level = 60;
@@ -125,7 +141,7 @@ mmbend.plot_velocity
 mmbend.plot_velocity;
 set(gca, <span class="string">'xlim'</span>, mmbend.time([1500 2500])) <span class="comment">% zooming in on portion of the data</span>
 </pre>
-<p>we set the vertical position back to 0:</p>
+<img vspace="5" hspace="5" src="vertical_positioning_02.png" alt=""> <p>we set the vertical position back to 0:</p>
 <pre class="codeinput">mmbend.water_level_object.level = 0;
 </pre>
 <h2 id="15">Vessel mounted ADCP: varying water surface</h2>
