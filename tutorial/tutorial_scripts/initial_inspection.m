@@ -66,11 +66,4 @@ figure
 mmbend.plot_backscatter
 set(gca, 'xlim', mmbend.time([1500 2500])) % zooming in on portion of the data
 
-
-
-
-
-
-
-
-
+%Next: <vertical_positioning.html Vertical Positioning>

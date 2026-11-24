@@ -8,12 +8,12 @@ function tf = load_nmea_package()
     if tf
         return
     end
-    nmea_path = fullfile(helpers.adcptools_root, 'src', 'io', 'nmea'); 
+    nmea_path = fullfile(helpers.adcptools_root, 'src', 'io'); 
 
     addpath(nmea_path)
     tf = nmea_is_loaded();
 end
 
 function tf = nmea_is_loaded()
-    tf = exist('Message','class') == 8;
+    tf = exist('nmea.Message', 'class') == 8;
 end
