@@ -13,9 +13,10 @@ function publish_adcptools_tutorial(varargin)
 %   files, regardless of what was generated before.
 
     close all
-    force_publish = true; %temporary for debugging.
+    force_publish = false; %temporary for debugging.
     names = [ ...
         "main",...
+        "test",...
         "reading_data",...
         "initial_inspection",...
         "vertical_positioning",...
@@ -52,10 +53,14 @@ function publish_adcptools_tutorial(varargin)
     
     if is_modified
         hdir = fullfile(helpers.adcptools_root, 'tutorial', 'html');
+        % Refresh MATLAB's custom-toolbox registry after changing info.xml
+        % or moving the Help location, before building the search index.
+        rehash toolboxcache
         builddocsearchdb(hdir)
     end
-    
-    open_adcptools_tutorial
+
+    fprintf("Built ADCPTools tutorial. Run open_adcptools_tutorial() to view the generated html files... \n")
+
 end
 
 function mod = publish_or_run(fpublish, name)
@@ -84,6 +89,7 @@ function mod = publish_or_run(fpublish, name)
         if fpublish || generate_tutorial
             publish(m_name, outputDir = hdir);
             mod = true;
+            disp(mod)
         else
             evalin('base', "run('" + m_name + "')")
         end

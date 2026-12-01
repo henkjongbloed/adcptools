@@ -4,7 +4,7 @@
 <head>
   <title>Description of load_loess_package</title>
   <meta name="keywords" content="load_loess_package">
-  <meta name="description" content="Load loess package">
+  <meta name="description" content="LOAD_LOESS_PACKAGE Check whether the bundled LOESS MEX is usable.">
   <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
   <meta name="generator" content="m2html &copy; 2003-2019 Guillaume Flandin">
   <meta name="robots" content="index, follow">
@@ -21,17 +21,26 @@
 </h1>
 
 <h2><a name="_name"></a>PURPOSE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
-<div class="box"><strong>Load loess package</strong></div>
+<div class="box"><strong>LOAD_LOESS_PACKAGE Check whether the bundled LOESS MEX is usable.</strong></div>
 
 <h2><a name="_synopsis"></a>SYNOPSIS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
 <div class="box"><strong>function tf = load_loess_package() </strong></div>
 
 <h2><a name="_description"></a>DESCRIPTION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
-<div class="fragment"><pre class="comment"> Load loess package
+<div class="fragment"><pre class="comment">LOAD_LOESS_PACKAGE Check whether the bundled LOESS MEX is usable.
+   TF = helpers.load_loess_package() returns true when the platform-
+   specific bundled MEX file is present.
 
-   tf = helpers.load_loess_package() loads the loess package if it was not 
-   loaded yet. Returns whether the loess package is available after the 
-   call to the function.</pre></div>
+   The LOESS implementation lives in the local +loess namespace and is
+   therefore available through the package-qualified name loess.loess.
+   This function deliberately does not compile source code automatically:
+   compiling requires externally installed CGAL, Eigen, and Boost libraries
+   and must never depend on a caller's working directory or local paths.
+
+   A MEX binary can terminate MATLAB when it is binary-incompatible. For
+   that reason this function does not execute the MEX as a probe.
+
+   See also LOESS.LOESS, LOESS.COMPILE_LOESS</pre></div>
 
 <!-- crossreference -->
 <h2><a name="_cross"></a>CROSS-REFERENCE INFORMATION <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
@@ -43,65 +52,38 @@ This function is called by:
 </ul>
 <!-- crossreference -->
 
-<h2><a name="_subfunctions"></a>SUBFUNCTIONS <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
-<ul style="list-style-image:url(../../matlabicon.gif)">
-<li><a href="#_sub1" class="code">function tf = loess_exists()</a></li><li><a href="#_sub2" class="code">function tf = loess_runs()</a></li></ul>
+
 
 <h2><a name="_source"></a>SOURCE CODE <a href="#_top"><img alt="^" border="0" src="../../up.png"></a></h2>
 <div class="fragment"><pre>0001 <a name="_sub0" href="#_subfunctions" class="code">function tf = load_loess_package()</a>
-0002 <span class="comment">% Load loess package</span>
-0003 <span class="comment">%</span>
-0004 <span class="comment">%   tf = helpers.load_loess_package() loads the loess package if it was not</span>
-0005 <span class="comment">%   loaded yet. Returns whether the loess package is available after the</span>
-0006 <span class="comment">%   call to the function.</span>
-0007 
-0008     <span class="comment">% Case loess exists and runs</span>
-0009     tf = <a href="#_sub1" class="code" title="subfunction tf = loess_exists()">loess_exists</a> &amp;&amp; <a href="#_sub2" class="code" title="subfunction tf = loess_runs()">loess_runs</a>;
-0010     <span class="keyword">if</span> tf
-0011         <span class="keyword">return</span>
-0012     <span class="keyword">end</span>
-0013 
-0014     <span class="comment">%adcptools_path = helpers.adcptools_root;</span>
-0015     loess_path = fullfile(helpers.adcptools_root, <span class="string">'src'</span>, <span class="string">'processing'</span>, <span class="string">'loess'</span>); 
+0002 <span class="comment">%LOAD_LOESS_PACKAGE Check whether the bundled LOESS MEX is usable.</span>
+0003 <span class="comment">%   TF = helpers.load_loess_package() returns true when the platform-</span>
+0004 <span class="comment">%   specific bundled MEX file is present.</span>
+0005 <span class="comment">%</span>
+0006 <span class="comment">%   The LOESS implementation lives in the local +loess namespace and is</span>
+0007 <span class="comment">%   therefore available through the package-qualified name loess.loess.</span>
+0008 <span class="comment">%   This function deliberately does not compile source code automatically:</span>
+0009 <span class="comment">%   compiling requires externally installed CGAL, Eigen, and Boost libraries</span>
+0010 <span class="comment">%   and must never depend on a caller's working directory or local paths.</span>
+0011 <span class="comment">%</span>
+0012 <span class="comment">%   A MEX binary can terminate MATLAB when it is binary-incompatible. For</span>
+0013 <span class="comment">%   that reason this function does not execute the MEX as a probe.</span>
+0014 <span class="comment">%</span>
+0015 <span class="comment">%   See also LOESS.LOESS, LOESS.COMPILE_LOESS</span>
 0016 
-0017 
-0018     <span class="comment">% If loess does not exist, add path</span>
-0019     <span class="keyword">if</span> ~<a href="#_sub1" class="code" title="subfunction tf = loess_exists()">loess_exists</a>
-0020         addpath(loess_path);
-0021         cd(loess_path)
-0022     <span class="keyword">end</span>
-0023 
-0024     <span class="comment">% if loess does not exist and run, and the compile script exist,</span>
-0025     <span class="comment">% compile</span>
-0026     <span class="keyword">if</span> ~(<a href="#_sub1" class="code" title="subfunction tf = loess_exists()">loess_exists</a> &amp;&amp; <a href="#_sub2" class="code" title="subfunction tf = loess_runs()">loess_runs</a>) &amp;&amp; exist(&quot;compile_loess.m&quot;,<span class="string">'file'</span>) == 2
-0027         current_path = pwd;
-0028         cd(loess_path)
-0029         <span class="keyword">try</span>
-0030             compile_loess;
-0031         <span class="keyword">catch</span> err
-0032             warning([<span class="string">'Tried to compile loess but failed with error:\n'</span>,<span class="keyword">...</span>
-0033                 err.message])
-0034         <span class="keyword">end</span>
-0035         cd(current_path);
-0036     <span class="keyword">end</span>
-0037   
-0038 
-0039     <span class="comment">% check if loess exists and if it runs</span>
-0040     tf = <a href="#_sub1" class="code" title="subfunction tf = loess_exists()">loess_exists</a> &amp;&amp; <a href="#_sub2" class="code" title="subfunction tf = loess_runs()">loess_runs</a>;
-0041 <span class="keyword">end</span>
-0042 
-0043 
-0044 <a name="_sub1" href="#_subfunctions" class="code">function tf = loess_exists()</a>
-0045     tf = exist([<span class="string">'loess.'</span>, mexext],<span class="string">'file'</span>) == 3;
-0046 <span class="keyword">end</span>
-0047 
-0048 <a name="_sub2" href="#_subfunctions" class="code">function tf = loess_runs()</a>
-0049     <span class="keyword">try</span>
-0050         loess
-0051     <span class="keyword">catch</span> err
-0052         tf = strcmp(err.identifier,<span class="string">'loess:nargin'</span>);
-0053     <span class="keyword">end</span>
-0054 <span class="keyword">end</span></pre></div>
-<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+0017     loessFolder = fullfile(helpers.adcptools_root, <span class="string">'src'</span>, <span class="keyword">...</span>
+0018         <span class="string">'processing'</span>, <span class="string">'+loess'</span>);
+0019     mexFile = fullfile(loessFolder, [<span class="string">'loess.'</span>, mexext]);
+0020 
+0021     tf = isfile(mexFile);
+0022     <span class="keyword">if</span> ~tf
+0023         warning(<span class="string">'ADCPtools:Loess:MexUnavailable'</span>, <span class="keyword">...</span>
+0024             [<span class="string">'The bundled LOESS MEX is unavailable for this platform '</span>, <span class="keyword">...</span>
+0025              <span class="string">'(%s). Expected: %s. Install a compatible prebuilt MEX or '</span>, <span class="keyword">...</span>
+0026              <span class="string">'compile it manually with loess.compile_loess.'</span>], <span class="keyword">...</span>
+0027             mexext, mexFile)
+0028     <span class="keyword">end</span>
+0029 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Tue 01-Dec-2026 15:16:17 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
 </body>
 </html>

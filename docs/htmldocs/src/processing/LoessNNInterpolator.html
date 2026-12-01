@@ -134,7 +134,7 @@ This function is called by:
 0088         <span class="keyword">end</span>
 0089         <a name="_sub2" href="#_subfunctions" class="code">function make_interpolant(obj) </a><span class="comment">% Smooth points and create the interpolant</span>
 0090             assert(~isempty(obj.known), <span class="string">'Please set known values to use interpolator'</span>)
-0091             val=loess(obj.known(1:end-1,:)',<span class="keyword">...</span><span class="comment"> % call the loess function</span>
+0091             val=loess.loess(obj.known(1:end-1,:)',<span class="keyword">...</span><span class="comment"> % call the loess function</span>
 0092                 obj.known(<span class="keyword">end</span>,:)',<span class="keyword">...</span>
 0093                 obj.known(1:end-1,:)',<span class="keyword">...</span>
 0094                 obj.span,<span class="keyword">...</span>
@@ -153,6 +153,6 @@ This function is called by:
 0107         <span class="keyword">end</span>
 0108     <span class="keyword">end</span>
 0109 <span class="keyword">end</span></pre></div>
-<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+<hr><address>Generated on Tue 01-Dec-2026 15:16:17 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
 </body>
 </html>

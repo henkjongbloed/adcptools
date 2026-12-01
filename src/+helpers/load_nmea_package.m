@@ -1,19 +1,9 @@
 function tf = load_nmea_package()
-% Load nmea package
-%
-%   tf = helpers.load_nmea_package() loads the nmea package if it was not 
-%   loaded yet. Returns whether the nmea package is available after the 
-%   call to the function.
-    tf = nmea_is_loaded();
-    if tf
-        return
-    end
-    nmea_path = fullfile(helpers.adcptools_root, 'src', 'io'); 
+%LOAD_NMEA_PACKAGE Check whether the bundled NMEA namespace is available.
+%   The NMEA reader is a local +nmea namespace below src/io. Starting
+%   ADCPtools adds src recursively, so no path manipulation is necessary.
 
-    addpath(nmea_path)
-    tf = nmea_is_loaded();
-end
-
-function tf = nmea_is_loaded()
-    tf = exist('nmea.Message', 'class') == 8;
+    nmeaClass = fullfile(helpers.adcptools_root, 'src', 'io', ...
+        '+nmea', 'Message.m');
+    tf = isfile(nmeaClass) && exist('nmea.Message', 'class') == 8;
 end

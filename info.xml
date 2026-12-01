@@ -10,15 +10,15 @@
     <!-- to parse the file -->
     <matlabrelease>R2021a</matlabrelease>
     <!-- (Required) Title of toolbox. Appears in the Contents pane -->
-    <name>ADCPtools</name>
+    <name>ADCPTools</name>
     <!-- (Required) Label for the toolbox. pick one: -->
     <!-- matlab, toolbox, simulink, blockset, links_targets  -->
-    <type>toolbox</type>
+    <type>package</type>
     <!-- (Required) Icon file to display in the Start button. Not currently used -->
     <!-- but required to parse the file -->
     <icon></icon>
     <!-- (Required if you supply help) Relative path to help (HTML) folder -->
-    <help_location>html</help_location>
+    <help_location>./tutorial/html</help_location>
     <!-- (Required if you supply help) Icon used in the Help browser TOC -->
     <!-- Ignored in R2015a and later -->
     <help_contents_icon></help_contents_icon>

@@ -18,7 +18,7 @@ mmbend.horizontal_position_provider
 % objects specify the geographic location of the ADCP.
 % In this case two horizontal position providers are given:
 %
-% # <matlab:doc('rdi.ProjectedCoordinatesFromViseaExtern') rdi.ProjectedCoordinatesFromViseaExtern>
+% # <doc('rdi.ProjectedCoordinatesFromViseaExtern') rdi.ProjectedCoordinatesFromViseaExtern>
 % # <matlab:doc('LatLonToUTM') LatLonToUTM>
 %
 % The first one is rdi specific and directly reads projected coordinates

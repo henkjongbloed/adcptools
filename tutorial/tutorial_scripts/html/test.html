@@ -1,0 +1,186 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<META http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<!--
+This HTML was auto-generated from MATLAB code.
+To make changes, update the MATLAB code and republish this document.
+      -->
+<title>test.m</title>
+<meta name="generator" content="MATLAB 24.2">
+<link rel="schema.DC" href="http://purl.org/dc/elements/1.1/">
+<meta name="DC.date" content="2026-12-01">
+<meta name="DC.source" content="test.m">
+<style type="text/css">
+html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abbr,acronym,address,big,cite,code,del,dfn,em,font,img,ins,kbd,q,s,samp,small,strike,strong,tt,var,b,u,i,center,dl,dt,dd,ol,ul,li,fieldset,form,label,legend,table,caption,tbody,tfoot,thead,tr,th,td{margin:0;padding:0;border:0;outline:0;font-size:100%;vertical-align:baseline;background:transparent}body{line-height:1}ol,ul{list-style:none}blockquote,q{quotes:none}blockquote:before,blockquote:after,q:before,q:after{content:'';content:none}:focus{outine:0}ins{text-decoration:none}del{text-decoration:line-through}table{border-collapse:collapse;border-spacing:0}
+
+html { min-height:100%; margin-bottom:1px; }
+html body { height:100%; margin:0px; font-family:Arial, Helvetica, sans-serif; font-size:10px; color:#000; line-height:140%; background:#fff none; overflow-y:scroll; }
+html body td { vertical-align:top; text-align:left; }
+
+h1 { padding:0px; margin:0px 0px 25px; font-family:Arial, Helvetica, sans-serif; font-size:1.5em; color:#d55000; line-height:100%; font-weight:normal; }
+h2 { padding:0px; margin:0px 0px 8px; font-family:Arial, Helvetica, sans-serif; font-size:1.2em; color:#000; font-weight:bold; line-height:140%; border-bottom:1px solid #d6d4d4; display:block; }
+h3 { padding:0px; margin:0px 0px 5px; font-family:Arial, Helvetica, sans-serif; font-size:1.1em; color:#000; font-weight:bold; line-height:140%; }
+
+a { color:#005fce; text-decoration:none; }
+a:hover { color:#005fce; text-decoration:underline; }
+a:visited { color:#004aa0; text-decoration:none; }
+
+p { padding:0px; margin:0px 0px 20px; }
+img { padding:0px; margin:0px 0px 20px; border:none; }
+p img, pre img, tt img, li img, h1 img, h2 img { margin-bottom:0px; }
+
+ul { padding:0px; margin:0px 0px 20px 23px; list-style:square; }
+ul li { padding:0px; margin:0px 0px 7px 0px; }
+ul li ul { padding:5px 0px 0px; margin:0px 0px 7px 23px; }
+ul li ol li { list-style:decimal; }
+ol { padding:0px; margin:0px 0px 20px 0px; list-style:decimal; }
+ol li { padding:0px; margin:0px 0px 7px 23px; list-style-type:decimal; }
+ol li ol { padding:5px 0px 0px; margin:0px 0px 7px 0px; }
+ol li ol li { list-style-type:lower-alpha; }
+ol li ul { padding-top:7px; }
+ol li ul li { list-style:square; }
+
+.content { font-size:1.2em; line-height:140%; padding: 20px; }
+
+pre, code { font-size:12px; }
+tt { font-size: 1.2em; }
+pre { margin:0px 0px 20px; }
+pre.codeinput { padding:10px; border:1px solid #d3d3d3; background:#f7f7f7; }
+pre.codeoutput { padding:10px 11px; margin:0px 0px 20px; color:#4c4c4c; }
+pre.error { color:red; }
+
+@media print { pre.codeinput, pre.codeoutput { word-wrap:break-word; width:100%; } }
+
+span.keyword { color:#0000FF }
+span.comment { color:#228B22 }
+span.string { color:#A020F0 }
+span.untermstring { color:#B20000 }
+span.syscmd { color:#B28C00 }
+span.typesection { color:#A0522D }
+
+.footer { width:auto; padding:10px 0px; margin:25px 0px 0px; border-top:1px dotted #878787; font-size:0.8em; line-height:140%; font-style:italic; color:#878787; text-align:left; float:none; }
+.footer p { margin:0px; }
+.footer a { color:#878787; }
+.footer a:hover { color:#878787; text-decoration:underline; }
+.footer a:visited { color:#878787; }
+
+table th { padding:7px 5px; text-align:left; vertical-align:middle; border: 1px solid #d6d4d4; font-weight:bold; }
+table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px solid #d6d4d4; }
+
+
+
+
+
+  </style>
+</head>
+<body>
+<div class="content">
+<h1>test.m</h1>
+<!--introduction-->
+<p>This is a dummy file.</p>
+<!--/introduction-->
+<h2>Contents</h2>
+<div>
+<ul>
+<li>
+<a href="#1">Heading one</a>
+</li>
+<li>
+<a href="#2">header 2</a>
+</li>
+<li>
+<a href="#3">Header 3: link</a>
+</li>
+</ul>
+</div>
+<h2 id="1">Heading one</h2>
+<p>a simple sum</p>
+<pre class="codeinput">x = 1:10;
+y = 2:11;
+
+z = x+y.^2 ./ x
+figure;
+plot(x, z)
+
+<span class="comment">%end</span>
+<span class="comment">%</span>
+</pre>
+<pre class="codeoutput">
+z =
+
+  Columns 1 through 7
+
+    5.0000    6.5000    8.3333   10.2500   12.2000   14.1667   16.1429
+
+  Columns 8 through 10
+
+   18.1250   20.1111   22.1000
+
+</pre>
+<img vspace="5" hspace="5" src="test_01.png" alt=""> <h2 id="2">header 2</h2>
+<p>Inline text try</p>
+<p>data = rdi.vmadcp(test)</p>
+<pre class="codeinput">
+<span class="comment">%end</span>
+<span class="comment">%</span>
+</pre>
+<h2 id="3">Header 3: link</h2>
+<p>See also Bart method fcn <a href="matlab:doc('plot')">plot</a> See also direct metod <a href="a">href="matlab:doc('plot')"</a>plot&lt;/a&gt; (<a href="a">href="https://www.mathworks.com/help/matlab/ref/plot.html"</a>web version&lt;/a&gt;) or the following: <a href="a">href="https://www.mathworks.com/help/matlab/ref/plot.html"</a>plot&lt;/a&gt;</p>
+<p>See also Bart method custom fcn <a href="matlab:doc('ADCPHorizontalPosition')">ADCPHorizontalPosition</a>
+</p>
+<p>See also Bart method matlab fcn <a href="matlab:doc('plot')">plot</a>
+</p>
+<p>See also m2html direct reference <a href="a">href=".\docs\htmldocs\src\processing\ADCP.html"</a>ADCP&lt;/a&gt;</p>
+<p>see also <a href="a">a</a> href="matlab: web('https://www.mathworks.com')"&gt;the MathWorks Web site&lt;/a&gt;</p>
+<p class="footer">
+<br>
+<a href="https://www.mathworks.com/products/matlab/">Published with MATLAB&reg; R2024b</a>
+<br>
+</p>
+</div>
+<!--
+##### SOURCE BEGIN #####
+%% test.m
+% This is a dummy file.
+
+%% Heading one
+%
+% a simple sum
+
+x = 1:10;
+y = 2:11;
+
+z = x+y.^2 ./ x
+figure;
+plot(x, z)
+
+%end
+%
+%% header 2
+%
+% Inline text try
+%
+% data = rdi.vmadcp(test)
+%
+%end
+%
+%% Header 3: link
+%
+% See also Bart method fcn <matlab:doc('plot') plot>
+% See also direct metod <a href="matlab:doc('plot')">plot</a> (<a href="https://www.mathworks.com/help/matlab/ref/plot.html">web version</a>)
+% or the following: <a href="https://www.mathworks.com/help/matlab/ref/plot.html">plot</a>
+%
+% See also Bart method custom fcn <matlab:doc('ADCPHorizontalPosition') ADCPHorizontalPosition>
+%
+% See also Bart method matlab fcn <matlab:doc('plot') plot>
+%
+% See also m2html direct reference <a href=".\docs\htmldocs\src\processing\ADCP.html">ADCP</a>
+%
+% see also <a> href="matlab:
+% web('https://www.mathworks.com')">the MathWorks Web site</a>
+
+##### SOURCE END #####
+-->
+</body>
+</html>

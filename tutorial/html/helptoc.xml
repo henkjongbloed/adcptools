@@ -14,6 +14,9 @@
         <!-- Icon images used for these entries are also stored in -->
         <!-- matlabroot/toolbox/matlab/icons -->
         <!-- A Getting Started Guide usually comes first -->
+        <tocitem target="test.html">
+            Test_test
+        </tocitem>
         <tocitem target="reading_data.html" image="HelpIcon.GETTING_STARTED">
             Reading data
             <tocitem target="reading_data.html#2">
@@ -84,7 +87,7 @@
             </tocitem>
         </tocitem>
         <tocitem target="repeat_transect_processing.html">
-            Repeat transect processing
+            Repeat transect processing - test
             <tocitem target="transect_data_selection.html">
                 Data selection
             </tocitem>

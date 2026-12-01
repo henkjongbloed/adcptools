@@ -24,7 +24,7 @@ mfiles = fullfile(helpers.adcptools_root, 'src');
 hfiles = fullfile(helpers.adcptools_root, 'docs', 'htmldocs');
 
 if force_publish
-    m2html('mfiles', 'src', 'htmldir',hfiles, 'recursive','on');
+    m2html('mfiles', 'src', 'htmldir', hfiles, 'recursive','on');
 end
 
 end

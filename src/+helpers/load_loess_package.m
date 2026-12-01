@@ -1,58 +1,29 @@
 function tf = load_loess_package()
-% Load loess package
+%LOAD_LOESS_PACKAGE Check whether the bundled LOESS MEX is usable.
+%   TF = helpers.load_loess_package() returns true when the platform-
+%   specific bundled MEX file is present.
 %
-%   tf = helpers.load_loess_package() loads the loess package if it was not 
-%   loaded yet. Returns whether the loess package is available after the 
-%   call to the function.
+%   The LOESS implementation lives in the local +loess namespace and is
+%   therefore available through the package-qualified name loess.loess.
+%   This function deliberately does not compile source code automatically:
+%   compiling requires externally installed CGAL, Eigen, and Boost libraries
+%   and must never depend on a caller's working directory or local paths.
+%
+%   A MEX binary can terminate MATLAB when it is binary-incompatible. For
+%   that reason this function does not execute the MEX as a probe.
+%
+%   See also LOESS.LOESS, LOESS.COMPILE_LOESS
 
-    loess_path = fullfile(helpers.adcptools_root, 'src', 'processing'); %since submodules do not enter the path specification. 
+    loessFolder = fullfile(helpers.adcptools_root, 'src', ...
+        'processing', '+loess');
+    mexFile = fullfile(loessFolder, ['loess.', mexext]);
 
-
-    % Case loess exists and runs
-    tf = loess_exists(loess_path) && loess_runs;
-    if tf
-        return
-    end
-
-    %adcptools_path = helpers.adcptools_root;
-
-
-    % If loess does not exist, add path
-    if ~loess_exists(loess_path)
-        %addpath(loess_path); Using local namespace folders, addpath is not
-        %required.
-        cd(loess_path)
-    end
-
-    % if loess does not exist and run, and the compile script exist,
-    % compile
-    if ~(loess_exists(loess_path) && loess_runs)% exist("loess.compile_loess.m",'file') == 2 (removed condition )
-        current_path = pwd;
-        cd(fullfile(loess_path, '+loess'))
-        try
-            loess.compile_loess;
-        catch err
-            warning(['Tried to compile loess but failed with error:\n',...
-                err.message])
-        end
-        cd(current_path);
-    end
-  
-
-    % check if loess exists and if it runs
-    tf = loess_exists(loess_path) && loess_runs;
-end
-
-
-function tf = loess_exists(loess_path)
-    %tf = exist(['loess.loess.', mexext],'file') == 3;
-    tf = isfile(fullfile(loess_path, '+loess', 'loess.mexw64'));
-end
-
-function tf = loess_runs()
-    try
-        loess
-    catch err
-        tf = strcmp(err.identifier,'loess:nargin');
+    tf = isfile(mexFile);
+    if ~tf
+        warning('ADCPtools:Loess:MexUnavailable', ...
+            ['The bundled LOESS MEX is unavailable for this platform ', ...
+             '(%s). Expected: %s. Install a compatible prebuilt MEX or ', ...
+             'compile it manually with loess.compile_loess.'], ...
+            mexext, mexFile)
     end
 end

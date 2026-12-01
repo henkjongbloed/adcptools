@@ -1,4 +1,5 @@
 function clean_adcptools_tutorial()
-    rmdir(fullfile('../html', 'helpsearch*'))
-    delete(fullfile('../html','*.html'))
+    hdir = fullfile(helpers.adcptools_root, 'tutorial', 'html');
+    %rmdir(fullfile(hdir, 'helpsearch-v4_en'))
+    delete(fullfile(hdir,'*.html'))
 end

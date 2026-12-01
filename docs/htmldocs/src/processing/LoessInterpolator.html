@@ -115,25 +115,22 @@ This function is called by:
 0069             <a href="#_sub1" class="code" title="subfunction val=interpolate(obj,query_position)">interpolate</a>@<a href="Interpolator.html" class="code" title="">Interpolator</a>(obj,query_position);
 0070             assert(helpers.load_loess_package,<span class="keyword">...</span>
 0071                 <span class="string">'Failed to load the loess submodule'</span>)
-0072             <span class="comment">% call to loess function</span>
-0073             fl=exist(<span class="string">'loess'</span>,<span class="string">'file'</span>);
-0074             <span class="keyword">if</span> ~(fl==2 || fl==3)
-0075                 error(<span class="string">'could not find loess function, please add it to the path'</span>)
-0076             <span class="keyword">end</span>
-0077             <span class="keyword">try</span>
-0078                 val=loess(obj.known(1:end-1,:)',<span class="keyword">...</span>
-0079                     obj.known(<span class="keyword">end</span>,:)',<span class="keyword">...</span>
-0080                     query_position',<span class="keyword">...</span>
-0081                     obj.span,<span class="keyword">...</span>
-0082                     obj.robust_iterations,<span class="keyword">...</span>
-0083                     obj.order,<span class="keyword">...</span>
-0084                     obj.n_threads);
-0085             <span class="keyword">catch</span> err
-0086                 throw(err)
-0087             <span class="keyword">end</span>
-0088         <span class="keyword">end</span>
-0089     <span class="keyword">end</span>
-0090 <span class="keyword">end</span></pre></div>
-<hr><address>Generated on Wed 18-Nov-2026 09:34:24 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
+0072             <span class="comment">% LOESS is in a local MATLAB namespace; always use its</span>
+0073             <span class="comment">% qualified name rather than relying on the current path.</span>
+0074             <span class="keyword">try</span>
+0075                 val=loess.loess(obj.known(1:end-1,:)',<span class="keyword">...</span>
+0076                     obj.known(<span class="keyword">end</span>,:)',<span class="keyword">...</span>
+0077                     query_position',<span class="keyword">...</span>
+0078                     obj.span,<span class="keyword">...</span>
+0079                     obj.robust_iterations,<span class="keyword">...</span>
+0080                     obj.order,<span class="keyword">...</span>
+0081                     obj.n_threads);
+0082             <span class="keyword">catch</span> err
+0083                 throw(err)
+0084             <span class="keyword">end</span>
+0085         <span class="keyword">end</span>
+0086     <span class="keyword">end</span>
+0087 <span class="keyword">end</span></pre></div>
+<hr><address>Generated on Tue 01-Dec-2026 15:16:17 by <strong><a href="https://github.com/gllmflndn/m2html">m2html</a></strong> &copy; 2003-2022</address>
 </body>
 </html>
