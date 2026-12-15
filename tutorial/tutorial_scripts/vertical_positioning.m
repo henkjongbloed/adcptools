@@ -1,4 +1,5 @@
 %% Vertical positioning
+%
 % An important step when processing ADCP data is to properly set the
 % vertical positioning of the data. For moored ADCP deployments the
 % vertical position is usually set to a fixed level. For vessel mounted
@@ -7,7 +8,8 @@
 % significantly in a tidally affected area. 
 
 %% Moored ADCP: fixed vertical position
-
+% Not explicitly considered in this tutorial, but equivalent to the method described
+% in the following.
 
 %% Vessel mounted ADCP: constant water surface
 % If we first take a look at the velocity measured by the ADCP:
@@ -70,5 +72,37 @@ set(gca, 'xlim', mmbend.time([1500 2500])) % zooming in on portion of the data
 mmbend.water_level_object.level = 0;
 
 %% Vessel mounted ADCP: varying water surface
+%
+% In case of tidally influenced repeat transect experiments, the water
+% level varies in time. The user should then provide the water level data
+% from an external source, e.g. the Dutch Rijkswaterstaat
+% <matlab:web('https://waterinfo.rws.nl/publiek/astronomische-getij')
+% waterinfo.rws.nl> web site.
 
-%% Customize vertical positioning
+% Harmonizing the time of the water level data with that of the internal
+% ADCP clock, the user can modify the V.water_level_object in the following way.
+
+T = 1/4; %period of synthetic waterlevel signal (in days, because of units of datenum).
+
+water_level_synthetic = sin(2.*pi.*datenum(mmbend.time)./T); %synthetic waterlevel signal
+
+water_level_object = VaryingWaterLevel(mmbend.time, water_level_synthetic);
+
+figure;
+plot(water_level_object.time, water_level_object.level)
+xlabel('t')
+ylabel('synthetic water level [m]')
+
+% In this tutorial, we will not proceed with the analysis of varying water
+% level problems, or tidal data sets in general. See the Examples folder
+% for a worked example. Therein, a <matlab:doc('TidalModel') TidalModel> is
+% fitted to real-world data, automatically estimating its amplitude and
+% phase.
+
+%% Next
+
+% See the documentation for further customization options. 
+%
+% Next:
+%
+% => <horizontal_positioning.html Horizontal positioning of the VM-ADCP>

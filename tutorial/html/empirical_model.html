@@ -1,0 +1,336 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<META http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<!--
+This HTML was auto-generated from MATLAB code.
+To make changes, update the MATLAB code and republish this document.
+      -->
+<title>empirical_model</title>
+<meta name="generator" content="MATLAB 26.2">
+<link rel="schema.DC" href="http://purl.org/dc/elements/1.1/">
+<meta name="DC.date" content="2026-12-14">
+<meta name="DC.source" content="empirical_model.m">
+<style type="text/css">
+html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abbr,acronym,address,big,cite,code,del,dfn,em,font,img,ins,kbd,q,s,samp,small,strike,strong,tt,var,b,u,i,center,dl,dt,dd,ol,ul,li,fieldset,form,label,legend,table,caption,tbody,tfoot,thead,tr,th,td{margin:0;padding:0;border:0;outline:0;font-size:100%;vertical-align:baseline;background:transparent}body{line-height:1}ol,ul{list-style:none}blockquote,q{quotes:none}blockquote:before,blockquote:after,q:before,q:after{content:'';content:none}:focus{outine:0}ins{text-decoration:none}del{text-decoration:line-through}table{border-collapse:collapse;border-spacing:0}
+
+html { min-height:100%; margin-bottom:1px; }
+html body { height:100%; margin:0px; font-family:Arial, Helvetica, sans-serif; font-size:10px; color:#000; line-height:140%; background:#fff none; overflow-y:scroll; }
+html body td { vertical-align:top; text-align:left; }
+
+h1 { padding:0px; margin:0px 0px 25px; font-family:Arial, Helvetica, sans-serif; font-size:1.5em; color:#d55000; line-height:100%; font-weight:normal; }
+h2 { padding:0px; margin:0px 0px 8px; font-family:Arial, Helvetica, sans-serif; font-size:1.2em; color:#000; font-weight:bold; line-height:140%; border-bottom:1px solid #d6d4d4; display:block; }
+h3 { padding:0px; margin:0px 0px 5px; font-family:Arial, Helvetica, sans-serif; font-size:1.1em; color:#000; font-weight:bold; line-height:140%; }
+
+a { color:#005fce; text-decoration:none; }
+a:hover { color:#005fce; text-decoration:underline; }
+a:visited { color:#004aa0; text-decoration:none; }
+
+p { padding:0px; margin:0px 0px 20px; }
+img { padding:0px; margin:0px 0px 20px; border:none; }
+p img, pre img, tt img, li img, h1 img, h2 img { margin-bottom:0px; }
+
+ul { padding:0px; margin:0px 0px 20px 23px; list-style:square; }
+ul li { padding:0px; margin:0px 0px 7px 0px; }
+ul li ul { padding:5px 0px 0px; margin:0px 0px 7px 23px; }
+ul li ol li { list-style:decimal; }
+ol { padding:0px; margin:0px 0px 20px 0px; list-style:decimal; }
+ol li { padding:0px; margin:0px 0px 7px 23px; list-style-type:decimal; }
+ol li ol { padding:5px 0px 0px; margin:0px 0px 7px 0px; }
+ol li ol li { list-style-type:lower-alpha; }
+ol li ul { padding-top:7px; }
+ol li ul li { list-style:square; }
+
+.content { font-size:1.2em; line-height:140%; padding: 20px; }
+
+pre, code { font-size:12px; }
+tt { font-size: 1.2em; }
+pre { margin:0px 0px 20px; }
+pre.codeinput { padding:10px; border:1px solid #d3d3d3; background:#f7f7f7; }
+pre.codeoutput { padding:10px 11px; margin:0px 0px 20px; color:#4c4c4c; }
+pre.error { color:red; }
+
+@media print { pre.codeinput, pre.codeoutput { word-wrap:break-word; width:100%; } }
+
+span.keyword { color:#0000FF }
+span.comment { color:#228B22 }
+span.string { color:#A020F0 }
+span.untermstring { color:#B20000 }
+span.syscmd { color:#B28C00 }
+span.typesection { color:#A0522D }
+
+.footer { width:auto; padding:10px 0px; margin:25px 0px 0px; border-top:1px dotted #878787; font-size:0.8em; line-height:140%; font-style:italic; color:#878787; text-align:left; float:none; }
+.footer p { margin:0px; }
+.footer a { color:#878787; }
+.footer a:hover { color:#878787; text-decoration:underline; }
+.footer a:visited { color:#878787; }
+
+table th { padding:7px 5px; text-align:left; vertical-align:middle; border: 1px solid #d6d4d4; font-weight:bold; }
+table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px solid #d6d4d4; }
+
+
+
+
+
+  </style>
+</head>
+<body>
+<div class="content">
+<h2>Contents</h2>
+<div>
+<ul>
+<li>
+<a href="#1">Defining an empirical model</a>
+</li>
+<li>
+<a href="#2">Defining the empirical model</a>
+</li>
+<li>
+<a href="#3">Setting up the solver</a>
+</li>
+<li>
+<a href="#4">Solving</a>
+</li>
+<li>
+<a href="#5">Next</a>
+</li>
+</ul>
+</div>
+<h2 id="1">Defining an empirical model</h2>
+<p>Bulk processing of all repeat transects combined is made possible by the <a href="matlab:doc('matlab.mixin.Heterogeneous')">HeterogeneousArray</a> class of MATLAB. This enables processing of multiple repeat transects and data sets using simple high-level code. Consult the ADCPTools <a href="matlab:doc('helpers.ArraySupport')">ArraySupport</a> class for more information.</p>
+<p>In principle, bulk processing can also be applied to location-based solving, regularization and post-processing.</p>
+<p>To focus our attention however, we now choose one of the seven repeat transects and perform a spatial Taylor expansion of the solution to accommodate for spatial variation of the flow field within the computation mesh cells.</p>
+<pre class="codeinput">rt_idx = 3;
+ef_ = ef(rt_idx);
+xs_ = xs(rt_idx);
+B_ = B(rt_idx);
+mesh_ = mesh(rt_idx);
+
+<span class="comment">% This extracts the information needed to analyze only repeat transect</span>
+<span class="comment">% rt_idx.</span>
+</pre>
+<h2 id="2">Defining the empirical model</h2>
+<p>By 'model', we mean a set of number to be estimated within each mesh cell, expected to describe of shed light on the dynamics.</p>
+<p>The simplest model is simply to estimate three 'parameters' within each mesh cell: the Cartesian local flow velocity components u,v,w. This is done by default, when calling a solver without explicitly supplying it with an empirical model:</p>
+<pre class="codeinput">solver(rt_idx).model
+
+<span class="comment">% Alternatively, one can estimate both the spatially constant parts and the</span>
+<span class="comment">% linearly varying parts of the local flow velocity within each mesh cell.</span>
+<span class="comment">% This has the added advantage of allowing to compute the divergence $\nabla\cdot u$ of the</span>
+<span class="comment">% local flow velocity field directly, which by mass conservation should</span>
+<span class="comment">% vanish.</span>
+
+model_ = TaylorVelocityModel(s_order = [1 1 1], n_order = [1,1,1], z_order = [1,1,1]);
+
+<span class="comment">% The above line dictates that every component of the local flow velocity is</span>
+<span class="comment">% expanded to first order in space. Within each cell, this results in 12</span>
+<span class="comment">% rather than only 3 unknowns:</span>
+
+sum(solver(rt_idx).model.npars)
+
+sum(model_.npars)
+</pre>
+<pre class="codeoutput">
+ans = 
+
+  VelocityModel with properties:
+
+              npars: [1 1 1]
+        ncomponents: 3
+    component_names: {'u'  'v'  'w'}
+              names: {{1&times;1 cell}  {1&times;1 cell}  {1&times;1 cell}}
+          all_names: {'u'  'v'  'w'}
+
+
+ans =
+
+     3
+
+
+ans =
+
+    12
+
+</pre>
+<h2 id="3">Setting up the solver</h2>
+<p>We set up the location based solver as follows:</p>
+<pre class="codeinput">solver_ = LocationBasedVelocitySolver(mmbend, mesh_, B_, xs_, ef_, model_);
+
+<span class="comment">% solver_ is thus supplied with the TaylorVelocityModel:</span>
+
+solver_.model
+
+<span class="comment">% We give the model specification as an input to the solver. The relevant</span>
+<span class="comment">% matrices are only assembled when needed.</span>
+</pre>
+<pre class="codeoutput">
+ans = 
+
+  TaylorVelocityModel with properties:
+
+                 npars: [4 4 4]
+           ncomponents: 3
+       component_names: {'u'  'v'  'w'}
+                 names: {3&times;1 cell}
+             all_names: {1&times;12 cell}
+             var_names: {'t'  's'  'n'  'z'  'sig'}
+            time_order: [0 0 0]
+               s_order: [1 1 1]
+               n_order: [1 1 1]
+               z_order: [1 1 1]
+           sigma_order: [0 0 0]
+       npars_per_order: [3&times;3 double]
+    npars_not_expanded: [1 1 1]
+         lumped_orders: [5&times;3 double]
+
+</pre>
+<h2 id="4">Solving</h2>
+<pre class="codeinput">vel_ = solver_.get_velocity;
+vel_sn_ = solver_.rotate_to_xs(vel_);
+mesh_.plot(vel_sn_)
+colorbar; xlabel(<span class="string">'y'</span>); ylabel(<span class="string">'z'</span>); title(<span class="string">'LocationBased, 1st-order space'</span>)
+
+
+<span class="comment">% Comparing to a LocationBasedVelocitySolver without Taylor expansion:</span>
+
+solver__ = LocationBasedVelocitySolver(mmbend, mesh_, B_, xs_, ef_);
+vel__ = solver__.get_velocity;
+vel_sn__ = solver_.rotate_to_xs(vel__);
+mesh_.plot(vel_sn__)
+colorbar; xlabel(<span class="string">'y'</span>); ylabel(<span class="string">'z'</span>); title(<span class="string">'LocationBased, 0th-order space'</span>)
+
+<span class="comment">% Whereas the Taylor expansion may yield a smoother spatial flow pattern,</span>
+<span class="comment">% at the bed it seems the solution method produces erroneous results. We</span>
+<span class="comment">% may also compare to the time-based processing as visualized before</span>
+
+mesh(rt_idx).plot(vel_sn{rt_idx})
+colorbar; xlabel(<span class="string">'y'</span>); ylabel(<span class="string">'z'</span>); title(<span class="string">'TimeBased, 0th-order space'</span>)
+
+<span class="comment">% Clearly, the near-bed problems are related to the location-based approach</span>
+<span class="comment">% rather than the prescription of linearly varying flow velocities within</span>
+<span class="comment">% each mesh cell.</span>
+</pre>
+<pre class="codeoutput">Warning: Bin mapping was used: backward transformation to beam coordinates might
+be incorrect 
+Percentage of data kept = 0.99833
+Solving...
+Obtained solution using lambda = [1]^T after 976 iterations.
+Warning: Bin mapping was used: backward transformation to beam coordinates might
+be incorrect 
+Percentage of data kept = 0.99833
+Solving...
+Obtained solution using lambda = [1]^T after 525 iterations.
+</pre>
+<img vspace="5" hspace="5" src="empirical_model_01.png" alt=""> <h2 id="5">Next</h2>
+<p>=&gt; <a href="regularized_locationbased_solving.html">Regularized location-based solving</a>
+</p>
+<p class="footer">
+<br>
+<a href="https://www.mathworks.com/products/matlab/">Published with MATLAB&reg; R2026b</a>
+<br>
+</p>
+</div>
+<!--
+##### SOURCE BEGIN #####
+%% Defining an empirical model
+%
+% Bulk processing of all repeat transects combined is made possible by the
+% <matlab:doc('matlab.mixin.Heterogeneous') HeterogeneousArray> class of
+% MATLAB. This enables
+% processing of multiple repeat transects and data sets using simple
+% high-level code. Consult the ADCPTools
+% <matlab:doc('helpers.ArraySupport') ArraySupport> class for more
+% information.
+%
+% In principle, bulk processing can also be applied to location-based
+% solving, regularization and post-processing.
+%
+% To focus our attention however, we now choose one of the seven repeat transects
+% and perform a spatial Taylor expansion of the solution to accommodate for
+% spatial variation of the flow field within the computation mesh cells.
+
+rt_idx = 3;
+ef_ = ef(rt_idx);
+xs_ = xs(rt_idx);
+B_ = B(rt_idx);
+mesh_ = mesh(rt_idx);
+
+% This extracts the information needed to analyze only repeat transect
+% rt_idx.
+
+%% Defining the empirical model
+%
+% By 'model', we mean a set of number to be estimated within each mesh
+% cell, expected to describe of shed light on the dynamics.
+%
+% The simplest model is simply to estimate three 'parameters' within each
+% mesh cell: the Cartesian local flow velocity components u,v,w. This is
+% done by default, when calling a solver without explicitly supplying it
+% with an empirical model:
+
+solver(rt_idx).model
+
+% Alternatively, one can estimate both the spatially constant parts and the
+% linearly varying parts of the local flow velocity within each mesh cell.
+% This has the added advantage of allowing to compute the divergence $\nabla\cdot u$ of the
+% local flow velocity field directly, which by mass conservation should
+% vanish.
+
+model_ = TaylorVelocityModel(s_order = [1 1 1], n_order = [1,1,1], z_order = [1,1,1]);
+
+% The above line dictates that every component of the local flow velocity is
+% expanded to first order in space. Within each cell, this results in 12
+% rather than only 3 unknowns:
+
+sum(solver(rt_idx).model.npars)
+
+sum(model_.npars)
+
+%% Setting up the solver
+%
+% We set up the location based solver as follows:
+
+solver_ = LocationBasedVelocitySolver(mmbend, mesh_, B_, xs_, ef_, model_);
+
+% solver_ is thus supplied with the TaylorVelocityModel:
+
+solver_.model
+
+% We give the model specification as an input to the solver. The relevant
+% matrices are only assembled when needed.
+
+%% Solving
+%
+vel_ = solver_.get_velocity;
+vel_sn_ = solver_.rotate_to_xs(vel_);
+mesh_.plot(vel_sn_)
+colorbar; xlabel('y'); ylabel('z'); title('LocationBased, 1st-order space')
+
+
+% Comparing to a LocationBasedVelocitySolver without Taylor expansion:
+
+solver__ = LocationBasedVelocitySolver(mmbend, mesh_, B_, xs_, ef_);
+vel__ = solver__.get_velocity;
+vel_sn__ = solver_.rotate_to_xs(vel__);
+mesh_.plot(vel_sn__)
+colorbar; xlabel('y'); ylabel('z'); title('LocationBased, 0th-order space')
+
+% Whereas the Taylor expansion may yield a smoother spatial flow pattern,
+% at the bed it seems the solution method produces erroneous results. We
+% may also compare to the time-based processing as visualized before
+
+mesh(rt_idx).plot(vel_sn{rt_idx})
+colorbar; xlabel('y'); ylabel('z'); title('TimeBased, 0th-order space')
+
+% Clearly, the near-bed problems are related to the location-based approach
+% rather than the prescription of linearly varying flow velocities within
+% each mesh cell.
+
+%% Next
+%
+% => <regularized_locationbased_solving.html Regularized location-based solving>
+%
+##### SOURCE END #####
+-->
+</body>
+</html>

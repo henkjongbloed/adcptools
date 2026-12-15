@@ -1,8 +1,44 @@
 classdef Solution < handle & helpers.ArraySupport
-    %Solution Class for capturing model parameters as output of
-    %get_parameters
-
-    %   Detailed explanation goes here
+    % Solution Class for capturing model parameters as output of
+    %   Solver.get_solution()
+    %
+    %  Solution properties (only writable by Solver)
+    %   M - Model matrix such that b = Mp (in the least squares sense),
+    %       size Ns x Np 
+    %   b - Vector of beam velocity data
+    %       size Ns
+    %   p - Solution vector
+    %       size Np
+    %   cell_idx - pre-computed mapping between data and mesh cell index
+    %       such that cell_idx(i) = cell in which b(i) was measured
+    %   solver - Solver subclass object, with properties
+    %       adcp - VMADCP object with the adcp data
+    %       mesh - Mesh object defining a mesh
+    %       bathy - Defines the bathymetry
+    %       xs - Defines the cross-section
+    %       ensemble_filter - defines repeat transects to be processed
+    %       data_model - defines the velocity model to fit
+    %
+    %   Solution properties (dependent on others)
+    %   pars - solution vector p in 'pars' format, compatible with
+    %       mesh.plot() functionality. 
+    %       Constructed upon calling from Solution.p
+    %   ns - number of measurements per cell.
+    %       size N_cells
+    %
+    %   Solution methods:
+    %   evaluate - evaluate the solution at query points
+    %   cross_validate_0D - K-fold cross-validation of the solution
+    %   cross_validate_1D - K-fold cross-validation of the solution,
+    %       one-dimensional variation of regularization parameters
+    %   cross_validate_2D - K-fold cross-validation of the solution,
+    %       two-dimensional variation of regularization parameters
+    %
+    %   see also: VMADCP, Mesh, Bathymetry, XSection, Filter,
+    %   VelocitySolver, BackscatterSolver
+    properties
+        name
+    end
 
     properties(SetAccess = ?Solver)
         M (:,:) double % matrix M such that b = Mp
@@ -14,20 +50,12 @@ classdef Solution < handle & helpers.ArraySupport
         cell_idx (:,1) double
 
         solver (1,1)
-
-        name
-
     end
 
-    %  Solver properties:
-    %   adcp - VMADCP object with the adcp data
-    %   mesh - Mesh object defining a mesh
-    %   bathy - Defines the bathymetry
-    %   xs - Defines the cross-section
-    %   ensemble_filter - defines repeat transects to be processed
-    %   data_model - defines the velocity model to fit
+
 
     properties(Dependent)
+
         pars %p arranged in matrix of size Nc x np.
         ns   %number of measurements per cell.
     end
@@ -255,7 +283,6 @@ classdef Solution < handle & helpers.ArraySupport
             % set(gca, 'Position', NewPos);
         end
 
-
         function pars = p2pars(obj,p)
             [np, nsols] = size(p);
             ncells = obj.solver.mesh.ncells;
@@ -270,8 +297,6 @@ classdef Solution < handle & helpers.ArraySupport
                 p(:,i) = reshape(pars(:,:,i)', 1, [])';
             end
         end
-
-
 
         function CV = cross_validate_0D(obj, k)
             % simple cross-validation of the solution obj.p.
@@ -427,7 +452,7 @@ classdef Solution < handle & helpers.ArraySupport
                 for occ = 1:length(oc)
                     training_idx(ci == oc(occ)) = 0;
                 end
-            elseif strcmp(obj.solver.opts.cv_mode, 'kfold') % Disjoint partitions (in contrast to 'random'). see
+            elseif strcmp(obj.solver.opts.cv_mode, 'kfold') % Disjoint partitions (in contrast to 'random'). to be implemented
 
             elseif strcmp(obj.solver.opts.cv_mode, 'omit_time') % to be implemented
             end

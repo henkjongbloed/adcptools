@@ -7,9 +7,9 @@ This HTML was auto-generated from MATLAB code.
 To make changes, update the MATLAB code and republish this document.
       -->
 <title>Repeat transect processing</title>
-<meta name="generator" content="MATLAB 24.2">
+<meta name="generator" content="MATLAB 26.2">
 <link rel="schema.DC" href="http://purl.org/dc/elements/1.1/">
-<meta name="DC.date" content="2026-12-01">
+<meta name="DC.date" content="2026-12-14">
 <meta name="DC.source" content="repeat_transect_processing.m">
 <style type="text/css">
 html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abbr,acronym,address,big,cite,code,del,dfn,em,font,img,ins,kbd,q,s,samp,small,strike,strong,tt,var,b,u,i,center,dl,dt,dd,ol,ul,li,fieldset,form,label,legend,table,caption,tbody,tfoot,thead,tr,th,td{margin:0;padding:0;border:0;outline:0;font-size:100%;vertical-align:baseline;background:transparent}body{line-height:1}ol,ul{list-style:none}blockquote,q{quotes:none}blockquote:before,blockquote:after,q:before,q:after{content:'';content:none}:focus{outine:0}ins{text-decoration:none}del{text-decoration:line-through}table{border-collapse:collapse;border-spacing:0}
@@ -81,30 +81,31 @@ table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px soli
 <div>
 <ol>
 <li>
-<a href="transect_data_selection.html">Data selection</a>
+<a href="data_selection.html">Data selection</a>
 </li>
 <li>
-<a href="transect_cross_section.html">Determining placement and direction of cross-section</a>
+<a href="cross_section.html">Determining placement and direction of cross-section</a>
 </li>
 <li>
-<a href="transect_bathymetry.html">Building of a bathymetric model</a>
+<a href="bathymetry.html">Building of a bathymetric model</a>
 </li>
 <li>
-<a href="transect_mesh_construction.html">Construction of a mesh for data projection</a>
+<a href="mesh_construction.html">Construction of a mesh for data projection</a>
 </li>
 <li>
-<a href="transect_solving_data.html">Solving the data on the mesh</a>
-</li>
-<li>
-<a href="transect_post_processing.html">Post-processing and visualizing the data</a>
+<a href="solving_data.html">Solving the data on the mesh</a>
 </li>
 </ol>
 </div>
+<p>Afterwards, the solution is post-processed and interpreted.</p>
 <p>ADCPTools can solve various types of data on the defined mesh, e.g. velocity data, backscatter data, and any other type of external data.</p>
 <p>Depending on the collected data the steps might be slightly different. A dataset collected in a tidal environment will include additional steps to account for significant water level variation during the data collected.</p>
+<p>Next</p>
+<p>=&gt; <a href="data_selection.html">Data selection and filtering</a>
+</p>
 <p class="footer">
 <br>
-<a href="https://www.mathworks.com/products/matlab/">Published with MATLAB&reg; R2024b</a>
+<a href="https://www.mathworks.com/products/matlab/">Published with MATLAB&reg; R2026b</a>
 <br>
 </p>
 </div>
@@ -114,14 +115,15 @@ table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px soli
 % The processing of repeat-transect data typically consists of the
 % following steps:
 % 
-% # <transect_data_selection.html Data selection> 
-% # <transect_cross_section.html Determining placement and direction of
+% # <data_selection.html Data selection> 
+% # <cross_section.html Determining placement and direction of
 % cross-section>
-% # <transect_bathymetry.html Building of a bathymetric model>
-% # <transect_mesh_construction.html Construction of a mesh for data
+% # <bathymetry.html Building of a bathymetric model>
+% # <mesh_construction.html Construction of a mesh for data
 % projection>
-% # <transect_solving_data.html Solving the data on the mesh>
-% # <transect_post_processing.html Post-processing and visualizing the data>
+% # <solving_data.html Solving the data on the mesh>
+%
+% Afterwards, the solution is post-processed and interpreted.
 %
 % ADCPTools can solve various types of data on the defined mesh, e.g.
 % velocity data, backscatter data, and any other type of external data.
@@ -129,6 +131,11 @@ table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px soli
 % Depending on the collected data the steps might be slightly different. A
 % dataset collected in a tidal environment will include additional steps to
 % account for significant water level variation during the data collected.
+%
+% Next
+%
+% => <data_selection.html Data selection and filtering>
+%
 
 ##### SOURCE END #####
 -->

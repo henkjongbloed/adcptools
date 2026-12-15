@@ -6,10 +6,10 @@
 This HTML was auto-generated from MATLAB code.
 To make changes, update the MATLAB code and republish this document.
       -->
-<title>Reading data</title>
-<meta name="generator" content="MATLAB 24.2">
+<title>Reading in the data</title>
+<meta name="generator" content="MATLAB 26.2">
 <link rel="schema.DC" href="http://purl.org/dc/elements/1.1/">
-<meta name="DC.date" content="2026-12-01">
+<meta name="DC.date" content="2026-12-14">
 <meta name="DC.source" content="reading_data.m">
 <style type="text/css">
 html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abbr,acronym,address,big,cite,code,del,dfn,em,font,img,ins,kbd,q,s,samp,small,strike,strong,tt,var,b,u,i,center,dl,dt,dd,ol,ul,li,fieldset,form,label,legend,table,caption,tbody,tfoot,thead,tr,th,td{margin:0;padding:0;border:0;outline:0;font-size:100%;vertical-align:baseline;background:transparent}body{line-height:1}ol,ul{list-style:none}blockquote,q{quotes:none}blockquote:before,blockquote:after,q:before,q:after{content:'';content:none}:focus{outine:0}ins{text-decoration:none}del{text-decoration:line-through}table{border-collapse:collapse;border-spacing:0}
@@ -76,9 +76,8 @@ table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px soli
 </head>
 <body>
 <div class="content">
-<h1>Reading data</h1>
+<h1>Reading in the data</h1>
 <!--introduction-->
-<p>How to read data</p>
 <!--/introduction-->
 <h2>Contents</h2>
 <div>
@@ -94,6 +93,9 @@ table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px soli
 </li>
 <li>
 <a href="#7">Reading Sontek data</a>
+</li>
+<li>
+<a href="#8">Next</a>
 </li>
 </ul>
 </div>
@@ -115,7 +117,7 @@ table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px soli
 <pre class="language-matlab">Dataset = rdi.ADCP(dat);
 </pre>
 <p>This constructs an <a href="matlab:doc('rdi.ADCP')">rdi.ADCP</a> object, which is a subclass of <a href="matlab:doc('ADCP')">ADCP</a>.</p>
-<p>When reading data from a vessel mounted deployment, next to the raw PD0 files you will also have external data such as GPS, echo-sounder data or external heading. These data are usually organized in set of files starting with a common part called the deployment name followed by a number which identifies the repeat transect. To read an entire deployment you can use the rdi.readDeployment function:</p>
+<p>When reading data from a vessel mounted deployment, next to the raw PD0 files you will also have external data such as GPS, echo-sounder data or external heading. These data are usually organized in set of files starting with a common part called the deployment name followed by a number which identifies the repeat transect. To read an entire deployment you can use the <a href="matlab:doc(rdi.readDeployment)">rdi.readDeployment</a> function should be used:</p>
 <pre class="codeinput">addpath(<span class="string">"../"</span>)
 
 mmbend_raw = rdi.readDeployment(<span class="string">'trans'</span>,<span class="keyword">...</span>
@@ -146,17 +148,19 @@ Reading navigation files...
 <p>ADCPtools can construct <a href="matlab:doc('ADCP')">ADCP</a> and <a href="matlab:doc('VMADCP')">VMADCP</a> objects based on the matlab exports which can be generated with the RiverSurveyor software from Sontek. Once the .mat files have been generated they can be read as follows:</p>
 <pre class="language-matlab">Dataset = sontek.VMADCP(<span class="string">'filename.mat'</span>);
 </pre>
-<p>This constructs the <a href="matlab:doc('VMADCP')">VMADCP</a> object for further processing.</p>
+<p>This constructs the <a href="matlab:doc('VMADCP')">VMADCP</a> object for further processing. The further processing is the same for RDI, Nortek and Sontek devices.</p>
+<h2 id="8">Next</h2>
+<p>=&gt; <a href="initial_inspection.html">Initial inspection and quality control</a>
+</p>
 <p class="footer">
 <br>
-<a href="https://www.mathworks.com/products/matlab/">Published with MATLAB&reg; R2024b</a>
+<a href="https://www.mathworks.com/products/matlab/">Published with MATLAB&reg; R2026b</a>
 <br>
 </p>
 </div>
 <!--
 ##### SOURCE BEGIN #####
-%% Reading data
-% How to read data
+%% Reading in the data
 %
 %% Introduction
 % The starting point to analyze ADCP data is to load the ADCP data files.
@@ -197,7 +201,7 @@ Reading navigation files...
 % external heading. These data are usually organized in set of files
 % starting with a common part called the deployment name followed by a
 % number which identifies the repeat transect. To read an entire deployment
-% you can use the rdi.readDeployment function:
+% you can use the <matlab:doc(rdi.readDeployment) rdi.readDeployment> function should be used:
 
 %%
 addpath("../")
@@ -239,8 +243,13 @@ mmbend = rdi.VMADCP(mmbend_raw);
 %
 %   Dataset = sontek.VMADCP('filename.mat');
 %
-% This constructs the <matlab:doc('VMADCP') VMADCP> object for further processing.
-
+% This constructs the <matlab:doc('VMADCP') VMADCP> object for further
+% processing. The further processing is the same for RDI, Nortek and Sontek
+% devices.
+%
+%% Next
+%
+% => <initial_inspection.html Initial inspection and quality control>
 ##### SOURCE END #####
 -->
 </body>

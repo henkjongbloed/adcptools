@@ -6,10 +6,10 @@
 This HTML was auto-generated from MATLAB code.
 To make changes, update the MATLAB code and republish this document.
       -->
-<title>Initial inspection of ADCP data</title>
-<meta name="generator" content="MATLAB 24.2">
+<title>Initial inspection and quality control</title>
+<meta name="generator" content="MATLAB 26.2">
 <link rel="schema.DC" href="http://purl.org/dc/elements/1.1/">
-<meta name="DC.date" content="2026-12-01">
+<meta name="DC.date" content="2026-12-14">
 <meta name="DC.source" content="initial_inspection.m">
 <style type="text/css">
 html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abbr,acronym,address,big,cite,code,del,dfn,em,font,img,ins,kbd,q,s,samp,small,strike,strong,tt,var,b,u,i,center,dl,dt,dd,ol,ul,li,fieldset,form,label,legend,table,caption,tbody,tfoot,thead,tr,th,td{margin:0;padding:0;border:0;outline:0;font-size:100%;vertical-align:baseline;background:transparent}body{line-height:1}ol,ul{list-style:none}blockquote,q{quotes:none}blockquote:before,blockquote:after,q:before,q:after{content:'';content:none}:focus{outine:0}ins{text-decoration:none}del{text-decoration:line-through}table{border-collapse:collapse;border-spacing:0}
@@ -76,67 +76,69 @@ table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px soli
 </head>
 <body>
 <div class="content">
-<h1>Initial inspection of ADCP data</h1>
+<h1>Initial inspection and quality control</h1>
 <!--introduction-->
-<p>The classes <a href="matlab:doc('ADCP')">ADCP</a> and <a href="matlab:doc('VMADCP')">VMADCP</a> implement a number of methods that help the user to inspect the data. These functions are mostly plot functions</p>
+<p>The classes <a href="matlab:doc('ADCP')">ADCP</a> and <a href="matlab:doc('VMADCP')">VMADCP</a> implement a number of methods that help the user to inspect the data. These functions are mostly plot functions. Fundamental flaws in the data quality may be already visible at this stage of data analysis.</p>
+<p>Remember the <a href="matlab:doc('VMADCP')">VMADCP</a> object we created is called <tt>mmbend</tt>.</p>
 <!--/introduction-->
 <h2>Contents</h2>
 <div>
 <ul>
 <li>
-<a href="#1">Reading data</a>
+<a href="#1">Instrument orientation</a>
 </li>
 <li>
-<a href="#2">Instrument orientation</a>
+<a href="#3">Ship track</a>
 </li>
 <li>
-<a href="#5">Ship track</a>
+<a href="#4">Detected bed elevation</a>
 </li>
 <li>
-<a href="#7">Detected bed elevation</a>
+<a href="#5">Depth averaged velocity</a>
 </li>
 <li>
-<a href="#10">Depth averaged velocity</a>
+<a href="#6">Velocity data</a>
 </li>
 <li>
-<a href="#12">Velocity data</a>
+<a href="#7">Acoustic backscatter</a>
 </li>
 <li>
-<a href="#15">Acoustic backscatter</a>
+<a href="#8">Next</a>
 </li>
 </ul>
 </div>
-<h2 id="1">Reading data</h2>
-<p>For instructions on how to read ADCP data see: <a href="reading_data.html">Reading the data</a>
-</p>
-<h2 id="2">Instrument orientation</h2>
+<h2 id="1">Instrument orientation</h2>
 <p>Inspect the tilts of the instrument during deployment:</p>
 <pre class="codeinput">mmbend.plot_orientations
+<span class="comment">% The orientations are within reasonable limits for shipborne deployments.</span>
 </pre>
-<img vspace="5" hspace="5" src="initial_inspection_01.png" alt=""> <p>The orientations are within reasonable limits for ship borne deployments</p>
-<h2 id="5">Ship track</h2>
+<img vspace="5" hspace="5" src="initial_inspection_01.png" alt=""> <h2 id="3">Ship track</h2>
 <p>We can plot the ship track as follows:</p>
 <pre class="codeinput">figure
 mmbend.plot_track
 </pre>
-<img vspace="5" hspace="5" src="initial_inspection_02.png" alt=""> <h2 id="7">Detected bed elevation</h2>
+<img vspace="5" hspace="5" src="initial_inspection_02.png" alt=""> <h2 id="4">Detected bed elevation</h2>
 <p>The bed elevations as detected by each of the acoustic beams and corrected for tilts of the instrument can be displayed with:</p>
 <pre class="codeinput">figure
 mmbend.plot_bed_position
 </pre>
-<img vspace="5" hspace="5" src="initial_inspection_03.png" alt=""> <p>This plot displays the elevation of the bed.</p>
-<h2 id="10">Depth averaged velocity</h2>
+<img vspace="5" hspace="5" src="initial_inspection_03.png" alt=""> <h2 id="5">Depth averaged velocity</h2>
 <p>The depth averaged velocity is plotted as:</p>
 <pre class="codeinput">figure
 mmbend.plot_track_velocity
 </pre>
-<img vspace="5" hspace="5" src="initial_inspection_04.png" alt=""> <h2 id="12">Velocity data</h2>
+<img vspace="5" hspace="5" src="initial_inspection_04.png" alt=""> <h2 id="6">Velocity data</h2>
 <p>The velocity data can be inspected as follows:</p>
 <pre class="codeinput">figure
 mmbend.plot_velocity
 get(gca,<span class="string">'xlim'</span>)
 mmbend.time([1500 2500])
 set(gca,<span class="string">'xlim'</span>,mmbend.time([1500 2500])) <span class="comment">% zooming in on portion of the data</span>
+
+<span class="comment">% Note that by default the velocity is shown in earth coordinate system,</span>
+<span class="comment">% i.e. Vx is east velocity, Vy is north velocity and Vz is upward velocity.</span>
+<span class="comment">% The changes to the vertical positioning settings are also reflected in</span>
+<span class="comment">% the velocity plot.</span>
 </pre>
 <pre class="codeoutput">
 ans = 
@@ -153,45 +155,42 @@ ans =
    25-Aug-2009 07:27:54   25-Aug-2009 07:50:49
 
 </pre>
-<img vspace="5" hspace="5" src="initial_inspection_05.png" alt=""> <p>Note that by default the velocity is shown in earth coordinate system, i.e. Vx is east velocity, Vy is north velocity and Vz is upward velocity. The changes to the vertical positioning settings are also reflected in the velocity plot.</p>
-<h2 id="15">Acoustic backscatter</h2>
+<img vspace="5" hspace="5" src="initial_inspection_05.png" alt=""> <h2 id="7">Acoustic backscatter</h2>
 <p>We can inspect also the backscatter profiles</p>
 <pre class="codeinput">figure
 mmbend.plot_backscatter
 set(gca, <span class="string">'xlim'</span>, mmbend.time([1500 2500])) <span class="comment">% zooming in on portion of the data</span>
-
-<span class="comment">%Next: &lt;vertical_positioning.html Vertical Positioning&gt;</span>
 </pre>
-<img vspace="5" hspace="5" src="initial_inspection_06.png" alt=""> <p class="footer">
+<img vspace="5" hspace="5" src="initial_inspection_06.png" alt=""> <h2 id="8">Next</h2>
+<p>=&gt; <a href="vertical_positioning.html">Vertical positioning of the VM-ADCP</a>
+</p>
+<p class="footer">
 <br>
-<a href="https://www.mathworks.com/products/matlab/">Published with MATLAB&reg; R2024b</a>
+<a href="https://www.mathworks.com/products/matlab/">Published with MATLAB&reg; R2026b</a>
 <br>
 </p>
 </div>
 <!--
 ##### SOURCE BEGIN #####
-%% Initial inspection of ADCP data
+%% Initial inspection and quality control
+%
 % The classes <matlab:doc('ADCP') ADCP> and <matlab:doc('VMADCP') VMADCP>
 % implement a number of methods that help the user to inspect the data. 
-% These functions are mostly plot functions
+% These functions are mostly plot functions. Fundamental flaws in the data
+% quality may be already visible at this stage of data analysis.
 %
-
-%% Reading data
-% For instructions on how to read ADCP data see: <reading_data.html Reading the data>
-
+% Remember the <matlab:doc('VMADCP') VMADCP> object we created is called
+% |mmbend|.
 %% Instrument orientation
 % Inspect the tilts of the instrument during deployment:
 
 %%
 mmbend.plot_orientations
-
-%%
-% The orientations are within reasonable limits for ship borne deployments
+% The orientations are within reasonable limits for shipborne deployments.
 
 %% Ship track
 % We can plot the ship track as follows:
 
-%%
 figure
 mmbend.plot_track
 
@@ -199,17 +198,12 @@ mmbend.plot_track
 % The bed elevations as detected by each of the acoustic beams and
 % corrected for tilts of the instrument can be displayed with:
 
-%%
 figure
 mmbend.plot_bed_position
-
-%%
-% This plot displays the elevation of the bed. 
 
 %% Depth averaged velocity
 % The depth averaged velocity is plotted as:
 
-%%
 figure
 mmbend.plot_track_velocity
 
@@ -217,14 +211,12 @@ mmbend.plot_track_velocity
 %% Velocity data
 % The velocity data can be inspected as follows:
 
-%%
 figure
 mmbend.plot_velocity
 get(gca,'xlim')
 mmbend.time([1500 2500])
 set(gca,'xlim',mmbend.time([1500 2500])) % zooming in on portion of the data
 
-%%
 % Note that by default the velocity is shown in earth coordinate system,
 % i.e. Vx is east velocity, Vy is north velocity and Vz is upward velocity.
 % The changes to the vertical positioning settings are also reflected in
@@ -233,12 +225,13 @@ set(gca,'xlim',mmbend.time([1500 2500])) % zooming in on portion of the data
 %% Acoustic backscatter
 % We can inspect also the backscatter profiles
 
-%% 
 figure
 mmbend.plot_backscatter
 set(gca, 'xlim', mmbend.time([1500 2500])) % zooming in on portion of the data
 
-%Next: <vertical_positioning.html Vertical Positioning>
+%% Next 
+%
+% => <vertical_positioning.html Vertical positioning of the VM-ADCP>
 ##### SOURCE END #####
 -->
 </body>

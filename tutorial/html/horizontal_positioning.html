@@ -7,9 +7,9 @@ This HTML was auto-generated from MATLAB code.
 To make changes, update the MATLAB code and republish this document.
       -->
 <title>Horizontal positioning</title>
-<meta name="generator" content="MATLAB 24.2">
+<meta name="generator" content="MATLAB 26.2">
 <link rel="schema.DC" href="http://purl.org/dc/elements/1.1/">
-<meta name="DC.date" content="2026-12-01">
+<meta name="DC.date" content="2026-12-14">
 <meta name="DC.source" content="horizontal_positioning.m">
 <style type="text/css">
 html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abbr,acronym,address,big,cite,code,del,dfn,em,font,img,ins,kbd,q,s,samp,small,strike,strong,tt,var,b,u,i,center,dl,dt,dd,ol,ul,li,fieldset,form,label,legend,table,caption,tbody,tfoot,thead,tr,th,td{margin:0;padding:0;border:0;outline:0;font-size:100%;vertical-align:baseline;background:transparent}body{line-height:1}ol,ul{list-style:none}blockquote,q{quotes:none}blockquote:before,blockquote:after,q:before,q:after{content:'';content:none}:focus{outine:0}ins{text-decoration:none}del{text-decoration:line-through}table{border-collapse:collapse;border-spacing:0}
@@ -78,6 +78,7 @@ table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px soli
 <div class="content">
 <h1>Horizontal positioning</h1>
 <!--introduction-->
+<p>Accurate knowledge of the real-time positioning, and thus velocity, of the vessel-mounted ADCP is important in order to estimate the local flow velocity in the Earth reference frame. First, we will consider horizontal positioning.</p>
 <p>The horizontal position of the ADCP can be either fixed for moored deployments or change as in vessel mounted deployments.</p>
 <!--/introduction-->
 <h2>Contents</h2>
@@ -96,11 +97,18 @@ table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px soli
 <a href="#21">Changing projection</a>
 </li>
 <li>
-<a href="#22">Customizing horizontal positioning</a>
+<a href="#22">Bottom tracking</a>
+</li>
+<li>
+<a href="#23">Customizing horizontal positioning</a>
+</li>
+<li>
+<a href="#24">Next</a>
 </li>
 </ul>
 </div>
 <h2 id="1">Moored deployment</h2>
+<p>Not considered in this tutorial.</p>
 <h2 id="2">Vessel mounted GPS positioning</h2>
 <p>The horizontal position of the ADCP can be controlled by setting the <a href="matlab:doc('ADCP.horizontal_position_provider')">horizontal_position_provider</a> property in the <a href="matlab:doc('ADCP')">ADCP</a> object.</p>
 <pre class="codeinput">mmbend.horizontal_position_provider
@@ -172,12 +180,12 @@ ans =
 
 </pre>
 <p>Two objects can provide geographical data, the second and the fifth. Since the order of the object is again indicating priority, the second object will used to provide the geographic coordinates. If we want to use the fifth, we can change the order of the objects in the <a href="matlab:doc('LatLonToUTM.ll_provider')">ll_provider</a> property. Let's look at the second <a href="matlab:doc('LatLonProvider')">LatLonProvider</a> object:</p>
-<pre class="codeinput">mmbend.horizontal_position_provider(2).ll_provider(2)
+<pre class="codeinput">mmbend.horizontal_position_provider(2).ll_provider
 </pre>
 <pre class="codeoutput">
 ans = 
 
-  LatLonNfilesGGA with no properties.
+  5&times;1 heterogeneous LatLonProvider (LatLonVisea, LatLonNfilesGGA, LatLonTfiles, ...) array with no properties.
 
 </pre>
 <p>This is a <a href="matlab:doc('rdi.LatLonNfilesGGA')">rdi.LatLonNfilesGGA</a> object that retrieves the coordinates from the NMEA GGA strings in the navigation files (n.000 or .GPS files). Let's plot the track of the ADCP:</p>
@@ -189,6 +197,7 @@ set(gca,<span class="string">'xlim'</span>, 1.0e+05 *[4.2847    4.2859]) <span c
 <p>The geographic coordinates provided by the <a href="matlab:doc('rdi.LatLonNfilesGGA')">rdi.LatLonNfilesGGA</a> object are converted to UTM coordinates by the <a href="matlab:doc('LatLonToUTM')">LatLonToUTM</a> object. Suppose we want to change the source of the geopgraphic coordinates we can do so by changing the <a href="matlab:doc('LatLonToUTM.ll_provider')">ll_provider</a> property of the <a href="matlab:doc('LatLonToUTM')">LatLonToUTM</a> object:</p>
 <pre class="codeinput">mmbend.horizontal_position_provider(2).ll_provider = rdi.LatLonGGA;
 mmbend.horizontal_position_provider(2).ll_provider
+<span class="comment">% V.horizontal_position_provider(1) = [];</span>
 </pre>
 <pre class="codeoutput">
 ans = 
@@ -213,20 +222,34 @@ ans =
 
 </pre>
 <h2 id="21">Changing projection</h2>
-<h2 id="22">Customizing horizontal positioning</h2>
+<h2 id="22">Bottom tracking</h2>
+<p>If no GPS data are present, the apparent velocity of the bathymetric profile may be used to estimate the VM-ADCP position in time. This is called bottom tracking, and can be used by letting</p>
+<pre class="codeinput">
+<span class="comment">%</span>
+</pre>
+<h2 id="23">Customizing horizontal positioning</h2>
+<h2 id="24">Next</h2>
+<p>=&gt; <a href="repeat_transect_processing.html">Processing of repeat transect data in a river bend</a>
+</p>
 <p class="footer">
 <br>
-<a href="https://www.mathworks.com/products/matlab/">Published with MATLAB&reg; R2024b</a>
+<a href="https://www.mathworks.com/products/matlab/">Published with MATLAB&reg; R2026b</a>
 <br>
 </p>
 </div>
 <!--
 ##### SOURCE BEGIN #####
 %% Horizontal positioning
+%
+% Accurate knowledge of the real-time positioning, and thus velocity, of the vessel-mounted
+% ADCP is important in order to estimate the local flow velocity in the
+% Earth reference frame. First, we will consider horizontal positioning.
+%
 % The horizontal position of the ADCP can be either fixed for moored
 % deployments or change as in vessel mounted deployments. 
 
 %% Moored deployment
+% Not considered in this tutorial.
 
 %% Vessel mounted GPS positioning
 % The horizontal position of the ADCP can be controlled by setting the 
@@ -297,7 +320,7 @@ mmbend.horizontal_position_provider(2).ll_provider.has_data(mmbend)
 % object:
 
 %%
-mmbend.horizontal_position_provider(2).ll_provider(2)
+mmbend.horizontal_position_provider(2).ll_provider
 
 %%
 % This is a <matlab:doc('rdi.LatLonNfilesGGA') rdi.LatLonNfilesGGA> object that
@@ -322,7 +345,7 @@ set(gca,'xlim', 1.0e+05 *[4.2847    4.2859]) % zoom-in to part of the track
 %%
 mmbend.horizontal_position_provider(2).ll_provider = rdi.LatLonGGA;
 mmbend.horizontal_position_provider(2).ll_provider
-
+% V.horizontal_position_provider(1) = [];
 %%
 % We now set the 
 % <matlab:doc('LatLonToUTM.ll_provider') ll_provider>  property
@@ -347,9 +370,19 @@ mmbend.horizontal_position_provider(2).ll_provider
 
 %% Changing projection
 
+%% Bottom tracking
+% If no GPS data are present, the apparent velocity of the
+% bathymetric profile may be used to estimate the VM-ADCP position in time.
+% This is called bottom tracking, and can be used by letting
+
+% 
 
 %% Customizing horizontal positioning
 
+%% Next
+%
+% => <repeat_transect_processing.html Processing of repeat transect data in a river bend>
+%
 ##### SOURCE END #####
 -->
 </body>

@@ -75,7 +75,7 @@ classdef VelocitySolver < ADCPDataSolver
             end
         end
 
-        function [vel, cov]=rotate_to_xs(obj, orig_vel, orig_cov)
+        function [vel, cov] = rotate_to_xs(obj, orig_vel, orig_cov)
             % Rotates velocity to direction of cross-section
             %
             %   vel=obj.rotate_to_xs(orig_vel) Rotates the velocity orig_vel
@@ -85,24 +85,52 @@ classdef VelocitySolver < ADCPDataSolver
             %   the covariance matrix
             %
             % See also: VelocitySolver, get_velocity
+            
             xs = [obj.xs];
-            u = cellfun(@(x) x(:,1),orig_vel,'UniformOutput',false);
-            v = cellfun(@(x) x(:,2),orig_vel,'UniformOutput',false);
-            [vels, veln] = xs.xy2sn_vel( ...
-                u, ...
-                v);
-            vel = cellfun(@(a,b,c) [a,b,c(:,3)], vels, veln, orig_vel, ...
-                'UniformOutput',false);
+
+            inputWasCell = iscell(orig_vel);
+            if ~inputWasCell
+                orig_vel = {orig_vel};
+            end
+
+            u = cellfun(@(x) x(:,1), orig_vel, 'UniformOutput', false);
+            v = cellfun(@(x) x(:,2), orig_vel, 'UniformOutput', false);
+
+            if isscalar(xs)
+                [vels, veln] = cellfun(@(uu, vv) xs.xy2sn_vel(uu, vv), u, v, ...
+                    'UniformOutput', false);
+            else
+                [vels, veln] = xs.xy2sn_vel(u, v);
+            end
+
+            vel = cellfun(@(a, b, c) [a, b, c(:,3)], vels, veln, orig_vel, ...
+                'UniformOutput', false);
+
+            if ~inputWasCell && isscalar(vel)
+                vel = vel{1};
+            end
+
             if nargin > 2
-                Trot = cellfun(@(x) x(:,1:2,1:2), orig_cov, ...
-                    'UniformOutput',false);
-                Tsn = xs.xy2sn_tens(Trot);
-                cov = cellfun(@(a,b) cat(3, [a, b(:,3,1:2)],...
-                    b(:,:,3)),Tsn,orig_cov, ...
-                    'UniformOutput',false);
+                if ~iscell(orig_cov)
+                    orig_cov = {orig_cov};
+                end
+
+                Trot = cellfun(@(x) x(:,1:2,1:2), orig_cov, 'UniformOutput', false);
+
+                if isscalar(xs)
+                    Tsn = cellfun(@(T) xs.xy2sn_tens(T), Trot, 'UniformOutput', false);
+                else
+                    Tsn = xs.xy2sn_tens(Trot);
+                end
+
+                cov = cellfun(@(a, b) cat(3, [a, b(:,3,1:2)], b(:,:,3)), ...
+                    Tsn, orig_cov, 'UniformOutput', false);
+
+                if ~inputWasCell && isscalar(cov)
+                    cov = cov{1};
+                end
             end
         end
-
     end
 
 end

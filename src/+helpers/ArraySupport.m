@@ -1,5 +1,5 @@
 classdef ArraySupport < handle
-% Class to help onstruct object arrays based on array input to constructor
+% Class to help construct object arrays based on array input to constructor
 %     
 %   obj = ArraySupport(...) constructs the object array obj. The size of 
 %   the object array is determined based on the inputs, and the inputs are

@@ -7,9 +7,9 @@ This HTML was auto-generated from MATLAB code.
 To make changes, update the MATLAB code and republish this document.
       -->
 <title>Vertical positioning</title>
-<meta name="generator" content="MATLAB 24.2">
+<meta name="generator" content="MATLAB 26.2">
 <link rel="schema.DC" href="http://purl.org/dc/elements/1.1/">
-<meta name="DC.date" content="2026-12-01">
+<meta name="DC.date" content="2026-12-14">
 <meta name="DC.source" content="vertical_positioning.m">
 <style type="text/css">
 html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abbr,acronym,address,big,cite,code,del,dfn,em,font,img,ins,kbd,q,s,samp,small,strike,strong,tt,var,b,u,i,center,dl,dt,dd,ol,ul,li,fieldset,form,label,legend,table,caption,tbody,tfoot,thead,tr,th,td{margin:0;padding:0;border:0;outline:0;font-size:100%;vertical-align:baseline;background:transparent}body{line-height:1}ol,ul{list-style:none}blockquote,q{quotes:none}blockquote:before,blockquote:after,q:before,q:after{content:'';content:none}:focus{outine:0}ins{text-decoration:none}del{text-decoration:line-through}table{border-collapse:collapse;border-spacing:0}
@@ -93,11 +93,12 @@ table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px soli
 <a href="#15">Vessel mounted ADCP: varying water surface</a>
 </li>
 <li>
-<a href="#16">Customize vertical positioning</a>
+<a href="#16">Next</a>
 </li>
 </ul>
 </div>
 <h2 id="1">Moored ADCP: fixed vertical position</h2>
+<p>Not explicitly considered in this tutorial, but equivalent to the method described in the following.</p>
 <h2 id="2">Vessel mounted ADCP: constant water surface</h2>
 <p>If we first take a look at the velocity measured by the ADCP:</p>
 <pre class="codeinput">mmbend.plot_velocity
@@ -145,16 +146,46 @@ set(gca, <span class="string">'xlim'</span>, mmbend.time([1500 2500])) <span cla
 <pre class="codeinput">mmbend.water_level_object.level = 0;
 </pre>
 <h2 id="15">Vessel mounted ADCP: varying water surface</h2>
-<h2 id="16">Customize vertical positioning</h2>
+<p>In case of tidally influenced repeat transect experiments, the water level varies in time. The user should then provide the water level data from an external source, e.g. the Dutch Rijkswaterstaat <a href="matlab:web('https://waterinfo.rws.nl/publiek/astronomische-getij')">waterinfo.rws.nl</a> web site.</p>
+<pre class="codeinput">
+<span class="comment">% Harmonizing the time of the water level data with that of the internal</span>
+<span class="comment">% ADCP clock, the user can modify the V.water_level_object in the following way.</span>
+
+T = 1/4; <span class="comment">%period of synthetic waterlevel signal (in days, because of units of datenum).</span>
+
+water_level_synthetic = sin(2.*pi.*datenum(mmbend.time)./T); <span class="comment">%synthetic waterlevel signal</span>
+
+water_level_object = VaryingWaterLevel(mmbend.time, water_level_synthetic);
+
+figure;
+plot(water_level_object.time, water_level_object.level)
+xlabel(<span class="string">'t'</span>)
+ylabel(<span class="string">'synthetic water level [m]'</span>)
+
+<span class="comment">% In this tutorial, we will not proceed with the analysis of varying water</span>
+<span class="comment">% level problems, or tidal data sets in general. See the Examples folder</span>
+<span class="comment">% for a worked example. Therein, a &lt;matlab:doc('TidalModel') TidalModel&gt; is</span>
+<span class="comment">% fitted to real-world data, automatically estimating its amplitude and</span>
+<span class="comment">% phase.</span>
+</pre>
+<img vspace="5" hspace="5" src="vertical_positioning_03.png" alt=""> <h2 id="16">Next</h2>
+<pre class="codeinput">
+<span class="comment">% See the documentation for further customization options.</span>
+<span class="comment">%</span>
+<span class="comment">% Next:</span>
+<span class="comment">%</span>
+<span class="comment">% =&gt; &lt;horizontal_positioning.html Horizontal positioning of the VM-ADCP&gt;</span>
+</pre>
 <p class="footer">
 <br>
-<a href="https://www.mathworks.com/products/matlab/">Published with MATLAB&reg; R2024b</a>
+<a href="https://www.mathworks.com/products/matlab/">Published with MATLAB&reg; R2026b</a>
 <br>
 </p>
 </div>
 <!--
 ##### SOURCE BEGIN #####
 %% Vertical positioning
+%
 % An important step when processing ADCP data is to properly set the
 % vertical positioning of the data. For moored ADCP deployments the
 % vertical position is usually set to a fixed level. For vessel mounted
@@ -163,7 +194,8 @@ set(gca, <span class="string">'xlim'</span>, mmbend.time([1500 2500])) <span cla
 % significantly in a tidally affected area. 
 
 %% Moored ADCP: fixed vertical position
-
+% Not explicitly considered in this tutorial, but equivalent to the method described
+% in the following.
 
 %% Vessel mounted ADCP: constant water surface
 % If we first take a look at the velocity measured by the ADCP:
@@ -226,8 +258,40 @@ set(gca, 'xlim', mmbend.time([1500 2500])) % zooming in on portion of the data
 mmbend.water_level_object.level = 0;
 
 %% Vessel mounted ADCP: varying water surface
+%
+% In case of tidally influenced repeat transect experiments, the water
+% level varies in time. The user should then provide the water level data
+% from an external source, e.g. the Dutch Rijkswaterstaat
+% <matlab:web('https://waterinfo.rws.nl/publiek/astronomische-getij')
+% waterinfo.rws.nl> web site.
 
-%% Customize vertical positioning
+% Harmonizing the time of the water level data with that of the internal
+% ADCP clock, the user can modify the V.water_level_object in the following way.
+
+T = 1/4; %period of synthetic waterlevel signal (in days, because of units of datenum).
+
+water_level_synthetic = sin(2.*pi.*datenum(mmbend.time)./T); %synthetic waterlevel signal
+
+water_level_object = VaryingWaterLevel(mmbend.time, water_level_synthetic);
+
+figure;
+plot(water_level_object.time, water_level_object.level)
+xlabel('t')
+ylabel('synthetic water level [m]')
+
+% In this tutorial, we will not proceed with the analysis of varying water
+% level problems, or tidal data sets in general. See the Examples folder
+% for a worked example. Therein, a <matlab:doc('TidalModel') TidalModel> is
+% fitted to real-world data, automatically estimating its amplitude and
+% phase.
+
+%% Next
+
+% See the documentation for further customization options. 
+%
+% Next:
+%
+% => <horizontal_positioning.html Horizontal positioning of the VM-ADCP>
 
 ##### SOURCE END #####
 -->

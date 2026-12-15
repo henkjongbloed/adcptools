@@ -6,10 +6,10 @@
 This HTML was auto-generated from MATLAB code.
 To make changes, update the MATLAB code and republish this document.
       -->
-<title>ADCPtools toolbox</title>
-<meta name="generator" content="MATLAB 24.2">
+<title>ADCPTools Tutorial</title>
+<meta name="generator" content="MATLAB 26.2">
 <link rel="schema.DC" href="http://purl.org/dc/elements/1.1/">
-<meta name="DC.date" content="2026-12-01">
+<meta name="DC.date" content="2026-12-14">
 <meta name="DC.source" content="main.m">
 <style type="text/css">
 html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abbr,acronym,address,big,cite,code,del,dfn,em,font,img,ins,kbd,q,s,samp,small,strike,strong,tt,var,b,u,i,center,dl,dt,dd,ol,ul,li,fieldset,form,label,legend,table,caption,tbody,tfoot,thead,tr,th,td{margin:0;padding:0;border:0;outline:0;font-size:100%;vertical-align:baseline;background:transparent}body{line-height:1}ol,ul{list-style:none}blockquote,q{quotes:none}blockquote:before,blockquote:after,q:before,q:after{content:'';content:none}:focus{outine:0}ins{text-decoration:none}del{text-decoration:line-through}table{border-collapse:collapse;border-spacing:0}
@@ -76,33 +76,160 @@ table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px soli
 </head>
 <body>
 <div class="content">
-<h1>ADCPtools toolbox</h1>
-<p>The ADCP toolbox helps to process ADCP data.</p>
-<p>Processing of data consists of a number of steps: # <a href="test.html">Test file</a> # <a href="reading_data.html">Reading of the data</a> # <a href="initial_inspection.html">Initial inspection of data</a> # <a href="vertical_positioning.html">Vertical positioning</a> # <a href="horizontal_positioning.html">Horizontal positioning</a> # <a href="repeat_transect_processing.html">Repeat transect processing</a>
+<h1>ADCPTools Tutorial</h1>
+<!--introduction-->
+<!--/introduction-->
+<h2>Contents</h2>
+<div>
+<ul>
+<li>
+<a href="#1">Introduction</a>
+</li>
+<li>
+<a href="#2">ADCPTools workflow</a>
+</li>
+<li>
+<a href="#3">Next</a>
+</li>
+</ul>
+</div>
+<h2 id="1">Introduction</h2>
+<p>The ADCPTools package helps to process ADCP data. This tutorial is aimed at demonstrating the processing of vessel-mounted ADCP (VMADCP) repeat transect data. Other types of datasets (e.g. sediment concentration estimation from backscatter data, or CTD salinity data) are briefly commented upon at the end of the tutorial.</p>
+<p>The material of the tutorials is also contained in the <tt>./tutorial/example_scripts</tt> folder, containing a number of ready-to-use .m scripts.</p>
+<p>In case of functions, clicking on hyperlinks in this tutorial uses the MATLAB doc function to generate documentation of the functions. This only works within the Matlab HTML viewer. In case of html tutorial chapters</p>
+<p>Processing of data consists of a number of steps, detailed in the following.</p>
+<h2 id="2">ADCPTools workflow</h2>
+<p>
+<b>Preprocessing</b>
+</p>
+<div>
+<ul>
+<li>
+<a href="pre_processing.html">Preprocessing</a>
+</li>
+<li>
+<a href="reading_data.html">Reading in the data</a>
+</li>
+<li>
+<a href="initial_inspection.html">Initial inspection and quality control</a>
+</li>
+<li>
+<a href="vertical_positioning.html">Vertical Positioning of the VM-ADCP</a>
+</li>
+<li>
+<a href="horizontal_positioning.html">Horizontal Positioning of the VM-ADCP</a>
+</li>
+</ul>
+</div>
+<p>
+<b>Processing</b>
+</p>
+<div>
+<ul>
+<li>
+<a href="repeat_transect_processing.html">Repeat transect processing</a>
+</li>
+<li>
+<a href="data_selection.html">Data selection and filtering</a>
+</li>
+<li>
+<a href="bathymetry_loess.html">Bathymetry generation</a>
+</li>
+<li>
+<a href="cross_section.html">Defining a local coordinate system</a>
+</li>
+<li>
+<a href="mesh_construction.html">Mesh construction</a>
+</li>
+<li>
+<a href="timebased_solving.html">Time-based solving procedure</a>
+</li>
+<li>
+<a href="empirical_model.html">Location-based solving procedure: Empirical model</a>
+</li>
+<li>
+<a href="apply_regularization.html">Location-based solving procedure: Regularization</a>
+</li>
+</ul>
+</div>
+<pre class="codeinput">
+<span class="comment">%</span>
+<span class="comment">% *Postprocessing*</span>
+<span class="comment">%</span>
+<span class="comment">% * &lt;post_processing.html Post-processing&gt;</span>
+<span class="comment">% * &lt;goodness_of_fit.html Investigating goodness-of-fit&gt;</span>
+<span class="comment">% * &lt;evaluate_solution.html Evaluate and interpolate solution on a regular grid&gt;</span>
+<span class="comment">% * &lt;decompose_solution.html Cross-sectionally decompose the solution&gt;</span>
+<span class="comment">% * &lt;plot_solution.html Plotting the solution&gt;</span>
+<span class="comment">% * &lt;further_reading.html Further reading and other applications&gt;</span>
+<span class="comment">%</span>
+</pre>
+<h2 id="3">Next</h2>
+<p>=&gt; <a href="pre_processing.html">Preprocessing</a>
 </p>
 <p class="footer">
 <br>
-<a href="https://www.mathworks.com/products/matlab/">Published with MATLAB&reg; R2024b</a>
+<a href="https://www.mathworks.com/products/matlab/">Published with MATLAB&reg; R2026b</a>
 <br>
 </p>
 </div>
 <!--
 ##### SOURCE BEGIN #####
-%% ADCPtools toolbox
-% The ADCP toolbox helps to process ADCP data.
+%% ADCPTools Tutorial
 %
-% Processing of data consists of a number of steps:
-% # <test.html Test file>
-% # <reading_data.html Reading of the data> 
-% # <initial_inspection.html Initial inspection of data>
-% # <vertical_positioning.html Vertical positioning>
-% # <horizontal_positioning.html Horizontal positioning>
-% # <repeat_transect_processing.html Repeat transect processing>
-% 
+%% Introduction
+%
+% The ADCPTools package helps to process ADCP data. This tutorial is aimed at
+% demonstrating the processing of vessel-mounted ADCP (VMADCP) repeat transect data.
+% Other types of datasets (e.g. sediment concentration estimation from
+% backscatter data, or CTD salinity data)
+% are briefly commented upon at the end of the tutorial.
+%
+% The material of the tutorials is also contained in the |./tutorial/example_scripts| folder,
+% containing a number of ready-to-use .m scripts.
+%
+% In case of functions, clicking on hyperlinks in this tutorial uses the
+% MATLAB doc function to generate documentation of the functions. This only
+% works within the Matlab HTML viewer.
+% In case of html tutorial chapters
+%
+% Processing of data consists of a number of steps, detailed in the
+% following.
+%
+%% ADCPTools workflow
+%
+% *Preprocessing*
+%
+% * <pre_processing.html Preprocessing> 
+% * <reading_data.html Reading in the data> 
+% * <initial_inspection.html Initial inspection and quality control>
+% * <vertical_positioning.html Vertical Positioning of the VM-ADCP>
+% * <horizontal_positioning.html Horizontal Positioning of the VM-ADCP>
+%
+% *Processing*
+%
+% * <repeat_transect_processing.html Repeat transect processing>
+% * <data_selection.html Data selection and filtering>
+% * <bathymetry_loess.html Bathymetry generation>
+% * <cross_section.html Defining a local coordinate system>
+% * <mesh_construction.html Mesh construction>
+% * <timebased_solving.html Time-based solving procedure>
+% * <empirical_model.html Location-based solving procedure: Empirical model>
+% * <apply_regularization.html Location-based solving procedure: Regularization>
 
-
-
-
+%
+% *Postprocessing*
+%
+% * <post_processing.html Post-processing>
+% * <goodness_of_fit.html Investigating goodness-of-fit>
+% * <evaluate_solution.html Evaluate and interpolate solution on a regular grid>
+% * <decompose_solution.html Cross-sectionally decompose the solution>
+% * <plot_solution.html Plotting the solution>
+% * <further_reading.html Further reading and other applications>
+%
+%% Next
+%
+% => <pre_processing.html Preprocessing> 
 ##### SOURCE END #####
 -->
 </body>

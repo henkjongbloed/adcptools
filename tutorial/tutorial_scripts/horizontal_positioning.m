@@ -1,8 +1,14 @@
 %% Horizontal positioning
+%
+% Accurate knowledge of the real-time positioning, and thus velocity, of the vessel-mounted
+% ADCP is important in order to estimate the local flow velocity in the
+% Earth reference frame. First, we will consider horizontal positioning.
+%
 % The horizontal position of the ADCP can be either fixed for moored
 % deployments or change as in vessel mounted deployments. 
 
 %% Moored deployment
+% Not considered in this tutorial.
 
 %% Vessel mounted GPS positioning
 % The horizontal position of the ADCP can be controlled by setting the 
@@ -73,7 +79,7 @@ mmbend.horizontal_position_provider(2).ll_provider.has_data(mmbend)
 % object:
 
 %%
-mmbend.horizontal_position_provider(2).ll_provider(2)
+mmbend.horizontal_position_provider(2).ll_provider
 
 %%
 % This is a <matlab:doc('rdi.LatLonNfilesGGA') rdi.LatLonNfilesGGA> object that
@@ -98,7 +104,7 @@ set(gca,'xlim', 1.0e+05 *[4.2847    4.2859]) % zoom-in to part of the track
 %%
 mmbend.horizontal_position_provider(2).ll_provider = rdi.LatLonGGA;
 mmbend.horizontal_position_provider(2).ll_provider
-
+% V.horizontal_position_provider(1) = [];
 %%
 % We now set the 
 % <matlab:doc('LatLonToUTM.ll_provider') ll_provider>  property
@@ -123,5 +129,16 @@ mmbend.horizontal_position_provider(2).ll_provider
 
 %% Changing projection
 
+%% Bottom tracking
+% If no GPS data are present, the apparent velocity of the
+% bathymetric profile may be used to estimate the VM-ADCP position in time.
+% This is called bottom tracking, and can be used by letting
+
+% 
 
 %% Customizing horizontal positioning
+
+%% Next
+%
+% => <repeat_transect_processing.html Processing of repeat transect data in a river bend>
+%

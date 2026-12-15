@@ -1,5 +1,4 @@
-%% Reading data
-% How to read data
+%% Reading in the data
 %
 %% Introduction
 % The starting point to analyze ADCP data is to load the ADCP data files.
@@ -40,7 +39,7 @@
 % external heading. These data are usually organized in set of files
 % starting with a common part called the deployment name followed by a
 % number which identifies the repeat transect. To read an entire deployment
-% you can use the rdi.readDeployment function:
+% you can use the <matlab:doc(rdi.readDeployment) rdi.readDeployment> function should be used:
 
 %%
 addpath("../")
@@ -82,4 +81,10 @@ mmbend = rdi.VMADCP(mmbend_raw);
 %
 %   Dataset = sontek.VMADCP('filename.mat');
 %
-% This constructs the <matlab:doc('VMADCP') VMADCP> object for further processing.
+% This constructs the <matlab:doc('VMADCP') VMADCP> object for further
+% processing. The further processing is the same for RDI, Nortek and Sontek
+% devices.
+%
+%% Next
+%
+% => <initial_inspection.html Initial inspection and quality control>
