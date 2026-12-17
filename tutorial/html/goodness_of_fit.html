@@ -6,10 +6,10 @@
 This HTML was auto-generated from MATLAB code.
 To make changes, update the MATLAB code and republish this document.
       -->
-<title>Investigating goodness-of-fit</title>
+<title>goodness_of_fit</title>
 <meta name="generator" content="MATLAB 26.2">
 <link rel="schema.DC" href="http://purl.org/dc/elements/1.1/">
-<meta name="DC.date" content="2026-12-14">
+<meta name="DC.date" content="2026-12-16">
 <meta name="DC.source" content="goodness_of_fit.m">
 <style type="text/css">
 html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abbr,acronym,address,big,cite,code,del,dfn,em,font,img,ins,kbd,q,s,samp,small,strike,strong,tt,var,b,u,i,center,dl,dt,dd,ol,ul,li,fieldset,form,label,legend,table,caption,tbody,tfoot,thead,tr,th,td{margin:0;padding:0;border:0;outline:0;font-size:100%;vertical-align:baseline;background:transparent}body{line-height:1}ol,ul{list-style:none}blockquote,q{quotes:none}blockquote:before,blockquote:after,q:before,q:after{content:'';content:none}:focus{outine:0}ins{text-decoration:none}del{text-decoration:line-through}table{border-collapse:collapse;border-spacing:0}
@@ -76,18 +76,121 @@ table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px soli
 </head>
 <body>
 <div class="content">
-<h1>Investigating goodness-of-fit</h1>
+<h2>Contents</h2>
+<div>
+<ul>
+<li>
+<a href="#1">Investigating goodness-of-fit</a>
+</li>
+<li>
+<a href="#2">K-fold cross-validation</a>
+</li>
+<li>
+<a href="#3">The influence of regularization parameters</a>
+</li>
+<li>
+<a href="#4">Next</a>
+</li>
+</ul>
+</div>
+<h2 id="1">Investigating goodness-of-fit</h2>
 <p>There are several empirical goodness-of-fit metrics for high-dimensional regression problems such as the one encountered in the ADCPTools. Because this is a bit more involved and falls outside the scope of the tutorial at the present state, only discuss a simple approach: k-fold cross validation.</p>
 <p>The solution object</p>
-<pre class="codeinput">
-<span class="comment">% Next</span>
-<span class="comment">%</span>
-<span class="comment">% For in-depth information on goodness-of-fit metrics in the context of the</span>
-<span class="comment">% ADCPTools, see &lt;Jongbloed e.a. - 2025 - Physics‐Informed Estimation of</span>
-<span class="comment">% Tidal and Subtidal Flow Fields From ADCP Repeat Transect Data.pdf</span>
-<span class="comment">% =&gt; &lt;evaluate_solution.html Evaluate and interpolate solution on a regular grid&gt;</span>
-<span class="comment">%</span>
+<pre class="codeinput">sol
+
+<span class="comment">% contains the model matrix M, raw beam velocity data vector b and</span>
+<span class="comment">% parameter vector p such that $b = Mp$ in the least-squares sense. The</span>
+<span class="comment">% matrix M and vector p depend on the mesh geometry and the prescribed</span>
+<span class="comment">% empirical model. Regularization of the problem has introduced a bias</span>
+<span class="comment">% w.r.t the data in favour of an (hopefully) improved generalization</span>
+<span class="comment">% ability to capture unseen data. Therefore, it makes sense to remove</span>
+<span class="comment">% elements of b and rows of M, to see how robust the solution for p is and</span>
+<span class="comment">% thus to test the generalization ability of the regularized least squares</span>
+<span class="comment">% solution.</span>
 </pre>
+<pre class="codeoutput">
+sol = 
+
+  Solution with properties:
+
+        name: "Solution"
+           M: [340975&times;16932 double]
+           b: [340975&times;1 double]
+           p: [16932&times;1 double]
+    cell_idx: [340975&times;1 double]
+      solver: [1&times;1 LocationBasedVelocitySolver]
+        pars: [1411&times;12 double]
+          ns: [1411&times;1 double]
+
+</pre>
+<h2 id="2">K-fold cross-validation</h2>
+<p>You can test the generalization capability of the solution by calling</p>
+<pre class="codeinput">K = 10;
+
+kcv = sol.cross_validate_0D(K)
+
+<span class="comment">% The generalization error is an aggregate metric of how well the solution</span>
+<span class="comment">% captures unseen data, i.e. data that were not used to obtain the solution</span>
+<span class="comment">% vector sol.p. In general, the lower the better.</span>
+</pre>
+<pre class="codeoutput">K-fold cross-validation percentage: 0.00 percent 
+Parameter 1 of 1 : K-fold cross-validation percentage: 10.00 percent 
+Parameter 1 of 1 : K-fold cross-validation percentage: 20.00 percent 
+Parameter 1 of 1 : K-fold cross-validation percentage: 30.00 percent 
+Parameter 1 of 1 : K-fold cross-validation percentage: 40.00 percent 
+Parameter 1 of 1 : K-fold cross-validation percentage: 50.00 percent 
+Parameter 1 of 1 : K-fold cross-validation percentage: 60.00 percent 
+Parameter 1 of 1 : K-fold cross-validation percentage: 70.00 percent 
+Parameter 1 of 1 : K-fold cross-validation percentage: 80.00 percent 
+Parameter 1 of 1 : K-fold cross-validation percentage: 90.00 percent 
+Parameter 1 of 1 : K-fold cross-validation percentage: 100.00 percent 
+
+kcv =
+
+  1&times;2 cell array
+
+    {[0.0141]}    {0&times;0 double}
+
+</pre>
+<h2 id="3">The influence of regularization parameters</h2>
+<p>We can also observe the influence of the regularization parameters on the solution in terms of the generalization error. To this end, we may run and plot it as follows:</p>
+<pre class="codeinput">[kcv_1D, kcv_reg_pars] = sol.cross_validate_1D(K, 0.0, 1e3, 10);
+
+<span class="comment">% This line essentially repeats the previous analysis, while varying the</span>
+<span class="comment">% underlying regularization parameters. Identifying a minimum in the</span>
+<span class="comment">% generalization error metric can be used to find a suitable set of</span>
+<span class="comment">% regularization parameters, such that both over- and underfitting problems</span>
+<span class="comment">% are mitigated.</span>
+figure;
+plot(helpers.symlog(kcv_reg_pars), kcv)
+xlabel(<span class="string">'reg par (symlog)'</span>); ylabel(<span class="string">'generalization error'</span>)
+
+<span class="comment">% Two-dimensional approaches exist as well.</span>
+</pre>
+<pre class="codeoutput">K-fold cross-validation percentage: 0.00 percent 
+</pre>
+<pre class="codeoutput error">Error using ichol
+Encountered nonpositive pivot.
+
+Error in Solution/assemble_single (line 554)
+            L = ichol(A, obj.solver.opts.preconditioner_opts);
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in Solution/assemble_solve_single (line 560)
+            [A, rhs, L] = assemble_single(obj, M, b, Mp, regp);
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in Solution/kfold_cross_validate (line 462)
+                        p_train(:,train_fold) = obj.assemble_solve_single(M0, b0, Mp, reg_pars_mat(rp,:));
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in Solution/cross_validate_1D (line 401)
+            KCV = obj.kfold_cross_validate(reg_pars_mat, K);
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in goodness_of_fit (line 38)
+[kcv_1D, kcv_reg_pars] = sol.cross_validate_1D(K, 0.0, 1e3, 10);
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^</pre>
+<h2 id="4">Next</h2>
+<p>For in-depth information on goodness-of-fit metrics in the context of the ADCPTools, see Jongbloed et al. 2025.</p>
+<p>=&gt; <a href="evaluate_solution.html">Evaluate and interpolate solution on a regular grid</a>
+</p>
 <p class="footer">
 <br>
 <a href="https://www.mathworks.com/products/matlab/">Published with MATLAB&reg; R2026b</a>
@@ -106,11 +209,51 @@ table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px soli
 %
 % The solution object
 
-% Next
+sol
+
+% contains the model matrix M, raw beam velocity data vector b and
+% parameter vector p such that $b = Mp$ in the least-squares sense. The
+% matrix M and vector p depend on the mesh geometry and the prescribed
+% empirical model. Regularization of the problem has introduced a bias
+% w.r.t the data in favour of an (hopefully) improved generalization
+% ability to capture unseen data. Therefore, it makes sense to remove
+% elements of b and rows of M, to see how robust the solution for p is and
+% thus to test the generalization ability of the regularized least squares
+% solution.
+
+%% K-fold cross-validation
+% You can test the generalization capability of the solution by calling
+K = 10;
+
+kcv = sol.cross_validate_0D(K)
+
+% The generalization error is an aggregate metric of how well the solution
+% captures unseen data, i.e. data that were not used to obtain the solution
+% vector sol.p. In general, the lower the better.
+
+%% The influence of regularization parameters
+% We can also observe the influence of the regularization parameters on the
+% solution in terms of the generalization error. To this end, we may run
+% and plot it as follows:
+
+[kcv_1D, kcv_reg_pars] = sol.cross_validate_1D(K, 0.0, 1e3, 10);
+
+% This line essentially repeats the previous analysis, while varying the
+% underlying regularization parameters. Identifying a minimum in the
+% generalization error metric can be used to find a suitable set of
+% regularization parameters, such that both over- and underfitting problems
+% are mitigated.
+figure;
+plot(helpers.symlog(kcv_reg_pars), kcv)
+xlabel('reg par (symlog)'); ylabel('generalization error')
+
+% Two-dimensional approaches exist as well.
+
+%% Next
 %
 % For in-depth information on goodness-of-fit metrics in the context of the
-% ADCPTools, see <Jongbloed e.a. - 2025 - Physics‐Informed Estimation of
-% Tidal and Subtidal Flow Fields From ADCP Repeat Transect Data.pdf 
+% ADCPTools, see Jongbloed et al. 2025.
+%
 % => <evaluate_solution.html Evaluate and interpolate solution on a regular grid>
 %
 ##### SOURCE END #####

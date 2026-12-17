@@ -9,7 +9,7 @@ To make changes, update the MATLAB code and republish this document.
 <title>Evaluating the solution</title>
 <meta name="generator" content="MATLAB 26.2">
 <link rel="schema.DC" href="http://purl.org/dc/elements/1.1/">
-<meta name="DC.date" content="2026-12-14">
+<meta name="DC.date" content="2026-12-16">
 <meta name="DC.source" content="evaluate_solution.m">
 <style type="text/css">
 html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abbr,acronym,address,big,cite,code,del,dfn,em,font,img,ins,kbd,q,s,samp,small,strike,strong,tt,var,b,u,i,center,dl,dt,dd,ol,ul,li,fieldset,form,label,legend,table,caption,tbody,tfoot,thead,tr,th,td{margin:0;padding:0;border:0;outline:0;font-size:100%;vertical-align:baseline;background:transparent}body{line-height:1}ol,ul{list-style:none}blockquote,q{quotes:none}blockquote:before,blockquote:after,q:before,q:after{content:'';content:none}:focus{outine:0}ins{text-decoration:none}del{text-decoration:line-through}table{border-collapse:collapse;border-spacing:0}
@@ -84,11 +84,30 @@ table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px soli
 <div>
 <ul>
 <li>
-<a href="#1">Next</a>
+<a href="#1">Creating a regular grid</a>
+</li>
+<li>
+<a href="#2">Evaluating the solution</a>
+</li>
+<li>
+<a href="#3">Next</a>
 </li>
 </ul>
 </div>
-<h2 id="1">Next</h2>
+<h2 id="1">Creating a regular grid</h2>
+<p>We begin by creating a regular grid. Since the riverine solution is time-independent (because of our defined empirical model), we do not need a temporal discretization.</p>
+<pre class="codeinput">
+<span class="comment">% The grid is stored in the struct X</span>
+</pre>
+<h2 id="2">Evaluating the solution</h2>
+<p>Lastly, the function Solution.evaluate is used as a wrapper for DataModel.get_data to obtain the flow velocity data at the query points contained in X.</p>
+<pre class="codeinput">
+<span class="comment">% The local water depth is obtained from</span>
+
+
+<span class="comment">% This allows for plotting the solution using e.g. contourf</span>
+</pre>
+<h2 id="3">Next</h2>
 <p>=&gt; <a href="decompose_solution.html">Cross-sectionally decompose the solution</a>
 </p>
 <p class="footer">
@@ -106,6 +125,24 @@ table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px soli
 % be beneficial to evaluate the obtained solution at point, a regular grid
 % or a point cloud. This may in turn be used to compute averages or
 % residual quantities. 
+%
+%% Creating a regular grid
+%
+% We begin by creating a regular grid. Since the riverine solution is
+% time-independent (because of our defined empirical model), we do not need
+% a temporal discretization.
+
+% The grid is stored in the struct X
+
+%% Evaluating the solution
+% Lastly, the function Solution.evaluate is used as a wrapper for
+% DataModel.get_data to obtain the flow velocity data at the query points
+% contained in X.
+
+% The local water depth is obtained from
+
+
+% This allows for plotting the solution using e.g. contourf
 
 
 

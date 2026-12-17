@@ -18,6 +18,8 @@ classdef Solution < handle & helpers.ArraySupport
     %       xs - Defines the cross-section
     %       ensemble_filter - defines repeat transects to be processed
     %       data_model - defines the velocity model to fit
+    %       regularization - defines the regularization method
+    %       opts - SolverOptions object
     %
     %   Solution properties (dependent on others)
     %   pars - solution vector p in 'pars' format, compatible with
@@ -28,37 +30,82 @@ classdef Solution < handle & helpers.ArraySupport
     %
     %   Solution methods:
     %   evaluate - evaluate the solution at query points
+    %   get_data - wrapper for Solution.solver.data_model.get_data.
+    %       evaluate provides better functionality.
     %   cross_validate_0D - K-fold cross-validation of the solution
     %   cross_validate_1D - K-fold cross-validation of the solution,
     %       one-dimensional variation of regularization parameters
     %   cross_validate_2D - K-fold cross-validation of the solution,
     %       two-dimensional variation of regularization parameters
-    %
+    %   p2pars - convert between p and pars
+    %   pars2p - convert between pars and p
     %   see also: VMADCP, Mesh, Bathymetry, XSection, Filter,
     %   VelocitySolver, BackscatterSolver
     properties
-        name
+        % Solution/name Optional name
+        %
+        %   Can be overwritten by the user
+        %
+        name (1,1) string = "Solution"
     end
 
     properties(SetAccess = ?Solver)
-        M (:,:) double % matrix M such that b = Mp
+        % Solution/M Model matrix M
+        %
+        %   Assembled by the solver as a function of the mesh, data and
+        %   empirical model. Defines the forward mapping between parameters
+        %   p and data b. Generally a sparse, block matrix of size Ns x Np.
+        %   The matrix M is constructed such that the linear problem b = Mp
+        %   is formulated.
+        %
+        M (:,:) double
 
-        b (:,1) double % rhs of system of eqs (b = Mp)
+        % Solution/b data vector b
+        %
+        %   All data (as filtered by the solver.ensemble_filter) arranged
+        %   in a single column vector.
+        %   The vector b is constructed such that the linear problem b = Mp
+        %   is formulated.
+        %
+        b (:,1) double
 
-        p (:,:) double % model parameters (b = Mp)
+        % Solution/p solution vector p
+        %
+        %   The solution of the (possibly regularized) inverse problem as
+        %   obtained by the Solver.
+        %
+        p (:,:) double
 
+        % Solution/cell_idx data-to-cell mapping
+        %
+        %   pre-computed mapping between data and mesh cell index
+        %       such that cell_idx(i) = cell in which b(i) was measured
+        %
         cell_idx (:,1) double
-
+        
+        % Solution/solver Solver used to obtain solution vector p.
+        %
+        %   see also: Solver
         solver (1,1)
     end
 
 
 
     properties(Dependent)
-
-        pars %p arranged in matrix of size Nc x np.
-        ns   %number of measurements per cell.
+        % Solution/pars
+        %
+        %   solution vector p in 'pars' format, compatible with
+        %   mesh.plot() functionality. Constructed upon calling from
+        %   Solution.p. Works with model names of the parameters: Columns
+        %   of pars represent different empirical parameters.
+        %
+        pars (:,:) double
+        % Solution/ns
+        %   number of measurements per cell. size N_cells
+        %
+        ns (:,1) double
     end
+
     methods
         function obj = Solution(varargin)
             obj = obj@helpers.ArraySupport(varargin{:})
@@ -74,7 +121,17 @@ classdef Solution < handle & helpers.ArraySupport
             [varargout{:}] = obj.solver.model.get_data(obj.pars);
         end
 
+        function gof = calibrate(obj)
+            % Function in development
+            if ~isscalar(obj)
+                obj.run_method('calibrate');
+                return
+            end
+            gof = obj.get_residuals();
+        end
+
         function gof = validate(obj)
+            % Function in development
             if ~isscalar(obj)
                 obj.run_method('validate');
                 return
@@ -139,9 +196,12 @@ classdef Solution < handle & helpers.ArraySupport
             Mp = cell([obj.solver.model.ncomponents,1]);
             pidx = [0, cumsum(obj.solver.model.npars)];
 
-            %The following could be coded more elegantly but does not
-            %affect computation times significantly (probably
-            %matmult/pagemtimes/permute)
+            %   The following could be coded more elegantly but does not
+            %   affect computation times significantly (probably
+            %   matmult/pagemtimes/permute)
+            %   Probably already included in get_data - however that function is
+            %   mesh based while the current one is regular grid based.
+            
             for dim = 1:obj.solver.model.ncomponents
                 v{dim} = M0(:,:,dim)'; v{dim} = v{dim}(:);
                 Mp{dim} = sparse(ip,jp,v{dim});
@@ -151,6 +211,8 @@ classdef Solution < handle & helpers.ArraySupport
                 end
             end
         end
+
+
 
         function [H, Wl, Zb] = get_depth(obj)
             [xvec, yvec] = obj.solver.mesh.xs.sn2xy(zeros(size(obj.decomp.X.y)), obj.decomp.X.y); % convert to x,y
@@ -167,7 +229,25 @@ classdef Solution < handle & helpers.ArraySupport
 
         function plot_solution(obj, plot_names, opts)
             % Wrapper for mesh.plot()
-            % Does not support quiver plots
+            % Does not support quiver plots.
+
+            % plot_names
+            %   cell array holding the names of the variables to be plotted.
+            %   Defaults to Solution.solver.model.all_names. Consult the
+            %   empirical model to retrieve allowable names.
+            %
+            % opts.sol_idx
+            %   
+            %   Only relevant if multiple solutions are to be compared.
+            %   Only partially supported.
+            %
+            % opts.representation
+            %   
+            %   For tidal empirical models, choose whether the solution is
+            %   presented in cos - sin representation 'ab' or in
+            %   amplitude-phase format 'Aphi'.
+            %
+            % see also: SigmaZetaMesh/plot, SigmaZetaMesh/plot3
             arguments
                 obj
                 plot_names (1,:) cell = obj.solver.model.all_names
@@ -270,7 +350,7 @@ classdef Solution < handle & helpers.ArraySupport
                         end
                     end
                     axis tight
-                    set(gca, 'XDir','reverse') % Very important
+                    set(gca, 'XDir','reverse') 
 
                     set(gca, 'XTick',[])
                     set(gca, 'YTick',[])
@@ -284,6 +364,7 @@ classdef Solution < handle & helpers.ArraySupport
         end
 
         function pars = p2pars(obj,p)
+            % Convert solution vector p to solution matrix pars
             [np, nsols] = size(p);
             ncells = obj.solver.mesh.ncells;
             npars = np/ncells;
@@ -292,149 +373,139 @@ classdef Solution < handle & helpers.ArraySupport
         end
 
         function p = pars2p(obj, pars)
+            % Convert solution matrix pars to solution vector p
             p = nan(size(obj.p));
             for i=1:size(pars,3)
                 p(:,i) = reshape(pars(:,:,i)', 1, [])';
             end
         end
 
-        function CV = cross_validate_0D(obj, k)
-            % simple cross-validation of the solution obj.p.
-            CV = obj.kfold_cross_validate([obj.solver.regularization.weight], k);
+        function KCV = cross_validate_0D(obj, K)
+            % K-fold cross-validation of the solution obj.p, using the
+            % regularization parameters of obj.solver.
+            %
+            % K - number of partitions of training - test sets.
+            % min - minimum reg pars
+            % max - maximum reg pars
+            % N - number of sampled reg pars.
+            %
+            % Output:
+            %
+            %   KCV - cell array containing the generalization errors.
+            KCV = obj.kfold_cross_validate([obj.solver.regularization.weight], K);
         end
 
-        function CV = cross_validate_1D(obj, min, max, N, k)
-            % 1D analysis: scalar min, max, N.
-            %reg_pars_mat = reg_pars_symlog(obj, min, max)
+        function [KCV, rp] = cross_validate_1D(obj, K, min, max, N)
+            % K-fold cross-validation of the solution obj.p, using a
+            % logarithmically spaced one-dimensional set of regularization
+            % parameters.
+            %
+            % K - number of partitions of training - test sets.
+            % min - minimum reg pars
+            % max - maximum reg pars
+            % N - number of sampled reg pars.
+            %
+            % Output:
+            %
+            %   KCV - cell array containing the generalization errors.
             rp  = reg_pars_symlog(obj, min, max, N);
             reg_pars_mat = repmat(rp, 1, 5);
-            CV = obj.kfold_cross_validate(reg_pars_mat, k);
+            KCV = obj.kfold_cross_validate(reg_pars_mat, K);
 
-            figure;
-            plot(rp, [CV{:,1}])
-            xlabel('reg pars')
-            ylabel('generalization error')
-            title('lambda vs scaled generalization error')
         end
 
-        function [CV, rpc, rps] = cross_validate_2D(obj, min, max, N, k)
-            % 2D analysis: two-element inputs min, max, N. (i.e. min =
-            % [0,0])
+        function [KCV, rp_cont, rp_smooth] = cross_validate_2D(obj, K, min, max, N)
+            % K-fold cross-validation of the solution obj.p, using a
+            % logarithmically spaced two-dimensional set of regularization
+            % parameters.
+            %
+            % Input:
+            %
+            %   K - number of partitions of training - test sets.
+            %   min - minimum reg pars (2-element vector)
+            %   max - maximum reg pars (2-element vector)
+            %   N - number of sampled reg pars (2-element vector)
+            %
+            % Output:
+            %
+            %   KCV - cell array containing the generalization errors.
+            %
             reg_pars_cont = obj.reg_pars_symlog(min(1), max(1), N(1));
             reg_pars_smooth = obj.reg_pars_symlog(min(2), max(2), N(2));
 
-            [rpc, rps] = meshgrid(reg_pars_cont, reg_pars_smooth);
+            [rp_cont, rp_smooth] = meshgrid(reg_pars_cont, reg_pars_smooth);
 
             reg_pars = helpers.vecs2mat_full(reg_pars_cont, reg_pars_smooth);
 
             % paste in because of ordering of constraints.
             reg_pars_mat = [reg_pars(:,1), reg_pars(:,1), reg_pars(:,2), reg_pars(:,2), reg_pars(:,1)];
 
-            CV = obj.kfold_cross_validate(reg_pars_mat, k);
+            KCV = obj.kfold_cross_validate(reg_pars_mat, K);
 
         end
     end
 
     methods(Access=protected)
-
-        function CV = kfold_cross_validate(obj, reg_pars_mat, k)
+        function kcv = kfold_cross_validate(obj, reg_pars_mat, K)
             % reg_pars_mat is a matrix of size nreg x 5, with the 5 known
             % regularization constraints.
 
             % This function is an ad hoc function and has not been
             % optimized using matrix algebra.
-            CV = cell([size(reg_pars_mat, 1), 2]);
+
+            % A lot more information could be obtained in principle.
+            % Current version returns only the globally averaged kcv as a
+            % function of the reg_pars.
+
+            kcv = zeros([size(reg_pars_mat, 1), 1]);
             i = 0;
-            tot = k*size(reg_pars_mat, 1);
+            tot = K*size(reg_pars_mat, 1);
             fprintf('K-fold cross-validation percentage: %2.2f percent \n', 0)
-            kfold_idx = obj.kfold_split_dataset(k); % k fold partition - random indices
+            kfold_idx = obj.kfold_split_dataset(K); % k fold partition - random indices
             
-            for rp = 1:size(reg_pars_mat, 1)
-                E = zeros([size(reg_pars_mat, 1), k]);
-                for test_fold = 1:k
+            for rp = 1:size(reg_pars_mat, 1) % number of reg pars to be sampled.
+                E = zeros([size(reg_pars_mat, 1), K]);
+                for test_fold = 1:K
                     test_idx = kfold_idx{test_fold};
-                    p_train = zeros([size(obj.p,1), k]);
-                    for train_fold = setdiff(1:k, test_fold) % loop over all subsets except test set
+                    p_train = zeros([size(obj.p,1), K]);
+                    
+                    for train_fold = setdiff(1:K, test_fold) % loop over all subsets except test set
                         train_idx = kfold_idx{train_fold};
                         % Construct training matrix and data
                         M0 = obj.M(train_idx, :);
                         b0 = obj.b(train_idx);
-
                         Mp = M0'*M0;
-
                         p_train(:,train_fold) = obj.assemble_solve_single(M0, b0, Mp, reg_pars_mat(rp,:));
                     end
                     
-                    p_mean = sum(p_train,2)/(k-1);
+                    p_mean = sum(p_train,2)./(K-1);
+
                     % having obtained an estimate (p_mean), apply it to the
                     % test set and compare to the real measurement data.
+
                     M1 = obj.M(test_idx,:);
                     b1 = obj.b(test_idx);
-                    E(rp, test_fold) = mean((M1*p_mean - b1).^2); % Generalization error
+                    E(rp, test_fold) = mean((M1*p_mean - b1).^2); % Global mean gen. error for given reg pars.
                     i = i+1;
-                    fprintf('K-fold cross-validation percentage: %2.2f percent \n', 100*i/tot)
+                    fprintf('Parameter %i of %i: K-fold cross-validation no. %i. Computation at %2.2f percent \n', rp, size(reg_pars_mat, 1), test_fold, 100*i/tot)
                 end
-                CV{rp,1} = mean(E(rp,:));
+                kcv(rp,1) = mean(E(rp,:));
             end
         end
 
 
-        function kfold_idx = kfold_split_dataset(obj, k)
+        function kfold_idx = kfold_split_dataset(obj, K)
+            if K < 2
+                error('K must be an integer equal or greater than 2.')
+            end
             nb = numel(obj.cell_idx);
             shuffled_idx = randperm(nb);
-            limits = round(linspace(1, nb+1, k+1));
-            for i = 1:k
+            limits = round(linspace(1, nb+1, K+1));
+            kfold_idx = cell([K,1]);
+            for i = 1:K
                 kfold_idx{i} = shuffled_idx(limits(i):(limits(i+1)-1));
             end
         end
-
-
-        function CV = cross_validate(obj, reg_pars_mat)
-            % reg_pars_mat is a matrix of size nreg x 5, with the 5 known
-            % regularization constraints.
-
-            % This function is an ad hoc function and has not been
-            % optimized using matrix algebra.
-            p_train = cell([size(reg_pars_mat, 1), 1]);
-
-            if strcmp(obj.solver.opts.cv_mode, 'random')
-                nepochs = obj.solver.opts.cv_iter;
-            else
-                nepochs = 1;
-            end
-            niter = size(reg_pars_mat, 1)*nepochs;
-            E = cell([size(reg_pars_mat, 1), 2]);
-            CV = cell([size(reg_pars_mat, 1), 2]);
-            i = 0;
-            fprintf('Cross-validation percentage: %2.2f percent \n', 100*i/niter)
-            for ep = 1:obj.solver.opts.cv_iter % randomized iterations: Only meaningful if cv_mode == 'random'
-                train_idx = logical(obj.split_dataset());
-                test_idx = ~train_idx;
-
-                % Construct training matrix and data
-                M0 = obj.M(train_idx, :);
-                b0 = obj.b(train_idx);
-
-                M1 = obj.M(test_idx,:);
-                b1 = obj.b(test_idx);
-
-                Mp = M0'*M0;
-
-                for rp = 1:size(reg_pars_mat, 1)
-                    p_train{rp}(:, ep) = obj.assemble_solve_single(M0, b0, Mp, reg_pars_mat(rp,:));
-                    i = i+1;
-                    fprintf('Cross-validation percentage: %2.2f percent \n', 100*i/niter)
-                    E{rp,1}(1, ep) = mean((M1*p_train{rp}(:, ep) - b1).^2); % Generalization error
-                    E{rp,2}(1, ep) = mean((M0*p_train{rp}(:, ep) - b0).^2); % Training error
-                end
-            end
-            for rp = 1:size(reg_pars_mat, 1)
-                %                 %p_avg{rp} = mean(p_train{rp}, 2); % k-fold cross-validated estimate
-                CV{rp, 1} = mean(E{rp,1}); % Ensemble average
-                CV{rp, 2} = mean(E{rp,2}); % Ensemble average
-            end
-        end
-
 
         function training_idx = split_dataset(obj)
             %ci = vertcat(obj.cell_idx{:});
@@ -493,8 +564,6 @@ classdef Solution < handle & helpers.ArraySupport
             end
             reg_pars_sens_vec = RP;
         end
-
-
 
         function [A, rhs, L] = assemble_single(obj, M, b, Mp, regp)
             A = Mp + regp(1)*obj.solver.regularization(1).Cg+ regp(2)*obj.solver.regularization(2).Cg +...
@@ -562,3 +631,49 @@ classdef Solution < handle & helpers.ArraySupport
 
     end
 end
+
+% function CV = cross_validate(obj, reg_pars_mat)
+% % reg_pars_mat is a matrix of size nreg x 5, with the 5 known
+% % regularization constraints.
+% 
+% % This function is an ad hoc function and has not been
+% % optimized using matrix algebra.
+% p_train = cell([size(reg_pars_mat, 1), 1]);
+% 
+% if strcmp(obj.solver.opts.cv_mode, 'random')
+%     nepochs = obj.solver.opts.cv_iter;
+% else
+%     nepochs = 1;
+% end
+% niter = size(reg_pars_mat, 1)*nepochs;
+% E = cell([size(reg_pars_mat, 1), 2]);
+% CV = cell([size(reg_pars_mat, 1), 2]);
+% i = 0;
+% fprintf('Cross-validation percentage: %2.2f percent \n', 100*i/niter)
+% for ep = 1:obj.solver.opts.cv_iter % randomized iterations: Only meaningful if cv_mode == 'random'
+%     train_idx = logical(obj.split_dataset());
+%     test_idx = ~train_idx;
+% 
+%     % Construct training matrix and data
+%     M0 = obj.M(train_idx, :);
+%     b0 = obj.b(train_idx);
+% 
+%     M1 = obj.M(test_idx,:);
+%     b1 = obj.b(test_idx);
+% 
+%     Mp = M0'*M0;
+% 
+%     for rp = 1:size(reg_pars_mat, 1)
+%         p_train{rp}(:, ep) = obj.assemble_solve_single(M0, b0, Mp, reg_pars_mat(rp,:));
+%         i = i+1;
+%         fprintf('Cross-validation percentage: %2.2f percent \n', 100*i/niter)
+%         E{rp,1}(1, ep) = mean((M1*p_train{rp}(:, ep) - b1).^2); % Generalization error
+%         E{rp,2}(1, ep) = mean((M0*p_train{rp}(:, ep) - b0).^2); % Training error
+%     end
+% end
+% for rp = 1:size(reg_pars_mat, 1)
+%     %                 %p_avg{rp} = mean(p_train{rp}, 2); % k-fold cross-validated estimate
+%     CV{rp, 1} = mean(E{rp,1}); % Ensemble average
+%     CV{rp, 2} = mean(E{rp,2}); % Ensemble average
+% end
+% end

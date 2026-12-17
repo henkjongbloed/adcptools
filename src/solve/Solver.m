@@ -19,6 +19,8 @@ classdef Solver < helpers.ArraySupport
     %   xs - Defines the cross-section
     %   ensemble_filter - defines repeat transects to be processed
     %   data_model - defines the velocity model to fit
+    %   regularization - defines the regularization matrices
+    %   opts - options to call the numerical solver
     %
     %   Solver methods:
     %   get_solution - get velocity model parameters on mesh

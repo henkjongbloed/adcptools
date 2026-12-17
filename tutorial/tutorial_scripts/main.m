@@ -46,8 +46,8 @@
 % * <post_processing.html Post-processing>
 % * <goodness_of_fit.html Investigating goodness-of-fit>
 % * <evaluate_solution.html Evaluate and interpolate solution on a regular grid>
-% * <decompose_solution.html Cross-sectionally decompose the solution>
 % * <plot_solution.html Plotting the solution>
+% * <decompose_solution.html Cross-sectionally decompose the solution>
 % * <further_reading.html Further reading and other applications>
 %
 %% Next
