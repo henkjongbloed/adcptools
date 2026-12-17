@@ -100,7 +100,7 @@ ylabel('synthetic water level [m]')
 % phase.
 
 %% Next
-
+%
 % See the documentation for further customization options. 
 %
 % Next:

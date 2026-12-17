@@ -19,11 +19,10 @@ sol
 % elements of b and rows of M, to see how robust the solution for p is and
 % thus to test the generalization ability of the regularized least squares
 % solution.
-
+%
 %% K-fold cross-validation
 % You can test the generalization capability of the solution by calling
 
-profile on
 K = 3;
 
 kcv = sol.cross_validate_0D(K)
@@ -31,13 +30,13 @@ kcv = sol.cross_validate_0D(K)
 % The generalization error is an aggregate metric of how well the solution
 % captures unseen data, i.e. data that were not used to obtain the solution
 % vector sol.p. In general, the lower the better.
-
+%
 %% The influence of regularization parameters
 % We can also observe the influence of the regularization parameters on the
 % solution in terms of the generalization error. To this end, we may run
 % and plot it as follows:
 
-[kcv_1D, kcv_reg_pars] = sol.cross_validate_1D(3, 1e-4, 1e4, 50);
+[kcv_1D, kcv_reg_pars] = sol.cross_validate_1D(K, 1e-4, 1e4, 10);
 
 % This line essentially repeats the previous analysis, while varying the
 % underlying regularization parameters. Identifying a minimum in the
@@ -45,20 +44,15 @@ kcv = sol.cross_validate_0D(K)
 % regularization parameters, such that both over- and underfitting problems
 % are mitigated.
 
-profile viewer
-
 figure;
 semilogx(kcv_reg_pars, kcv_1D)
 xlabel('reg par'); ylabel('generalization error')
 
-% It appears that we have chosen our regularization weights too large (if we aim to obtain a minimal generalization error); it
-% would be better to set it at 0.1.
-
-
-
-
+% Observe that the generalization error using weights equal to one is
+% retrieved in the plot.
+%
 % Two-dimensional approaches exist as well.
-
+%
 %% Next
 %
 % For in-depth information on goodness-of-fit metrics in the context of the

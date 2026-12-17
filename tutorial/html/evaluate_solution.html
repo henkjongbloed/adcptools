@@ -6,10 +6,10 @@
 This HTML was auto-generated from MATLAB code.
 To make changes, update the MATLAB code and republish this document.
       -->
-<title>Evaluating the solution</title>
+<title>evaluate_solution</title>
 <meta name="generator" content="MATLAB 26.2">
 <link rel="schema.DC" href="http://purl.org/dc/elements/1.1/">
-<meta name="DC.date" content="2026-12-16">
+<meta name="DC.date" content="2026-12-17">
 <meta name="DC.source" content="evaluate_solution.m">
 <style type="text/css">
 html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abbr,acronym,address,big,cite,code,del,dfn,em,font,img,ins,kbd,q,s,samp,small,strike,strong,tt,var,b,u,i,center,dl,dt,dd,ol,ul,li,fieldset,form,label,legend,table,caption,tbody,tfoot,thead,tr,th,td{margin:0;padding:0;border:0;outline:0;font-size:100%;vertical-align:baseline;background:transparent}body{line-height:1}ol,ul{list-style:none}blockquote,q{quotes:none}blockquote:before,blockquote:after,q:before,q:after{content:'';content:none}:focus{outine:0}ins{text-decoration:none}del{text-decoration:line-through}table{border-collapse:collapse;border-spacing:0}
@@ -76,39 +76,67 @@ table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px soli
 </head>
 <body>
 <div class="content">
-<h1>Evaluating the solution</h1>
+<h1></h1>
 <!--introduction-->
-<p>The solution procedure of the ADCPTools is based on a mesh with hexagonal cells, the <a href="matlab:doc('SigmaZetaMesh')">SigmaZetaMesh</a>. Sometimes, it may be beneficial to evaluate the obtained solution at point, a regular grid or a point cloud. This may in turn be used to compute averages or residual quantities.</p>
 <!--/introduction-->
 <h2>Contents</h2>
 <div>
 <ul>
 <li>
-<a href="#1">Creating a regular grid</a>
+<a href="#1">Evaluating the solution</a>
 </li>
 <li>
-<a href="#2">Evaluating the solution</a>
+<a href="#2">Creating a regular grid</a>
 </li>
 <li>
-<a href="#3">Next</a>
+<a href="#3">Evaluating the solutioned</a>
+</li>
+<li>
+<a href="#4">Next</a>
 </li>
 </ul>
 </div>
-<h2 id="1">Creating a regular grid</h2>
-<p>We begin by creating a regular grid. Since the riverine solution is time-independent (because of our defined empirical model), we do not need a temporal discretization.</p>
-<pre class="codeinput">
-<span class="comment">% The grid is stored in the struct X</span>
+<h2 id="1">Evaluating the solution</h2>
+<p>The solution procedure of the ADCPTools is based on a mesh with hexagonal cells, the <a href="matlab:doc('SigmaZetaMesh')">SigmaZetaMesh</a>. Sometimes, it may be beneficial to evaluate the obtained solution at point, a regular grid or a point cloud. This may in turn be used to compute averages or residual quantities.</p>
+<h2 id="2">Creating a regular grid</h2>
+<p>We begin by creating a regular grid. Since the riverine solution is time-independent (because of our defined empirical model), we do not need a temporal discretization, and can simply set it to one value (using MATLAB's datenum)</p>
+<p>The regular grid is a struct X with coordinate fields, using MATLAB's ndgrid. Since the toolbox (and later the decomposition procedure) works on the basis of sigma coordinates, this is what we define:</p>
+<pre class="codeinput">t = datenum(mean(sol.solver.adcp.time)); <span class="comment">% does not matter</span>
+
+<span class="comment">% The lateral and vertical coordinates range between the two outer ends of</span>
+<span class="comment">% the mesh, and by definition between 0 and 1, respectively. We choose a</span>
+<span class="comment">% resolution of 100 in the lateral and 10 in the vertical.</span>
+
+y = linspace(min(sol.solver.mesh.n_left)+.5,<span class="keyword">...</span>
+    max(sol.solver.mesh.n_right)-.5,<span class="keyword">...</span>
+    100);
+sig = linspace(0, 1, 10);
+
+[T, Y, Sig] = ndgrid(t, y, sig);
+
+X.t = t; X.y = y; X.sig = sig;
+X.T = T; X.Y = Y; X.Sig = Sig;
+
+<span class="comment">% The grid is stored in the struct X.</span>
 </pre>
-<h2 id="2">Evaluating the solution</h2>
+<h2 id="3">Evaluating the solutioned</h2>
 <p>Lastly, the function Solution.evaluate is used as a wrapper for DataModel.get_data to obtain the flow velocity data at the query points contained in X.</p>
-<pre class="codeinput">
-<span class="comment">% The local water depth is obtained from</span>
+<pre class="codeinput">U = sol.evaluate(1, T = X.T(:), N = X.Y(:), Sig = X.Sig(:), extrapolate=true);
 
+<span class="comment">% We now store the components of the 3D velocity field (spanned by</span>
+<span class="comment">% coordinates in X) in a 3-element cell array, having the same</span>
+<span class="comment">% dimensionality as the evaluation grid (X.T, X.Y, X.Sig).</span>
+<span class="comment">%</span>
+<span class="keyword">for</span> d = 1:size(U,2) <span class="comment">% components of the 3D velocity</span>
+    U_comp{d} = reshape(squeeze(U(:, d, 1)), size(X.T));
+<span class="keyword">end</span>
 
-<span class="comment">% This allows for plotting the solution using e.g. contourf</span>
+<span class="comment">% The local water depth H, waterlevel Wl and bed elevation (based on the query points in X) are obtained from</span>
+
+[H, Wl, Zb] = sol.get_depth(X);
 </pre>
-<h2 id="3">Next</h2>
-<p>=&gt; <a href="decompose_solution.html">Cross-sectionally decompose the solution</a>
+<h2 id="4">Next</h2>
+<p>=&gt; <a href="plot_solution.html">Plotting the solution</a>
 </p>
 <p class="footer">
 <br>
@@ -118,6 +146,7 @@ table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px soli
 </div>
 <!--
 ##### SOURCE BEGIN #####
+
 %% Evaluating the solution
 % 
 % The solution procedure of the ADCPTools is based on a mesh with hexagonal
@@ -130,25 +159,54 @@ table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px soli
 %
 % We begin by creating a regular grid. Since the riverine solution is
 % time-independent (because of our defined empirical model), we do not need
-% a temporal discretization.
+% a temporal discretization, and can simply set it to one value (using
+% MATLAB's datenum)
+%
+% The regular grid is a struct X with coordinate fields, using MATLAB's ndgrid. Since the toolbox
+% (and later the decomposition procedure) works on the basis of sigma
+% coordinates, this is what we define:
 
-% The grid is stored in the struct X
+t = datenum(mean(sol.solver.adcp.time)); % does not matter
 
-%% Evaluating the solution
+% The lateral and vertical coordinates range between the two outer ends of
+% the mesh, and by definition between 0 and 1, respectively. We choose a
+% resolution of 100 in the lateral and 10 in the vertical.
+
+y = linspace(min(sol.solver.mesh.n_left)+.5,...
+    max(sol.solver.mesh.n_right)-.5,...
+    100);
+sig = linspace(0, 1, 10);
+
+[T, Y, Sig] = ndgrid(t, y, sig);
+
+X.t = t; X.y = y; X.sig = sig;
+X.T = T; X.Y = Y; X.Sig = Sig;
+
+% The grid is stored in the struct X.
+
+%% Evaluating the solutioned
 % Lastly, the function Solution.evaluate is used as a wrapper for
 % DataModel.get_data to obtain the flow velocity data at the query points
 % contained in X.
 
-% The local water depth is obtained from
+U = sol.evaluate(1, T = X.T(:), N = X.Y(:), Sig = X.Sig(:), extrapolate=true);
 
+% We now store the components of the 3D velocity field (spanned by
+% coordinates in X) in a 3-element cell array, having the same
+% dimensionality as the evaluation grid (X.T, X.Y, X.Sig).
+%
+for d = 1:size(U,2) % components of the 3D velocity
+    U_comp{d} = reshape(squeeze(U(:, d, 1)), size(X.T));
+end
 
-% This allows for plotting the solution using e.g. contourf
+% The local water depth H, waterlevel Wl and bed elevation (based on the query points in X) are obtained from
 
+[H, Wl, Zb] = sol.get_depth(X);
 
 
 %% Next
 %
-% => <decompose_solution.html Cross-sectionally decompose the solution>
+% => <plot_solution.html Plotting the solution>
 %
 ##### SOURCE END #####
 -->

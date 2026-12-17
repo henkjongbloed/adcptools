@@ -6,10 +6,10 @@
 This HTML was auto-generated from MATLAB code.
 To make changes, update the MATLAB code and republish this document.
       -->
-<title>regularized_locationbased_solving</title>
+<title>Regularization of the inverse problem</title>
 <meta name="generator" content="MATLAB 26.2">
 <link rel="schema.DC" href="http://purl.org/dc/elements/1.1/">
-<meta name="DC.date" content="2026-12-16">
+<meta name="DC.date" content="2026-12-17">
 <meta name="DC.source" content="regularized_locationbased_solving.m">
 <style type="text/css">
 html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abbr,acronym,address,big,cite,code,del,dfn,em,font,img,ins,kbd,q,s,samp,small,strike,strong,tt,var,b,u,i,center,dl,dt,dd,ol,ul,li,fieldset,form,label,legend,table,caption,tbody,tfoot,thead,tr,th,td{margin:0;padding:0;border:0;outline:0;font-size:100%;vertical-align:baseline;background:transparent}body{line-height:1}ol,ul{list-style:none}blockquote,q{quotes:none}blockquote:before,blockquote:after,q:before,q:after{content:'';content:none}:focus{outine:0}ins{text-decoration:none}del{text-decoration:line-through}table{border-collapse:collapse;border-spacing:0}
@@ -76,53 +76,36 @@ table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px soli
 </head>
 <body>
 <div class="content">
+<h1>Regularization of the inverse problem</h1>
+<!--introduction-->
+<p>To mitigate some of the problems related to the outliers discussed in the previous section, we will explicitly include a regularization procedure in the following section of this Tutorial. This approach stems from ill-posed inverse problems, which may also be the case in ADCP data processing. This can e.g. be due to data sparsity in space or time.</p>
+<p>Regularization also allows for a flexibility by weakly constraining the problem to satisfy e.g. smoothness requirements.</p>
+<p>Under the hood, ADCPTools solves a linear least squares problem by minimizing a sum of squared residuals. The idea of regularization is to add penalty terms to the minimization functional. For more information, see the reference Jongbloed et al. (2025).</p>
+<!--/introduction-->
 <h2>Contents</h2>
 <div>
 <ul>
 <li>
-<a href="#1">Regularization of the inverse problem</a>
+<a href="#1">Constructing the regularization object</a>
 </li>
 <li>
-<a href="#2">Constructing the regularization object</a>
+<a href="#2">Solving</a>
 </li>
 <li>
-<a href="#3">Solving</a>
+<a href="#3">Plotting</a>
 </li>
 <li>
 <a href="#4">Plotting</a>
 </li>
 <li>
-<a href="#5">Plotting</a>
-</li>
-<li>
-<a href="#6">Next</a>
+<a href="#5">Next</a>
 </li>
 </ul>
 </div>
-<h2 id="1">Regularization of the inverse problem</h2>
-<pre class="codeinput">
-<span class="comment">% To mitigate some of the problems related to the outliers discussed in the</span>
-<span class="comment">% previous section, we will</span>
-<span class="comment">% explicitly include a regularization procedure in the following section of</span>
-<span class="comment">% this Tutorial.  This approach stems from ill-posed inverse problems,</span>
-<span class="comment">% which may also be the case in ADCP data processing. This can e.g. be due to data</span>
-<span class="comment">% sparsity in space or time.</span>
-<span class="comment">%</span>
-<span class="comment">% Regularization also allows for a flexibility by weakly constraining the</span>
-<span class="comment">% problem to satisfy e.g. smoothness requirements.</span>
-<span class="comment">%</span>
-<span class="comment">% Under the hood, ADCPTools solves a linear least squares problem by</span>
-<span class="comment">% minimizing a sum of squared residuals. The idea of regularization is to</span>
-<span class="comment">% add penalty terms to the minimization functional. For more information,</span>
-<span class="comment">% see the reference Jongbloed et al. (2025).</span>
-</pre>
-<h2 id="2">Constructing the regularization object</h2>
+<h2 id="1">Constructing the regularization object</h2>
 <p>The regularization matrices are obtained by the following line. Still, we will only focus on one particular repeat transect indexed by rt_idx.</p>
-<pre class="codeinput">
-<span class="comment">% First, we define a default &lt;matlab:doc('SolverOptions'), SolverOptions&gt;</span>
-<span class="comment">% object, containing technical solution algorithm parameters.</span>
-
-opts = SolverOptions();
+<p>First, we define a default <a href="matlab:doc('SolverOptions'),">SolverOptions</a> object, containing technical solution algorithm parameters.</p>
+<pre class="codeinput">opts = SolverOptions();
 
 <span class="comment">% The recipe for building the regularization matrices (only assembled upon</span>
 <span class="comment">% solving) is th following:</span>
@@ -132,12 +115,12 @@ regs = regularization.Velocity.get_all_regs(mmbend, mesh_, B_, xs_, model_, opts
 <span class="comment">% The regularization matrices are multiplied by weights, determining their</span>
 <span class="comment">% relative importance in influencing the solution to be obtained. Here, we</span>
 <span class="comment">% test three values, and weigh each constraint equally.</span>
-
+<span class="comment">%</span>
 <span class="comment">% The regularization constraints are normalized, such that the terms in the</span>
 <span class="comment">% equations they encode are of comparable magnitude to the regression</span>
 <span class="comment">% equations describing the data. Hence, taking a weight equal to unity</span>
 <span class="comment">% places as much weight on the constraints as on the data.</span>
-
+<span class="comment">%</span>
 <span class="comment">% The influence of the weights on the solution is not a priori known. Only</span>
 <span class="comment">% the limits of the weights approaching either 0 or $\infty$ can be</span>
 <span class="comment">% intuitively imagined.</span>
@@ -150,12 +133,9 @@ regs(3).weight =  lc;
 regs(4).weight =  lc;
 regs(5).weight =  lc;
 </pre>
-<h2 id="3">Solving</h2>
-<pre class="codeinput">
-<span class="comment">% We now overwrite the default empty regularization object by the newly</span>
-<span class="comment">% constructed one:</span>
-
-solver_ = LocationBasedVelocitySolver(mmbend, mesh_, B_, xs_, ef_, model_, <span class="string">'NoExpand'</span>, regs);
+<h2 id="2">Solving</h2>
+<p>We now overwrite the default empty regularization object by the newly constructed one:</p>
+<pre class="codeinput">solver_ = LocationBasedVelocitySolver(mmbend, mesh_, B_, xs_, ef_, model_, <span class="string">'NoExpand'</span>, regs);
 
 sol = solver_.get_solution;
 </pre>
@@ -174,9 +154,12 @@ object's min_order properties.
 Failed to assemble regularization matrix Kinematic-&gt; using zero matrix
 Obtained solution using lambda = [1  1  1  1  1]^T after 998 iterations.
 </pre>
-<h2 id="4">Plotting</h2>
+<h2 id="3">Plotting</h2>
 <p>Plotting the solution as before:</p>
 <pre class="codeinput">vel_sn_reg = solver_.rotate_to_xs(sol.pars(:,[1, 5, 9]));
+
+<span class="comment">% (the indices appearing in the above are explained in the post processing</span>
+<span class="comment">% part of this tutorial)</span>
 
 figure;
 mesh_.plot(vel_sn_reg)
@@ -201,7 +184,7 @@ Percentage of data kept = 0.99833
 Solving...
 Obtained solution using lambda = [0  0  0  0  0]^T after 976 iterations.
 </pre>
-<img vspace="5" hspace="5" src="regularized_locationbased_solving_01.png" alt=""> <h2 id="5">Plotting</h2>
+<img vspace="5" hspace="5" src="regularized_locationbased_solving_01.png" alt=""> <h2 id="4">Plotting</h2>
 <p>Plotting the solution as before:</p>
 <pre class="codeinput">vel_sn_reg = solver_.rotate_to_xs(sol.pars(:,[1, 5, 9]));
 
@@ -226,14 +209,32 @@ colorbar; xlabel(<span class="string">'y'</span>); ylabel(<span class="string">'
 
 <span class="comment">% This begs the question as to which weights we should choose to obtain a</span>
 <span class="comment">% meaningful solution. This is discussed in the following.</span>
+<span class="comment">%</span>
+<span class="comment">% For now, we will proceed with the solution as being obtained with</span>
+<span class="comment">% regularization weights equal to unity:</span>
+
+lc = 1; <span class="comment">% Bulk regularization parameter</span>
+
+regs(1).weight =  lc;
+regs(2).weight =  lc;
+regs(3).weight =  lc;
+regs(4).weight =  lc;
+regs(5).weight =  lc;
+
+sol = solver_.get_solution;
 </pre>
 <pre class="codeoutput">Warning: Bin mapping was used: backward transformation to beam coordinates might
 be incorrect 
 Percentage of data kept = 0.99833
 Solving...
 Obtained solution using lambda = [10000  10000  10000  10000  10000]^T after 0 iterations.
+Warning: Bin mapping was used: backward transformation to beam coordinates might
+be incorrect 
+Percentage of data kept = 0.99833
+Solving...
+Obtained solution using lambda = [1  1  1  1  1]^T after 998 iterations.
 </pre>
-<img vspace="5" hspace="5" src="regularized_locationbased_solving_02.png" alt=""> <h2 id="6">Next</h2>
+<img vspace="5" hspace="5" src="regularized_locationbased_solving_02.png" alt=""> <h2 id="5">Next</h2>
 <p>
 <a href="post_processing.html">Postprocessing the solution</a>
 </p>
@@ -246,7 +247,7 @@ Obtained solution using lambda = [10000  10000  10000  10000  10000]^T after 0 i
 <!--
 ##### SOURCE BEGIN #####
 %% Regularization of the inverse problem
-
+%
 % To mitigate some of the problems related to the outliers discussed in the
 % previous section, we will
 % explicitly include a regularization procedure in the following section of
@@ -261,12 +262,12 @@ Obtained solution using lambda = [10000  10000  10000  10000  10000]^T after 0 i
 % minimizing a sum of squared residuals. The idea of regularization is to
 % add penalty terms to the minimization functional. For more information,
 % see the reference Jongbloed et al. (2025).
-
+%
 %% Constructing the regularization object
 %
 % The regularization matrices are obtained by the following line. Still, we
 % will only focus on one particular repeat transect indexed by rt_idx.
-
+%
 % First, we define a default <matlab:doc('SolverOptions'), SolverOptions>
 % object, containing technical solution algorithm parameters.
 
@@ -280,12 +281,12 @@ regs = regularization.Velocity.get_all_regs(mmbend, mesh_, B_, xs_, model_, opts
 % The regularization matrices are multiplied by weights, determining their
 % relative importance in influencing the solution to be obtained. Here, we
 % test three values, and weigh each constraint equally.
-
+%
 % The regularization constraints are normalized, such that the terms in the
 % equations they encode are of comparable magnitude to the regression
 % equations describing the data. Hence, taking a weight equal to unity
 % places as much weight on the constraints as on the data.
-
+%
 % The influence of the weights on the solution is not a priori known. Only
 % the limits of the weights approaching either 0 or $\infty$ can be
 % intuitively imagined.
@@ -299,7 +300,7 @@ regs(4).weight =  lc;
 regs(5).weight =  lc;
 
 %% Solving
-
+%
 % We now overwrite the default empty regularization object by the newly
 % constructed one:
 
@@ -311,6 +312,9 @@ sol = solver_.get_solution;
 % Plotting the solution as before:
 
 vel_sn_reg = solver_.rotate_to_xs(sol.pars(:,[1, 5, 9]));
+
+% (the indices appearing in the above are explained in the post processing
+% part of this tutorial)
 
 figure;
 mesh_.plot(vel_sn_reg)
@@ -355,6 +359,20 @@ colorbar; xlabel('y'); ylabel('z'); title('LocationBased, lc = 10000')
 
 % This begs the question as to which weights we should choose to obtain a
 % meaningful solution. This is discussed in the following.
+%
+% For now, we will proceed with the solution as being obtained with
+% regularization weights equal to unity:
+
+lc = 1; % Bulk regularization parameter 
+
+regs(1).weight =  lc;
+regs(2).weight =  lc;
+regs(3).weight =  lc;
+regs(4).weight =  lc;
+regs(5).weight =  lc;
+
+sol = solver_.get_solution;
+
 
 %% Next
 %

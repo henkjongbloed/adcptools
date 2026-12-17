@@ -9,7 +9,7 @@ To make changes, update the MATLAB code and republish this document.
 <title>Decomposing the solution</title>
 <meta name="generator" content="MATLAB 26.2">
 <link rel="schema.DC" href="http://purl.org/dc/elements/1.1/">
-<meta name="DC.date" content="2026-12-16">
+<meta name="DC.date" content="2026-12-17">
 <meta name="DC.source" content="decompose_solution.m">
 <style type="text/css">
 html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abbr,acronym,address,big,cite,code,del,dfn,em,font,img,ins,kbd,q,s,samp,small,strike,strong,tt,var,b,u,i,center,dl,dt,dd,ol,ul,li,fieldset,form,label,legend,table,caption,tbody,tfoot,thead,tr,th,td{margin:0;padding:0;border:0;outline:0;font-size:100%;vertical-align:baseline;background:transparent}body{line-height:1}ol,ul{list-style:none}blockquote,q{quotes:none}blockquote:before,blockquote:after,q:before,q:after{content:'';content:none}:focus{outine:0}ins{text-decoration:none}del{text-decoration:line-through}table{border-collapse:collapse;border-spacing:0}
@@ -78,16 +78,48 @@ table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px soli
 <div class="content">
 <h1>Decomposing the solution</h1>
 <!--introduction-->
+<p>To obtain physical insight into VM-ADCP data, a decomposition of the flow velocity is often performed. Such decomposition splits the measured flow velocity in temporally and spatially constant and varying parts. The ADCPTools has limited functionality to do this for scalar data on (time-varying) cross sections, such as the individual velocity components. The decomposition is based on sigma-coordinates and is defined as in Jongbloed and Hoitink, 2027 (Journal of Physical Oceanography).</p>
 <!--/introduction-->
 <h2>Contents</h2>
 <div>
 <ul>
 <li>
-<a href="#1">Next</a>
+<a href="#1">Defining the decomposition</a>
+</li>
+<li>
+<a href="#2">Output</a>
+</li>
+<li>
+<a href="#3">Next</a>
 </li>
 </ul>
 </div>
-<h2 id="1">Next</h2>
+<h2 id="1">Defining the decomposition</h2>
+<p>Suppose we are interested the distribution of along-channel flow and wish to investigate the discharge, lateral and vertical variation. We can reuse the evaluation object constructed in a previous tutorial section. As we are interested in cross-section averaged quantities, we must define the evaluation grid as covering the whole cross-section. This we already did in a previous tutorial section, and we can reuse X.</p>
+<pre class="codeinput">
+<span class="comment">% The &lt;matlab:doc('Decomposition') Decomposition&gt; object can be created as</span>
+
+D = Decomposition(X=X, H = H, wl = Wl(:,1), zb = Zb(1,:)');
+</pre>
+<h2 id="2">Output</h2>
+<p>See the documentation of <a href="matlab:doc('Decomposition')">Decomposition</a> for an overview of all the functions. The main uses are</p>
+<pre class="codeinput">[u_decomp, u_avg] = D.decompose_function(U_comp{1}); <span class="comment">% the along-channel velocity</span>
+
+<span class="comment">% We see the cross-section averaged discharge as the first element of</span>
+<span class="comment">% u_decomp:</span>
+
+u_decomp{1}
+
+<span class="comment">% The properly varying lateral and vertical profiles, as well as their</span>
+<span class="comment">% correlations over the cross-section:</span>
+</pre>
+<pre class="codeoutput">
+ans =
+
+   NaN
+
+</pre>
+<h2 id="3">Next</h2>
 <p>=&gt; <a href="further_reading.html">Further reading</a>
 </p>
 <p class="footer">
@@ -99,7 +131,42 @@ table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px soli
 <!--
 ##### SOURCE BEGIN #####
 %% Decomposing the solution
+%
+% To obtain physical insight into VM-ADCP data, a decomposition of the flow
+% velocity is often performed. Such decomposition splits the measured flow
+% velocity in temporally and spatially constant and varying parts. The
+% ADCPTools has limited functionality to do this for scalar data on
+% (time-varying) cross sections, such as the individual velocity components. 
+% The decomposition is based on sigma-coordinates and is defined as in
+% Jongbloed and Hoitink, 2027 (Journal of Physical Oceanography).
+%
+%% Defining the decomposition
+%
+% Suppose we are interested the distribution of along-channel flow and wish to 
+% investigate the discharge, lateral and vertical variation.
+% We can reuse the evaluation object constructed in a previous tutorial
+% section. As we are interested in cross-section averaged quantities, we
+% must define the evaluation grid as covering the whole cross-section. This
+% we already did in a previous tutorial section, and we can reuse X.
 
+% The <matlab:doc('Decomposition') Decomposition> object can be created as
+
+D = Decomposition(X=X, H = H, wl = Wl(:,1), zb = Zb(1,:)');
+
+%% Output
+%
+% See the documentation of <matlab:doc('Decomposition') Decomposition> for
+% an overview of all the functions. The main uses are
+
+[u_decomp, u_avg] = D.decompose_function(U_comp{1}); % the along-channel velocity
+
+% We see the cross-section averaged discharge as the first element of
+% u_decomp:
+
+u_decomp{1}
+
+% The properly varying lateral and vertical profiles, as well as their
+% correlations over the cross-section:
 
 
 %% Next

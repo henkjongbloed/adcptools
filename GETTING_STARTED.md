@@ -1,9 +1,10 @@
+
 # Getting started with ADCPtools
 
 Clone or download the repository, then add its root directory to the MATLAB
 path, or set the MATLAB current working directory to that of the ADCPTools. 
 Run the following from the MATLAB Command Window, replacing the example
-path with the location of your checkout:
+path:
 
 ```matlab
 cd 'your_local_path_to_adcptools'
@@ -17,7 +18,6 @@ Three sources of information exist to get you familiar with the software
 - Tutorial
 - Examples
 - Documentation
-
 
 ## Tutorial
 

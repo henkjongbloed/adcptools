@@ -39,7 +39,6 @@
 % * <timebased_solving.html Time-based solving procedure>
 % * <empirical_model.html Location-based solving procedure: Empirical model>
 % * <apply_regularization.html Location-based solving procedure: Regularization>
-
 %
 % *Postprocessing*
 %

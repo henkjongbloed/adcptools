@@ -213,13 +213,11 @@ classdef Solution < handle & helpers.ArraySupport
         end
 
 
+        function [H, Wl, Zb] = get_depth(obj, X)
+            [xvec, yvec] = obj.solver.mesh.xs.sn2xy(zeros(size(X.y)), X.y); % convert to x,y
+            zvec = obj.solver.bathy.get_bed_elev(xvec, yvec);  % get (time-indep) bathy
 
-        function [H, Wl, Zb] = get_depth(obj)
-            [xvec, yvec] = obj.solver.mesh.xs.sn2xy(zeros(size(obj.decomp.X.y)), obj.decomp.X.y); % convert to x,y
-            zvec = obj.bathy.get_bed_elev(xvec, yvec);  % get (time-indep) bathy
-
-            wl = obj.solver.adcp.water_level_object.get_water_level_model(datetime(obj.decomp.X.t, 'ConvertFrom', 'datenum'));
-
+            wl = obj.solver.adcp.water_level_object.get_water_level(datetime(X.t, 'ConvertFrom', 'datenum'));
 
             [Wl, Zb] = ndgrid(wl, zvec);
 

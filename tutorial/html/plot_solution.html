@@ -9,7 +9,7 @@ To make changes, update the MATLAB code and republish this document.
 <title>Plotting the solution</title>
 <meta name="generator" content="MATLAB 26.2">
 <link rel="schema.DC" href="http://purl.org/dc/elements/1.1/">
-<meta name="DC.date" content="2026-12-16">
+<meta name="DC.date" content="2026-12-17">
 <meta name="DC.source" content="plot_solution.m">
 <style type="text/css">
 html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abbr,acronym,address,big,cite,code,del,dfn,em,font,img,ins,kbd,q,s,samp,small,strike,strong,tt,var,b,u,i,center,dl,dt,dd,ol,ul,li,fieldset,form,label,legend,table,caption,tbody,tfoot,thead,tr,th,td{margin:0;padding:0;border:0;outline:0;font-size:100%;vertical-align:baseline;background:transparent}body{line-height:1}ol,ul{list-style:none}blockquote,q{quotes:none}blockquote:before,blockquote:after,q:before,q:after{content:'';content:none}:focus{outine:0}ins{text-decoration:none}del{text-decoration:line-through}table{border-collapse:collapse;border-spacing:0}
@@ -78,18 +78,43 @@ table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px soli
 <div class="content">
 <h1>Plotting the solution</h1>
 <!--introduction-->
-<p>We have already plotted the solution of a single repeat transect (using ....</p>
+<p>We have already plotted the solution of a series of repeat transects in a river bend, and focused on one particular transect for the post-processing.</p>
 <!--/introduction-->
 <h2>Contents</h2>
 <div>
 <ul>
 <li>
-<a href="#1">Next</a>
+<a href="#1">Solution.plot_solution()</a>
+</li>
+<li>
+<a href="#2">Using the grid-evaluated solution</a>
+</li>
+<li>
+<a href="#3">Next</a>
 </li>
 </ul>
 </div>
-<h2 id="1">Next</h2>
-<p>=&gt; <a href="goodness_of_fit.html">Investigating goodness-of-fit</a>
+<h2 id="1">Solution.plot_solution()</h2>
+<p>Introduction of a Taylor-expanded model complicates the interpretation of the parameters solved on a mesh. These are not simply the flow velocities, but can now also represent e.g. the cross-sectional gradients. To facilitate plotting of this type of parameters, Solution has a wrapper of SigmaZetaMesh.plot():</p>
+<pre class="codeinput">sol.plot_solution()
+
+<span class="comment">% This produces a full view of the solution vector. Every cell plotted</span>
+<span class="comment">% represents an individual solution element as elements of the vector</span>
+<span class="comment">% sol.p, which contains</span>
+
+numel(sol.p)
+
+<span class="comment">% elements.</span>
+</pre>
+<pre class="codeoutput">
+ans =
+
+       16932
+
+</pre>
+<img vspace="5" hspace="5" src="plot_solution_01.png" alt=""> <h2 id="2">Using the grid-evaluated solution</h2>
+<h2 id="3">Next</h2>
+<p>=&gt; <a href="decompose_solution.html">Decompose the solution</a>
 </p>
 <p class="footer">
 <br>
@@ -101,12 +126,31 @@ table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px soli
 ##### SOURCE BEGIN #####
 %% Plotting the solution
 %
-% We have already plotted the solution of a single repeat transect (using
-% ....
+% We have already plotted the solution of a series of repeat transects in a
+% river bend, and focused on one particular transect for the
+% post-processing.
+
+%% Solution.plot_solution()
+%
+% Introduction of a Taylor-expanded model complicates the interpretation of the parameters solved on a mesh. These are not simply the flow velocities, but can now also represent e.g. the cross-sectional gradients.
+% To facilitate plotting of this type of parameters, Solution has a wrapper
+% of SigmaZetaMesh.plot():
+
+sol.plot_solution()
+
+% This produces a full view of the solution vector. Every cell plotted
+% represents an individual solution element as elements of the vector
+% sol.p, which contains
+
+numel(sol.p)
+
+% elements.
+
+%% Using the grid-evaluated solution
 
 %% Next
 %
-% => <goodness_of_fit.html Investigating goodness-of-fit>
+% => <decompose_solution.html Decompose the solution>
 %
 ##### SOURCE END #####
 -->

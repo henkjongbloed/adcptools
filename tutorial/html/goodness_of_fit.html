@@ -9,7 +9,7 @@ To make changes, update the MATLAB code and republish this document.
 <title>goodness_of_fit</title>
 <meta name="generator" content="MATLAB 26.2">
 <link rel="schema.DC" href="http://purl.org/dc/elements/1.1/">
-<meta name="DC.date" content="2026-12-16">
+<meta name="DC.date" content="2026-12-17">
 <meta name="DC.source" content="goodness_of_fit.m">
 <style type="text/css">
 html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abbr,acronym,address,big,cite,code,del,dfn,em,font,img,ins,kbd,q,s,samp,small,strike,strong,tt,var,b,u,i,center,dl,dt,dd,ol,ul,li,fieldset,form,label,legend,table,caption,tbody,tfoot,thead,tr,th,td{margin:0;padding:0;border:0;outline:0;font-size:100%;vertical-align:baseline;background:transparent}body{line-height:1}ol,ul{list-style:none}blockquote,q{quotes:none}blockquote:before,blockquote:after,q:before,q:after{content:'';content:none}:focus{outine:0}ins{text-decoration:none}del{text-decoration:line-through}table{border-collapse:collapse;border-spacing:0}
@@ -94,7 +94,7 @@ table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px soli
 </ul>
 </div>
 <h2 id="1">Investigating goodness-of-fit</h2>
-<p>There are several empirical goodness-of-fit metrics for high-dimensional regression problems such as the one encountered in the ADCPTools. Because this is a bit more involved and falls outside the scope of the tutorial at the present state, only discuss a simple approach: k-fold cross validation.</p>
+<p>There are several empirical goodness-of-fit metrics for high-dimensional regression problems such as the one encountered in the ADCPTools. Because this is a bit more involved and falls outside the scope of the tutorial at the present state, only discuss a simple approach: K-fold cross validation (see</p>
 <p>The solution object</p>
 <pre class="codeinput">sol
 
@@ -107,6 +107,7 @@ table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px soli
 <span class="comment">% elements of b and rows of M, to see how robust the solution for p is and</span>
 <span class="comment">% thus to test the generalization ability of the regularized least squares</span>
 <span class="comment">% solution.</span>
+<span class="comment">%</span>
 </pre>
 <pre class="codeoutput">
 sol = 
@@ -125,69 +126,78 @@ sol =
 </pre>
 <h2 id="2">K-fold cross-validation</h2>
 <p>You can test the generalization capability of the solution by calling</p>
-<pre class="codeinput">K = 10;
+<pre class="codeinput">K = 3;
 
 kcv = sol.cross_validate_0D(K)
 
 <span class="comment">% The generalization error is an aggregate metric of how well the solution</span>
 <span class="comment">% captures unseen data, i.e. data that were not used to obtain the solution</span>
 <span class="comment">% vector sol.p. In general, the lower the better.</span>
+<span class="comment">%</span>
 </pre>
 <pre class="codeoutput">K-fold cross-validation percentage: 0.00 percent 
-Parameter 1 of 1 : K-fold cross-validation percentage: 10.00 percent 
-Parameter 1 of 1 : K-fold cross-validation percentage: 20.00 percent 
-Parameter 1 of 1 : K-fold cross-validation percentage: 30.00 percent 
-Parameter 1 of 1 : K-fold cross-validation percentage: 40.00 percent 
-Parameter 1 of 1 : K-fold cross-validation percentage: 50.00 percent 
-Parameter 1 of 1 : K-fold cross-validation percentage: 60.00 percent 
-Parameter 1 of 1 : K-fold cross-validation percentage: 70.00 percent 
-Parameter 1 of 1 : K-fold cross-validation percentage: 80.00 percent 
-Parameter 1 of 1 : K-fold cross-validation percentage: 90.00 percent 
-Parameter 1 of 1 : K-fold cross-validation percentage: 100.00 percent 
+Parameter 1 of 1: K-fold cross-validation no. 1. Computation at 33.33 percent 
+Parameter 1 of 1: K-fold cross-validation no. 2. Computation at 66.67 percent 
+Parameter 1 of 1: K-fold cross-validation no. 3. Computation at 100.00 percent 
 
 kcv =
 
-  1&times;2 cell array
-
-    {[0.0141]}    {0&times;0 double}
+    0.0060
 
 </pre>
 <h2 id="3">The influence of regularization parameters</h2>
 <p>We can also observe the influence of the regularization parameters on the solution in terms of the generalization error. To this end, we may run and plot it as follows:</p>
-<pre class="codeinput">[kcv_1D, kcv_reg_pars] = sol.cross_validate_1D(K, 0.0, 1e3, 10);
+<pre class="codeinput">[kcv_1D, kcv_reg_pars] = sol.cross_validate_1D(K, 1e-4, 1e4, 10);
 
 <span class="comment">% This line essentially repeats the previous analysis, while varying the</span>
 <span class="comment">% underlying regularization parameters. Identifying a minimum in the</span>
 <span class="comment">% generalization error metric can be used to find a suitable set of</span>
 <span class="comment">% regularization parameters, such that both over- and underfitting problems</span>
 <span class="comment">% are mitigated.</span>
-figure;
-plot(helpers.symlog(kcv_reg_pars), kcv)
-xlabel(<span class="string">'reg par (symlog)'</span>); ylabel(<span class="string">'generalization error'</span>)
 
+figure;
+semilogx(kcv_reg_pars, kcv_1D)
+xlabel(<span class="string">'reg par'</span>); ylabel(<span class="string">'generalization error'</span>)
+
+<span class="comment">% Observe that the generalization error using weights equal to one is</span>
+<span class="comment">% retrieved in the plot.</span>
+<span class="comment">%</span>
 <span class="comment">% Two-dimensional approaches exist as well.</span>
+<span class="comment">%</span>
 </pre>
 <pre class="codeoutput">K-fold cross-validation percentage: 0.00 percent 
+Parameter 1 of 10: K-fold cross-validation no. 1. Computation at 3.33 percent 
+Parameter 1 of 10: K-fold cross-validation no. 2. Computation at 6.67 percent 
+Parameter 1 of 10: K-fold cross-validation no. 3. Computation at 10.00 percent 
+Parameter 2 of 10: K-fold cross-validation no. 1. Computation at 13.33 percent 
+Parameter 2 of 10: K-fold cross-validation no. 2. Computation at 16.67 percent 
+Parameter 2 of 10: K-fold cross-validation no. 3. Computation at 20.00 percent 
+Parameter 3 of 10: K-fold cross-validation no. 1. Computation at 23.33 percent 
+Parameter 3 of 10: K-fold cross-validation no. 2. Computation at 26.67 percent 
+Parameter 3 of 10: K-fold cross-validation no. 3. Computation at 30.00 percent 
+Parameter 4 of 10: K-fold cross-validation no. 1. Computation at 33.33 percent 
+Parameter 4 of 10: K-fold cross-validation no. 2. Computation at 36.67 percent 
+Parameter 4 of 10: K-fold cross-validation no. 3. Computation at 40.00 percent 
+Parameter 5 of 10: K-fold cross-validation no. 1. Computation at 43.33 percent 
+Parameter 5 of 10: K-fold cross-validation no. 2. Computation at 46.67 percent 
+Parameter 5 of 10: K-fold cross-validation no. 3. Computation at 50.00 percent 
+Parameter 6 of 10: K-fold cross-validation no. 1. Computation at 53.33 percent 
+Parameter 6 of 10: K-fold cross-validation no. 2. Computation at 56.67 percent 
+Parameter 6 of 10: K-fold cross-validation no. 3. Computation at 60.00 percent 
+Parameter 7 of 10: K-fold cross-validation no. 1. Computation at 63.33 percent 
+Parameter 7 of 10: K-fold cross-validation no. 2. Computation at 66.67 percent 
+Parameter 7 of 10: K-fold cross-validation no. 3. Computation at 70.00 percent 
+Parameter 8 of 10: K-fold cross-validation no. 1. Computation at 73.33 percent 
+Parameter 8 of 10: K-fold cross-validation no. 2. Computation at 76.67 percent 
+Parameter 8 of 10: K-fold cross-validation no. 3. Computation at 80.00 percent 
+Parameter 9 of 10: K-fold cross-validation no. 1. Computation at 83.33 percent 
+Parameter 9 of 10: K-fold cross-validation no. 2. Computation at 86.67 percent 
+Parameter 9 of 10: K-fold cross-validation no. 3. Computation at 90.00 percent 
+Parameter 10 of 10: K-fold cross-validation no. 1. Computation at 93.33 percent 
+Parameter 10 of 10: K-fold cross-validation no. 2. Computation at 96.67 percent 
+Parameter 10 of 10: K-fold cross-validation no. 3. Computation at 100.00 percent 
 </pre>
-<pre class="codeoutput error">Error using ichol
-Encountered nonpositive pivot.
-
-Error in Solution/assemble_single (line 554)
-            L = ichol(A, obj.solver.opts.preconditioner_opts);
-                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-Error in Solution/assemble_solve_single (line 560)
-            [A, rhs, L] = assemble_single(obj, M, b, Mp, regp);
-                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-Error in Solution/kfold_cross_validate (line 462)
-                        p_train(:,train_fold) = obj.assemble_solve_single(M0, b0, Mp, reg_pars_mat(rp,:));
-                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-Error in Solution/cross_validate_1D (line 401)
-            KCV = obj.kfold_cross_validate(reg_pars_mat, K);
-                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-Error in goodness_of_fit (line 38)
-[kcv_1D, kcv_reg_pars] = sol.cross_validate_1D(K, 0.0, 1e3, 10);
-                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^</pre>
-<h2 id="4">Next</h2>
+<img vspace="5" hspace="5" src="goodness_of_fit_01.png" alt=""> <h2 id="4">Next</h2>
 <p>For in-depth information on goodness-of-fit metrics in the context of the ADCPTools, see Jongbloed et al. 2025.</p>
 <p>=&gt; <a href="evaluate_solution.html">Evaluate and interpolate solution on a regular grid</a>
 </p>
@@ -204,8 +214,8 @@ Error in goodness_of_fit (line 38)
 % There are several empirical goodness-of-fit metrics for high-dimensional
 % regression problems such as the one encountered in the ADCPTools. Because
 % this is a bit more involved and falls outside the scope of the tutorial
-% at the present state, only discuss a simple approach: k-fold cross
-% validation.
+% at the present state, only discuss a simple approach: K-fold cross
+% validation (see 
 %
 % The solution object
 
@@ -220,35 +230,40 @@ sol
 % elements of b and rows of M, to see how robust the solution for p is and
 % thus to test the generalization ability of the regularized least squares
 % solution.
-
+%
 %% K-fold cross-validation
 % You can test the generalization capability of the solution by calling
-K = 10;
+
+K = 3;
 
 kcv = sol.cross_validate_0D(K)
 
 % The generalization error is an aggregate metric of how well the solution
 % captures unseen data, i.e. data that were not used to obtain the solution
 % vector sol.p. In general, the lower the better.
-
+%
 %% The influence of regularization parameters
 % We can also observe the influence of the regularization parameters on the
 % solution in terms of the generalization error. To this end, we may run
 % and plot it as follows:
 
-[kcv_1D, kcv_reg_pars] = sol.cross_validate_1D(K, 0.0, 1e3, 10);
+[kcv_1D, kcv_reg_pars] = sol.cross_validate_1D(K, 1e-4, 1e4, 10);
 
 % This line essentially repeats the previous analysis, while varying the
 % underlying regularization parameters. Identifying a minimum in the
 % generalization error metric can be used to find a suitable set of
 % regularization parameters, such that both over- and underfitting problems
 % are mitigated.
+
 figure;
-plot(helpers.symlog(kcv_reg_pars), kcv)
-xlabel('reg par (symlog)'); ylabel('generalization error')
+semilogx(kcv_reg_pars, kcv_1D)
+xlabel('reg par'); ylabel('generalization error')
 
+% Observe that the generalization error using weights equal to one is
+% retrieved in the plot.
+%
 % Two-dimensional approaches exist as well.
-
+%
 %% Next
 %
 % For in-depth information on goodness-of-fit metrics in the context of the
