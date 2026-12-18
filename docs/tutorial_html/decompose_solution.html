@@ -1,0 +1,179 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<META http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<!--
+This HTML was auto-generated from MATLAB code.
+To make changes, update the MATLAB code and republish this document.
+      -->
+<title>Decomposing the solution</title>
+<meta name="generator" content="MATLAB 26.2">
+<link rel="schema.DC" href="http://purl.org/dc/elements/1.1/">
+<meta name="DC.date" content="2026-12-17">
+<meta name="DC.source" content="decompose_solution.m">
+<style type="text/css">
+html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abbr,acronym,address,big,cite,code,del,dfn,em,font,img,ins,kbd,q,s,samp,small,strike,strong,tt,var,b,u,i,center,dl,dt,dd,ol,ul,li,fieldset,form,label,legend,table,caption,tbody,tfoot,thead,tr,th,td{margin:0;padding:0;border:0;outline:0;font-size:100%;vertical-align:baseline;background:transparent}body{line-height:1}ol,ul{list-style:none}blockquote,q{quotes:none}blockquote:before,blockquote:after,q:before,q:after{content:'';content:none}:focus{outine:0}ins{text-decoration:none}del{text-decoration:line-through}table{border-collapse:collapse;border-spacing:0}
+
+html { min-height:100%; margin-bottom:1px; }
+html body { height:100%; margin:0px; font-family:Arial, Helvetica, sans-serif; font-size:10px; color:#000; line-height:140%; background:#fff none; overflow-y:scroll; }
+html body td { vertical-align:top; text-align:left; }
+
+h1 { padding:0px; margin:0px 0px 25px; font-family:Arial, Helvetica, sans-serif; font-size:1.5em; color:#d55000; line-height:100%; font-weight:normal; }
+h2 { padding:0px; margin:0px 0px 8px; font-family:Arial, Helvetica, sans-serif; font-size:1.2em; color:#000; font-weight:bold; line-height:140%; border-bottom:1px solid #d6d4d4; display:block; }
+h3 { padding:0px; margin:0px 0px 5px; font-family:Arial, Helvetica, sans-serif; font-size:1.1em; color:#000; font-weight:bold; line-height:140%; }
+
+a { color:#005fce; text-decoration:none; }
+a:hover { color:#005fce; text-decoration:underline; }
+a:visited { color:#004aa0; text-decoration:none; }
+
+p { padding:0px; margin:0px 0px 20px; }
+img { padding:0px; margin:0px 0px 20px; border:none; }
+p img, pre img, tt img, li img, h1 img, h2 img { margin-bottom:0px; }
+
+ul { padding:0px; margin:0px 0px 20px 23px; list-style:square; }
+ul li { padding:0px; margin:0px 0px 7px 0px; }
+ul li ul { padding:5px 0px 0px; margin:0px 0px 7px 23px; }
+ul li ol li { list-style:decimal; }
+ol { padding:0px; margin:0px 0px 20px 0px; list-style:decimal; }
+ol li { padding:0px; margin:0px 0px 7px 23px; list-style-type:decimal; }
+ol li ol { padding:5px 0px 0px; margin:0px 0px 7px 0px; }
+ol li ol li { list-style-type:lower-alpha; }
+ol li ul { padding-top:7px; }
+ol li ul li { list-style:square; }
+
+.content { font-size:1.2em; line-height:140%; padding: 20px; }
+
+pre, code { font-size:12px; }
+tt { font-size: 1.2em; }
+pre { margin:0px 0px 20px; }
+pre.codeinput { padding:10px; border:1px solid #d3d3d3; background:#f7f7f7; }
+pre.codeoutput { padding:10px 11px; margin:0px 0px 20px; color:#4c4c4c; }
+pre.error { color:red; }
+
+@media print { pre.codeinput, pre.codeoutput { word-wrap:break-word; width:100%; } }
+
+span.keyword { color:#0000FF }
+span.comment { color:#228B22 }
+span.string { color:#A020F0 }
+span.untermstring { color:#B20000 }
+span.syscmd { color:#B28C00 }
+span.typesection { color:#A0522D }
+
+.footer { width:auto; padding:10px 0px; margin:25px 0px 0px; border-top:1px dotted #878787; font-size:0.8em; line-height:140%; font-style:italic; color:#878787; text-align:left; float:none; }
+.footer p { margin:0px; }
+.footer a { color:#878787; }
+.footer a:hover { color:#878787; text-decoration:underline; }
+.footer a:visited { color:#878787; }
+
+table th { padding:7px 5px; text-align:left; vertical-align:middle; border: 1px solid #d6d4d4; font-weight:bold; }
+table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px solid #d6d4d4; }
+
+
+
+
+
+  </style>
+</head>
+<body>
+<div class="content">
+<h1>Decomposing the solution</h1>
+<!--introduction-->
+<p>To obtain physical insight into VM-ADCP data, a decomposition of the flow velocity is often performed. Such decomposition splits the measured flow velocity in temporally and spatially constant and varying parts. The ADCPTools has limited functionality to do this for scalar data on (time-varying) cross sections, such as the individual velocity components. The decomposition is based on sigma-coordinates and is defined as in Jongbloed and Hoitink, 2027 (Journal of Physical Oceanography).</p>
+<!--/introduction-->
+<h2>Contents</h2>
+<div>
+<ul>
+<li>
+<a href="#1">Defining the decomposition</a>
+</li>
+<li>
+<a href="#2">Output</a>
+</li>
+<li>
+<a href="#3">Next</a>
+</li>
+</ul>
+</div>
+<h2 id="1">Defining the decomposition</h2>
+<p>Suppose we are interested the distribution of along-channel flow and wish to investigate the discharge, lateral and vertical variation. We can reuse the evaluation object constructed in a previous tutorial section. As we are interested in cross-section averaged quantities, we must define the evaluation grid as covering the whole cross-section. This we already did in a previous tutorial section, and we can reuse X.</p>
+<pre class="codeinput">
+<span class="comment">% The &lt;matlab:doc('Decomposition') Decomposition&gt; object can be created as</span>
+
+D = Decomposition(X=X, H = H, wl = Wl(:,1), zb = Zb(1,:)');
+</pre>
+<h2 id="2">Output</h2>
+<p>See the documentation of <a href="matlab:doc('Decomposition')">Decomposition</a> for an overview of all the functions. The main uses are</p>
+<pre class="codeinput">[u_decomp, u_avg] = D.decompose_function(U_comp{1}); <span class="comment">% the along-channel velocity</span>
+
+<span class="comment">% We see the cross-section averaged discharge as the first element of</span>
+<span class="comment">% u_decomp:</span>
+
+u_decomp{1}
+
+<span class="comment">% The properly varying lateral and vertical profiles, as well as their</span>
+<span class="comment">% correlations over the cross-section:</span>
+</pre>
+<pre class="codeoutput">
+ans =
+
+    0.0517
+
+</pre>
+<h2 id="3">Next</h2>
+<p>=&gt; <a href="further_reading.html">Further reading</a>
+</p>
+<p class="footer">
+<br>
+<a href="https://www.mathworks.com/products/matlab/">Published with MATLAB&reg; R2026b</a>
+<br>
+</p>
+</div>
+<!--
+##### SOURCE BEGIN #####
+%% Decomposing the solution
+%
+% To obtain physical insight into VM-ADCP data, a decomposition of the flow
+% velocity is often performed. Such decomposition splits the measured flow
+% velocity in temporally and spatially constant and varying parts. The
+% ADCPTools has limited functionality to do this for scalar data on
+% (time-varying) cross sections, such as the individual velocity components. 
+% The decomposition is based on sigma-coordinates and is defined as in
+% Jongbloed and Hoitink, 2027 (Journal of Physical Oceanography).
+%
+%% Defining the decomposition
+%
+% Suppose we are interested the distribution of along-channel flow and wish to 
+% investigate the discharge, lateral and vertical variation.
+% We can reuse the evaluation object constructed in a previous tutorial
+% section. As we are interested in cross-section averaged quantities, we
+% must define the evaluation grid as covering the whole cross-section. This
+% we already did in a previous tutorial section, and we can reuse X.
+
+% The <matlab:doc('Decomposition') Decomposition> object can be created as
+
+D = Decomposition(X=X, H = H, wl = Wl(:,1), zb = Zb(1,:)');
+
+%% Output
+%
+% See the documentation of <matlab:doc('Decomposition') Decomposition> for
+% an overview of all the functions. The main uses are
+
+[u_decomp, u_avg] = D.decompose_function(U_comp{1}); % the along-channel velocity
+
+% We see the cross-section averaged discharge as the first element of
+% u_decomp:
+
+u_decomp{1}
+
+% The properly varying lateral and vertical profiles, as well as their
+% correlations over the cross-section:
+
+
+%% Next
+%
+% => <further_reading.html Further reading>
+%
+##### SOURCE END #####
+-->
+</body>
+</html>

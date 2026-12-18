@@ -38,7 +38,12 @@ classdef Decomposition < handle & helpers.ArraySupport
 
         % Elementary functions - trapz or mean
         function tif = ti(obj, f)
-            tif = trapz(obj.X.t, f, 1);
+            % Condition: time-dependent or not.
+            if obj.X.t(end) - obj.X.t(1) > 0
+                tif = trapz(obj.X.t, f, 1);
+            else
+                tif = f;
+            end
         end
 
         function wif = wi(obj, f)
@@ -97,77 +102,6 @@ classdef Decomposition < handle & helpers.ArraySupport
             vaf1 = vaf0(1:sf(1), 1:sf(2), 1);
             vaf2 = obj.repmat3(vaf0);
         end
-
-
-        %% Block of geopotential averaging operators. Kept as minimal as possible to accomodate the Reviewer's comments.
-        
-        % Since the toolbox is based on sigma coordinates (see e.g.
-        % SigmaZetaMesh), conversion to geopotential coordinates, and
-        % subsequent interpolation, requires extra interpolation steps.
-
-        % The conversion function is defined firstly, after which the
-        % geopotential averaging operators are defined.
-
-        function [f_gp, GP] = project_gp(obj, f)
-            % Construct a scatteredInterpolant object to project the
-            % sigma-based data on a geopotential grid.
-
-            % The Decomposition class has a property X with field X.Z,
-            % denoting (approximately) the geopotential vertical
-            % coordinates at which the Solution was evaluated.
-
-            % A proper geopotential grid GP is generated, which is a elongated
-            % cube (T x B x H), where T is the duration of the
-            % experiment, B is the cross-section width (constant in time)
-            % and H is the maximal local instantaneous water depth.
-
-            % We then construct a ScatteredInterpolant object to project 
-            % the sigma-based data on a geopotential grid.
-
-            % The ScatteredInterpolant is evaluated on the point contained
-            % in the GP, with points falling outside the convex hull
-            % described by X are masked as nan.
-
-            % The resolution of the geopotential grid is the same as that
-            % of the original evaluation grids
-
-            F = scatteredInterpolant(obj.X.T(:), obj.X.Y(:), obj.X.Z(:), f, ...
-               "linear", "none");
-
-            GP = meshgrid(linspace(min(obj.X.T(:)), max(obj.X.T(:)), numel(obj.X.t)), ...
-                linspace(min(obj.X.Y(:)), max(obj.X.Y(:)), numel(obj.X.y)), ...
-                linspace(min(obj.X.Z(:)), max(obj.X.Z(:)), numel(obj.X.sig)));
-
-            f_gp = F(Gp);
-        end
-
-
-
-
-        function [taf1, taf2] = ta_gp(obj, f)
-            % Returns squeezed AND full array
-            % Temporal averaging in geopotential coordinates, i.e. keeping
-            % z and y fixed and integrating over t.
-
-
-        end
-
-        function [vaf1, vaf2] = va_gp(obj, f)
-            % Returns squeezed AND full array
-            % Temporal averaging in geopotential coordinates, i.e. keeping
-            % z and y fixed and integrating over t.
-
-
-        end
-
-        function [laf1, laf2] = la_gp(obj, f)
-            % Returns squeezed AND full array
-            % Temporal averaging in geopotential coordinates, i.e. keeping
-            % z and y fixed and integrating over t.
-
-
-        end
-
 
         function [f, sf] = handle_input_dim(obj,f)
             sf = size(f); % Get original size of input data
@@ -374,12 +308,12 @@ classdef Decomposition < handle & helpers.ArraySupport
             % input: cell of indices
             % output: cell of indices and their swapped counterparts
             prod_idx_pre = {[0,1], [2,6], [3,5], [4,7];...
-                            [0,2], [1,6], [3,4], [5,7];...
-                            [0,3], [1,5], [2,4], [6,7];...
-                            [0,4], [1,7], [2,3], [5,6];...
-                            [0,5], [1,3], [2,7], [4,6];...
-                            [0,6], [1,2], [3,7], [4,5];...
-                            [0,7], [1,4], [2,5], [3,6]};
+                [0,2], [1,6], [3,4], [5,7];...
+                [0,3], [1,5], [2,4], [6,7];...
+                [0,4], [1,7], [2,3], [5,6];...
+                [0,5], [1,3], [2,7], [4,6];...
+                [0,6], [1,2], [3,7], [4,5];...
+                [0,7], [1,4], [2,5], [3,6]};
 
             prod_idx_pre = sym_idx(prod_idx_pre);
             prod_idx = vertcat({[0,0], [1,1], [2,2], [3,3], [4,4], [5,5], [6,6], [7,7]}, prod_idx_pre);
@@ -400,7 +334,7 @@ classdef Decomposition < handle & helpers.ArraySupport
             % Get all functions AND relevant correlations constituting ALL
             % transport terms
 
-            % Returns 8x8x3 cell, (:,:,1) u and (:,:,2) s            
+            % Returns 8x8x3 cell, (:,:,1) u and (:,:,2) s
             % (:,:,3) is the net contribution to the transport / flux (not
             % neccesarily net residual) -> i.e. averaged over the
             % dimension(s) at hand. i.e. second row = bar{fg}_t^t -> 8 terms averaged
@@ -502,7 +436,7 @@ classdef Decomposition < handle & helpers.ArraySupport
 
             %plotting
             fidxp = 1:numel(fidx);
-            [Fidx, Cidx] = meshgrid(fidxp, cidx);            
+            [Fidx, Cidx] = meshgrid(fidxp, cidx);
             imagesc(cidx, fidxp, dat);
             colorbar;
             colormap(helpers.cmaps("salmap"));
@@ -512,7 +446,78 @@ classdef Decomposition < handle & helpers.ArraySupport
             xticklabels(cidx)
             yticklabels(fidx)
         end
+
+
+        % Block of geopotential averaging operators. Kept as minimal as possible to accomodate the Reviewer's comments.
+
+        % Since the toolbox is based on sigma coordinates (see e.g.
+        % SigmaZetaMesh), conversion to geopotential coordinates, and
+        % subsequent interpolation, requires extra interpolation steps.
+
+        % The conversion function is defined firstly, after which the
+        % geopotential averaging operators are defined.
+
+        function [f_gp, GP] = project_gp(obj, f)
+            % Construct a scatteredInterpolant object to project the
+            % sigma-based data on a geopotential grid.
+
+            % The Decomposition class has a property X with field X.Z,
+            % denoting (approximately) the geopotential vertical
+            % coordinates at which the Solution was evaluated.
+
+            % A proper geopotential grid GP is generated, which is a elongated
+            % cube (T x B x H), where T is the duration of the
+            % experiment, B is the cross-section width (constant in time)
+            % and H is the maximal local instantaneous water depth.
+
+            % We then construct a ScatteredInterpolant object to project
+            % the sigma-based data on a geopotential grid.
+
+            % The ScatteredInterpolant is evaluated on the point contained
+            % in the GP, with points falling outside the convex hull
+            % described by X are masked as nan.
+
+            % The resolution of the geopotential grid is the same as that
+            % of the original evaluation grids
+
+            F = scatteredInterpolant(obj.X.T(:), obj.X.Y(:), obj.X.Z(:), f, ...
+                "linear", "none");
+
+            GP = meshgrid(linspace(min(obj.X.T(:)), max(obj.X.T(:)), numel(obj.X.t)), ...
+                linspace(min(obj.X.Y(:)), max(obj.X.Y(:)), numel(obj.X.y)), ...
+                linspace(min(obj.X.Z(:)), max(obj.X.Z(:)), numel(obj.X.sig)));
+
+            f_gp = F(Gp);
+        end
+
+
+
+
+        function [taf1, taf2] = ta_gp(obj, f)
+            % Returns squeezed AND full array
+            % Temporal averaging in geopotential coordinates, i.e. keeping
+            % z and y fixed and integrating over t.
+
+
+        end
+
+        function [vaf1, vaf2] = va_gp(obj, f)
+            % Returns squeezed AND full array
+            % Temporal averaging in geopotential coordinates, i.e. keeping
+            % z and y fixed and integrating over t.
+
+
+        end
+
+        function [laf1, laf2] = la_gp(obj, f)
+            % Returns squeezed AND full array
+            % Temporal averaging in geopotential coordinates, i.e. keeping
+            % z and y fixed and integrating over t.
+
+
+        end
     end
+
 end
 
 %         function [op, idx] = get_bar(obj, dimension)

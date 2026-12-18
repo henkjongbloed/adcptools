@@ -21,7 +21,7 @@ end
 
 mfiles = fullfile(helpers.adcptools_root, 'src');
 
-hfiles = fullfile(helpers.adcptools_root, 'docs', 'htmldocs');
+hfiles = fullfile(helpers.adcptools_root, 'docs', 'documentation_html');
 
 if force_publish
     m2html('mfiles', 'src', 'htmldir', hfiles, 'recursive','on');
